@@ -15,6 +15,7 @@ TEST_DATABASE_URL = os.environ.get("TEST_DATABASE_URL")
 if TEST_DATABASE_URL:
     os.environ["DATABASE_URL"] = TEST_DATABASE_URL
 
+from sqlalchemy import text  # noqa: E402
 from sqlalchemy.ext.asyncio import (  # noqa: E402
     AsyncSession,
     async_sessionmaker,
@@ -44,5 +45,7 @@ def migrated_db() -> Iterator[str]:
 @pytest.fixture
 async def sessionmaker(migrated_db: str) -> AsyncIterator[async_sessionmaker[AsyncSession]]:
     engine = create_async_engine(migrated_db, poolclass=NullPool)
+    async with engine.begin() as connection:
+        await connection.execute(text("TRUNCATE cards, data_imports RESTART IDENTITY"))
     yield async_sessionmaker(engine, expire_on_commit=False)
     await engine.dispose()

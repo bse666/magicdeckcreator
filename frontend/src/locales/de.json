@@ -1,0 +1,35 @@
+{
+  "app": {
+    "tagline": "Baue ein Magic: The Gathering-Deck aus einem Thema oder ein paar Tags.",
+    "openGame": "Spiel eröffnen",
+    "status": "Serverstatus: {{status}} (Version {{version}})",
+    "statusUnknown": "Server nicht erreichbar"
+  },
+  "formats": {
+    "heading": "Format",
+    "loading": "Formate werden geladen …",
+    "error": "Die Formate konnten nicht geladen werden.",
+    "noCardData": "Die Kartendaten werden noch importiert; die Bannlisten erscheinen danach.",
+    "rulesUpdated": "Regeln mit Stand {{date}}. Bann- und Restricted-Listen folgen den offiziellen Ankündigungen mit jedem Kartendaten-Update.",
+    "officialRules": "Offizielle Regeln",
+    "bannedList": "Offizielle Bann- und Restricted-Liste",
+    "minMainDeck": "Hauptdeck: mindestens {{count}} Karten",
+    "maxSideboard": "Sideboard: bis zu {{count}} Karten",
+    "maxCopies": "Höchstens {{count}} Exemplare pro Karte (außer Standardländer)",
+    "rarity_common": "Nur Karten, die als Common gedruckt wurden",
+    "rotating": "Rotierend: nur aktuelle Editionen sind legal",
+    "nonRotating": "Nicht rotierend: legale Editionen bleiben legal",
+    "banned": "Gebannt ({{count}})",
+    "restricted": "Auf ein Exemplar beschränkt ({{count}})",
+    "none": "Keine",
+    "legalCards": "{{count}} legale Karten",
+    "summaries": {
+      "standard": "Die neuesten Editionen. Rotiert einmal im Jahr, der Kartenpool bleibt klein und frisch.",
+      "pioneer": "Editionen ab Return to Ravnica (2012). Rotiert nicht.",
+      "modern": "Editionen ab Eighth Edition (2003) plus Modern-Horizons-Editionen. Rotiert nicht.",
+      "legacy": "Karten aus der gesamten Geschichte von Magic, mit Bannliste.",
+      "vintage": "Karten aus der gesamten Geschichte von Magic; die stärksten Karten sind auf ein Exemplar beschränkt.",
+      "pauper": "Karten aus der gesamten Geschichte von Magic, die als Common gedruckt wurden."
+    }
+  }
+}

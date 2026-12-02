@@ -6,6 +6,41 @@
     "status": "Server status: {{status}} (version {{version}})",
     "statusUnknown": "Server not reachable"
   },
+  "formats": {
+    "heading": "Format",
+    "loading": "Loading formats…",
+    "error": "Formats could not be loaded.",
+    "noCardData": "Card data is still being imported; banned lists will appear afterwards.",
+    "rulesUpdated": "Rules as of {{date}}. Banned and restricted lists follow the official announcements with each card data update.",
+    "officialRules": "Official rules",
+    "bannedList": "Official banned and restricted list",
+    "minMainDeck": "Main deck: at least {{count}} cards",
+    "maxSideboard": "Sideboard: up to {{count}} cards",
+    "maxCopies": "Up to {{count}} copies of each card (basic lands excepted)",
+    "rarity_common": "Only cards printed at common rarity",
+    "rotating": "Rotating: only recent sets are legal",
+    "nonRotating": "Non-rotating: legal sets stay legal",
+    "banned": "Banned ({{count}})",
+    "restricted": "Restricted to one copy ({{count}})",
+    "none": "None",
+    "legalCards": "{{count}} legal cards",
+    "names": {
+      "standard": "Standard",
+      "pioneer": "Pioneer",
+      "modern": "Modern",
+      "legacy": "Legacy",
+      "vintage": "Vintage",
+      "pauper": "Pauper"
+    },
+    "summaries": {
+      "standard": "The most recent sets. Rotates once a year, so the card pool stays small and fresh.",
+      "pioneer": "Sets from Return to Ravnica (2012) onwards. Does not rotate.",
+      "modern": "Sets from Eighth Edition (2003) onwards plus Modern Horizons sets. Does not rotate.",
+      "legacy": "Cards from all of Magic's history, with a banned list.",
+      "vintage": "Cards from all of Magic's history; the most powerful cards are restricted to one copy.",
+      "pauper": "Cards from all of Magic's history that were printed at common rarity."
+    }
+  },
   "footer": {
     "fanContent": "MagicDeckCreator is unofficial Fan Content permitted under the Fan Content Policy. Not approved/endorsed by Wizards. Portions of the materials used are property of Wizards of the Coast. ©Wizards of the Coast LLC.",
     "sources": "Card data by MTGJSON. Card images and prices by Scryfall."
