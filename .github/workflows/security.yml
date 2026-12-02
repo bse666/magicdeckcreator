@@ -58,6 +58,8 @@ jobs:
           severity: HIGH,CRITICAL
           ignore-unfixed: true
           exit-code: "1"
+        env:
+          TRIVY_SECRET_CONFIG: trivy-secret.yaml
 
   codeql:
     name: CodeQL (${{ matrix.language }})
