@@ -14,6 +14,19 @@ and the project uses [Semantic Versioning](https://semver.org/).
   Desktop and other clients in the README.
 - `/api/health` reports `mcp_enabled`.
 
+## [0.11.0] - 2026-12-02
+
+### Added
+- Optional Claude assistant, active only when `ANTHROPIC_API_KEY` is set:
+  "Find tags with Claude" turns a free-text deck idea into theme, type and
+  keyword tags (validated against the catalog and card data), and "Explain
+  the game plan with Claude" writes a game plan from the deck analysis, in
+  English or German (`POST /api/assistant/interpret`, `/api/assistant/game-plan`).
+- `ANTHROPIC_MODEL` (default `claude-opus-5-5`) and
+  `ASSISTANT_REQUESTS_PER_HOUR` (default 30 per client address) settings.
+  Declined requests are retried on Anthropic's recommended fallback model;
+  failures leave the rule-based results in place.
+
 ## [0.10.0] - 2026-12-02
 
 ### Added

@@ -280,5 +280,19 @@
     "backFace": "{{name}} (back face)",
     "prices": "Approximate price: {{usd}} / {{eur}} (Scryfall, typical printing, {{missing}} cards without price)",
     "pricesComplete": "Approximate price: {{usd}} / {{eur}} (Scryfall, typical printing)"
+  },
+  "assistant": {
+    "ideaLabel": "Or describe your idea and let Claude pick the tags",
+    "ideaPlaceholder": "e.g. sneaky pirates that steal treasure",
+    "interpret": "Find tags with Claude",
+    "explainPlan": "Explain the game plan with Claude",
+    "working": "Asking Claude…",
+    "generated": "Written by Claude from the analysis above. Check the details against the cards.",
+    "errors": {
+      "generic": "Claude could not answer right now. Everything else works without it.",
+      "no_tags": "Claude found no matching tags. Try other words.",
+      "rate_limited": "Too many Claude requests. Please try again later.",
+      "assistant_refused": "Claude declined this request. Everything else works without it."
+    }
   }
 }
