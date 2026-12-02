@@ -208,5 +208,28 @@
     "members": "Dazu gehören: {{cards}}.",
     "enablers": "Ermöglicht durch: {{cards}}.",
     "payoffs": "Davon profitieren: {{cards}}."
+  },
+  "exports": {
+    "heading": "Export",
+    "formats": {
+      "arena": "MTG Arena (.txt)",
+      "txt": "Text (.txt)",
+      "mtgo": "Magic Online (.dek)",
+      "dec": "Klassische Deckliste (.dec)",
+      "cockatrice": "Cockatrice (.cod)",
+      "moxfield": "Moxfield (.txt)",
+      "archidekt": "Archidekt (.txt)",
+      "csv": "Tabelle (.csv)"
+    },
+    "hints": {
+      "arena": "Datei öffnen, Text kopieren und im Deckbauer von MTG Arena auf Importieren klicken.",
+      "txt": "Eine Karte pro Zeile; funktioniert mit den meisten Deck-Seiten.",
+      "mtgo": "In Magic Online in der Sammlung „Import deck“ wählen.",
+      "dec": "Für ältere Programme wie Apprentice und Forge; Sideboard-Zeilen beginnen mit SB:.",
+      "cockatrice": "In Cockatrice den Deck-Editor öffnen und die Datei laden.",
+      "moxfield": "Text in Moxfield unter Import (Text) einfügen.",
+      "archidekt": "Text in Archidekt beim Import einfügen; das Sideboard wird als Kategorie gesetzt.",
+      "csv": "Anzahl, Name, Bereich, Manakosten und Typ für Tabellenprogramme."
+    }
   }
 }

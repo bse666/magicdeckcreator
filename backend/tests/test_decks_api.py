@@ -99,3 +99,16 @@ async def test_rejects_unknown_cards_and_formats(client: TestClient) -> None:
         "/api/decks", json={"name": "X", "format": "modern", "decklist": "Lightning Bolt"}
     )
     assert bad_line.json()["detail"]["code"] == "decklist_line"
+
+
+async def test_export_download(client: TestClient) -> None:
+    created = client.post(
+        "/api/decks",
+        json={"name": "Burn", "format": "modern", "decklist": "4 Lightning Bolt\n\n2 Fire // Ice"},
+    ).json()
+    response = client.get(f"/api/decks/{created['id']}/export", params={"format": "cockatrice"})
+    assert response.status_code == 200
+    assert response.headers["content-disposition"] == 'attachment; filename="Burn.cod"'
+    assert '<card number="2" name="Fire // Ice"/>' in response.text
+    bad = client.get(f"/api/decks/{created['id']}/export", params={"format": "nope"})
+    assert bad.json()["detail"] == {"code": "unknown_export_format"}
