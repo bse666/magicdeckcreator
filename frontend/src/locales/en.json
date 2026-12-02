@@ -29,7 +29,8 @@
       "modern": "Modern",
       "legacy": "Legacy",
       "vintage": "Vintage",
-      "pauper": "Pauper"
+      "pauper": "Pauper",
+      "limited": "Limited (draft)"
     },
     "summaries": {
       "standard": "The most recent sets. Rotates once a year, so the card pool stays small and fresh.",
@@ -324,6 +325,65 @@
       "no_tags": "Claude found no matching tags. Try other words.",
       "rate_limited": "Too many Claude requests. Please try again later.",
       "assistant_refused": "Claude declined this request. Everything else works without it."
+    }
+  },
+  "draft": {
+    "heading": "Booster draft",
+    "none": "No drafts in this game yet.",
+    "noSets": "No draftable sets are imported yet. They are loaded with the next card data update.",
+    "set": "Set",
+    "seats": "Seats",
+    "botsHint": "Empty seats are filled with bots when the draft starts.",
+    "open": "Open draft lobby",
+    "seated_one": "{{count}} of {{seats}} seats taken",
+    "seated_other": "{{count}} of {{seats}} seats taken",
+    "status": {
+      "lobby": "Lobby",
+      "drafting": "Drafting",
+      "done": "Finished"
+    },
+    "title": "Draft: {{set}}",
+    "backToGame": "← Back to the game",
+    "loading": "Loading draft…",
+    "lobbyIntro": "Players in this game can take one of {{seats}} seats. Everyone gets three packs; take one card, pass the rest.",
+    "join": "Take a seat",
+    "leave": "Leave seat",
+    "start": "Start draft",
+    "starting": "Opening packs…",
+    "waitForHost": "The draft starts when the host opens the packs.",
+    "roundInfo": "Pack {{round}} of {{rounds}} · pick {{pick}}",
+    "seatInfo_one": "{{count}} pack waiting",
+    "seatInfo_other": "{{count}} packs waiting",
+    "choose_one": "Pick a card ({{count}} left)",
+    "choose_other": "Pick a card ({{count}} left)",
+    "waiting": "Waiting for the next pack…",
+    "spectating": "You have no seat in this draft.",
+    "finished": "The draft is over. Build a 40-card deck from your picks.",
+    "pool_one": "Your picks ({{count}})",
+    "pool_other": "Your picks ({{count}})",
+    "rarity": {
+      "common": "Common",
+      "uncommon": "Uncommon",
+      "rare": "Rare",
+      "mythic": "Mythic"
+    },
+    "buildHeading": "Build your deck",
+    "buildHint": "Add cards from your picks with + and fill up with basic lands; a draft deck usually has {{size}} cards with about {{lands}} lands. Cards you leave out go to the sideboard.",
+    "deckCount": "{{count}} of {{size}} cards",
+    "add": "Add {{card}}",
+    "remove": "Remove {{card}}",
+    "basicLands": "Basic lands ({{count}})",
+    "suggestLands": "Suggest {{count}} lands by mana symbols",
+    "saveDeck": "Save deck",
+    "deckName": "{{set}} draft",
+    "errors": {
+      "draft_not_found": "This draft does not exist or you are not in its game.",
+      "draft_full": "All seats are taken.",
+      "draft_started": "The draft has already started.",
+      "not_host": "Only the host can start the draft.",
+      "set_unavailable": "The cards of this set could not be loaded. Try again later or pick another set.",
+      "pack_not_current": "That pack has moved on. The draft was reloaded.",
+      "unknown_set": "Unknown set."
     }
   }
 }

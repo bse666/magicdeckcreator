@@ -4,6 +4,8 @@
 - ``python -m app.cli import-scryfall [--force|--file PATH]``
 - ``python -m app.cli import-jumpstart [--force]``
 - ``python -m app.cli jumpstart [--product CODE] [--top N]``
+- ``python -m app.cli import-sets``
+- ``python -m app.cli draft-sim SET [--seats N]``
 - ``python -m app.cli match-themes [--format F] [--colors WUBRG] KIND:VALUE ...``
 - ``python -m app.cli build-deck --format F [--colors WUBRG] KIND:VALUE ...``
 """
@@ -83,6 +85,69 @@ async def _show_jumpstart(product: str | None, top: int) -> None:
         await get_engine().dispose()
 
 
+async def _import_sets() -> None:
+    from app.draft.sets import import_set_list
+
+    try:
+        await import_set_list(get_sessionmaker(), get_settings())
+    finally:
+        await get_engine().dispose()
+
+
+async def _draft_sim(code: str, seats: int) -> None:
+    """Load a set's boosters and let bots draft it, printing packs and pools."""
+    import random
+
+    from app.draft import engine
+    from app.draft.api import _lookup, _rarities
+    from app.draft.booster import pack_names
+    from app.draft.sets import ensure_set_data
+
+    try:
+        async with get_sessionmaker()() as session:
+            draft_set = await ensure_set_data(session, get_settings(), code.upper())
+            if draft_set is None or not draft_set.cards:
+                raise SystemExit(f"Set {code!r} is not available")
+            index = await get_card_index(session)
+        rng = random.Random(1)
+        rarities = _rarities(draft_set)
+        print(
+            f"{draft_set.code} {draft_set.name}: {len(draft_set.cards)} cards,"
+            f" booster definition: {draft_set.booster is not None}"
+        )
+        for i in range(3):
+            pack = pack_names(draft_set.booster, draft_set.cards, rng)
+            print(
+                f"pack {i + 1} ({len(pack)}): "
+                + ", ".join(f"{n} [{rarities.get(n, '?')}]" for n in pack)
+            )
+        unknown = sorted({n for n in rarities if n not in index.by_name})
+        print(f"{len(unknown)} set cards missing from the card table: {unknown[:10]}")
+        seat_list = [{"name": f"Bot {i + 1}", "player_id": None, "bot": True} for i in range(seats)]
+        rounds = [
+            [pack_names(draft_set.booster, draft_set.cards, rng) for _ in seat_list]
+            for _ in range(3)
+        ]
+        state = engine.new_state(seat_list, rounds)
+        engine.run_bots(state, _lookup(index, rarities))
+        print(f"finished: {engine.finished(state)}")
+        for seat in state["seats"][:3]:
+            colors = sorted(
+                {
+                    c
+                    for n in seat["pool"]
+                    if n in index.by_name
+                    for c in index.by_name[n].color_identity
+                }
+            )
+            print(
+                f"{seat['name']}: {len(seat['pool'])} picks, colors {colors}: "
+                + ", ".join(seat["pool"][:8])
+            )
+    finally:
+        await get_engine().dispose()
+
+
 def _parse_tag(raw: str) -> Tag:
     kind, _, value = raw.partition(":")
     if kind not in ("theme", "type", "keyword") or not value:
@@ -158,6 +223,10 @@ def main(argv: list[str] | None = None) -> None:
     show = commands.add_parser("jumpstart", help="Show imported Jumpstart packs")
     show.add_argument("--product", help="Only packs of this product code, e.g. JMP")
     show.add_argument("--top", type=int, default=20)
+    commands.add_parser("import-sets", help="Import the list of draftable sets")
+    sim = commands.add_parser("draft-sim", help="Open boosters of a set and let bots draft")
+    sim.add_argument("set_code")
+    sim.add_argument("--seats", type=int, default=8)
     match_themes = commands.add_parser("match-themes", help="Show the best cards for tags")
     match_themes.add_argument(
         "tags", nargs="+", type=_parse_tag, help="theme:ID, type:X, keyword:X"
@@ -178,6 +247,10 @@ def main(argv: list[str] | None = None) -> None:
         asyncio.run(_import_jumpstart(args.force))
     elif args.command == "jumpstart":
         asyncio.run(_show_jumpstart(args.product, args.top))
+    elif args.command == "import-sets":
+        asyncio.run(_import_sets())
+    elif args.command == "draft-sim":
+        asyncio.run(_draft_sim(args.set_code, args.seats))
     elif args.command == "match-themes":
         asyncio.run(_match_themes(args.tags, args.format_id, args.colors, args.top))
     elif args.command == "build-deck":

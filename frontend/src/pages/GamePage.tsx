@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Link, useNavigate, useParams } from 'react-router'
 import { type Game, errorCode, getJson, sendJson } from '../api'
 import { loadActiveGame, setActiveGame } from '../activeGame'
+import GameDrafts from '../components/GameDrafts'
 
 function GameView({ code }: { code: string }) {
   const { t, i18n } = useTranslation()
@@ -94,6 +95,7 @@ function GameView({ code }: { code: string }) {
           ) : (
             <p className="hint">{t('games.noDecks')}</p>
           )}
+          <GameDrafts code={game.code} />
           <p>
             <Link className="button" to="/">
               {t('games.buildDeck')}

@@ -136,7 +136,7 @@ async def _validate(session: AsyncSession, deck: BuiltDeck, rules: FormatRules) 
 async def build(session: Session, request: BuildRequest) -> BuildResult:
     """Build one deck per archetype for the given tags, format and colors."""
     rules = get_rules(request.format)
-    if rules is None:
+    if rules is None or rules.limited:
         raise HTTPException(status_code=422, detail={"code": "unknown_format"})
     themes = {t.id: t for t in load_themes().themes}
     unknown = [t.value for t in request.tags if t.kind == "theme" and t.value not in themes]

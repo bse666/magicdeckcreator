@@ -6,7 +6,20 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.13.0] - 2026-12-02
+
 ### Added
+- Booster draft inside a game: the host opens a draft lobby for a set
+  (2 to 8 seats), players take seats, empty seats are filled with bots, and
+  everyone picks from real booster packs built from MTGJSON booster
+  definitions (a 10/3/1 fallback for sets without one). Packs pass left,
+  right, left over three rounds; picks update live over a WebSocket.
+- Deck building from the drafted pool with a 17-land suggestion; the deck is
+  saved to the game in the new `limited` format (40 cards, no copy limits).
+- `import-sets` imports the list of draftable sets after each card data
+  check (migration `0007`); `draft-sim SET` simulates a bot draft.
+- `GET /api/drafts/sets`, `/api/games/{code}/drafts`, `/api/drafts/{id}`
+  with seat, start and pick endpoints and `/api/drafts/{id}/live`.
 - MCP server for AI clients at `/mcp` (streamable HTTP, official MCP Python
   SDK), enabled by `MCP_TOKEN` and protected by a bearer token. Tools:
   `search_cards`, `list_formats`, `list_themes`, `find_cards`, `build_deck`,

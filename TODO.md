@@ -43,9 +43,9 @@
 - [x] Attribution footer in the app
 
 ## Version 2
-- [ ] Draft: lobby, set selection, real-time picks via WebSockets
-- [ ] Draft: bots for empty seats
-- [ ] Draft: deck building from pool and export
+- [x] Draft: lobby, set selection, real-time picks via WebSockets
+- [x] Draft: bots for empty seats
+- [x] Draft: deck building from pool and export
 - [x] Jumpstart: import pack lists from MTGJSON
 - [x] Jumpstart: random packs per player with description and download
 - [x] Jumpstart: choose packs by product/booster theme
