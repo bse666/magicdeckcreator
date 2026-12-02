@@ -6,6 +6,23 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-02
+
+### Added
+- Rule-based deck builder (`backend/app/builder`): builds 60-card aggro,
+  midrange and control variants from tags. It picks colors from the best theme
+  cards (or uses the given colors), reserves slots for theme cards while
+  balancing payoffs with enablers, fills role quotas (creatures, removal,
+  counterspells, card draw, sweepers, finishers) within a mana curve, respects
+  copy limits and restricted cards, and adds dual and basic lands by color
+  requirements.
+- `POST /api/builder/decks` returns the variants with stats (curve, roles,
+  theme cards) and format validation.
+- "Build decks" on the home page shows the variants in tabs with a mana curve
+  and saves the chosen one as a deck with view and edit links.
+- `python -m app.cli build-deck` and real-data deck builds in the card data
+  workflow.
+
 ## [0.5.1] - 2026-12-02
 
 ### Security

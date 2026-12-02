@@ -10,6 +10,7 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.responses import Response
 from starlette.types import Scope
 
+from app.builder.api import router as builder_router
 from app.cards.api import router as cards_router
 from app.config import get_settings
 from app.decks.api import router as decks_router
@@ -58,6 +59,7 @@ def create_app() -> FastAPI:
     app.include_router(formats_router)
     app.include_router(decks_router)
     app.include_router(themes_router)
+    app.include_router(builder_router)
 
     if settings.static_dir.is_dir():
         app.mount("/", SinglePageApp(directory=settings.static_dir, html=True), name="frontend")

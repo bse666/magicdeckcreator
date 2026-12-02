@@ -10,6 +10,7 @@ on:
     paths:
       - "backend/app/cards/**"
       - "backend/app/themes/**"
+      - "backend/app/builder/**"
       - "backend/migrations/**"
   workflow_dispatch:
 
@@ -61,3 +62,9 @@ jobs:
           uv run python -m app.cli match-themes theme:spells keyword:Prowess --format pauper --top 20
           uv run python -m app.cli match-themes theme:graveyard --format modern --top 20
           uv run python -m app.cli match-themes theme:blink --format pioneer --top 20
+      - name: Build decks on real data
+        run: |
+          uv run python -m app.cli build-deck type:Goblin --format modern
+          uv run python -m app.cli build-deck theme:lifegain --format pioneer
+          uv run python -m app.cli build-deck theme:spells --format pauper --colors UR
+          uv run python -m app.cli build-deck theme:graveyard theme:sacrifice --format standard

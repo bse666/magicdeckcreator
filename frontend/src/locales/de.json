@@ -130,5 +130,49 @@
       "equipment": "Ausrüstungen und Auren",
       "blink": "Flackern"
     }
+  },
+  "builder": {
+    "build": "Decks bauen",
+    "building": "Decks werden gebaut…",
+    "variantsHeading": "Vorgeschlagene Decks",
+    "deckName": "{{tags}} ({{archetype}})",
+    "archetypes": {
+      "aggro": "Aggro",
+      "midrange": "Midrange",
+      "control": "Control"
+    },
+    "descriptions": {
+      "aggro": "Schnell und günstig: viele billige Kreaturen, wenige Länder, gewinnen bevor der Gegner sich stabilisiert.",
+      "midrange": "Effiziente Bedrohungen mit Removal und etwas Kartenziehen; passt sich dem Gegner an.",
+      "control": "Erst antworten: Removal, Konterzauber und Kartenziehen, dann wenige starke Finisher."
+    },
+    "colors": "Farben: {{colors}}",
+    "counts": "{{spells}} Zauber ({{creatures}} Kreaturen), {{lands}} Länder",
+    "averageMv": "Durchschnittlicher Manawert: {{value}}",
+    "themeCards_one": "{{count}} Karte passt zu deinen Tags",
+    "themeCards_other": "{{count}} Karten passen zu deinen Tags",
+    "functions": {
+      "removal": "Removal: {{count}}",
+      "sweeper": "Massenvernichtung: {{count}}",
+      "counter": "Konterzauber: {{count}}",
+      "draw": "Kartenziehen: {{count}}",
+      "ramp": "Mana-Beschleunigung: {{count}}",
+      "threat": "Finisher: {{count}}"
+    },
+    "curveLabel": "Manakurve der Zauber",
+    "notLegal": "Dieses Deck erfüllt nicht alle Formatregeln; prüfe es nach dem Speichern.",
+    "groups": {
+      "creature": "Kreaturen ({{count}})",
+      "spell": "Spontanzauber und Hexereien ({{count}})",
+      "other": "Andere Zauber ({{count}})",
+      "land": "Länder ({{count}})"
+    },
+    "themeHint": "Hervorgehobene Karten passen zu deinen Tags.",
+    "save": "Dieses Deck speichern",
+    "errors": {
+      "no_cards": "In diesem Format passen keine Karten zu diesen Tags.",
+      "unknown_format": "Unbekanntes Format.",
+      "generic": "Etwas ist schiefgelaufen. Bitte versuche es erneut."
+    }
   }
 }

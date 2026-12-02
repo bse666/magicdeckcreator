@@ -1,150 +1,198 @@
 export interface Health {
-  status: string
-  version: string
-  llm_enabled: boolean
+  status: string;
+  version: string;
+  llm_enabled: boolean;
 }
 
 export interface FormatDetails {
-  id: string
-  min_main_deck: number
-  max_sideboard: number
-  max_copies: number
-  rarity: string | null
-  rotating: boolean
-  official_url: string
-  banned: string[]
-  restricted: string[]
-  legal_card_count: number
+  id: string;
+  min_main_deck: number;
+  max_sideboard: number;
+  max_copies: number;
+  rarity: string | null;
+  rotating: boolean;
+  official_url: string;
+  banned: string[];
+  restricted: string[];
+  legal_card_count: number;
 }
 
 export interface FormatList {
-  rules_updated: string
-  banned_list_url: string
-  formats: FormatDetails[]
+  rules_updated: string;
+  banned_list_url: string;
+  formats: FormatDetails[];
 }
 
 export async function getJson<T>(url: string): Promise<T> {
-  const response = await fetch(url)
-  if (!response.ok) throw new Error(`${response.status} ${response.statusText}`)
-  return (await response.json()) as T
+  const response = await fetch(url);
+  if (!response.ok)
+    throw new Error(`${response.status} ${response.statusText}`);
+  return (await response.json()) as T;
 }
 
 export interface DeckCard {
-  name: string
-  quantity: number
-  board: 'main' | 'side'
-  mana_cost: string | null
-  mana_value: number | null
-  type_line: string | null
-  scryfall_oracle_id: string | null
+  name: string;
+  quantity: number;
+  board: "main" | "side";
+  mana_cost: string | null;
+  mana_value: number | null;
+  type_line: string | null;
+  scryfall_oracle_id: string | null;
 }
 
 export interface Issue {
-  code: string
-  card: string | null
-  count: number | null
-  limit: number | null
+  code: string;
+  card: string | null;
+  count: number | null;
+  limit: number | null;
 }
 
 export interface Deck {
-  id: string
-  name: string
-  format: string
-  notes: string
-  created_at: string
-  updated_at: string
-  cards: DeckCard[]
-  decklist: string
-  validation: { legal: boolean; main_count: number; side_count: number; issues: Issue[] } | null
+  id: string;
+  name: string;
+  format: string;
+  notes: string;
+  created_at: string;
+  updated_at: string;
+  cards: DeckCard[];
+  decklist: string;
+  validation: {
+    legal: boolean;
+    main_count: number;
+    side_count: number;
+    issues: Issue[];
+  } | null;
 }
 
 export interface DeckCreated extends Deck {
-  edit_token: string
+  edit_token: string;
 }
 
 export interface DeckSummary {
-  id: string
-  name: string
-  format: string
-  updated_at: string
-  main_count: number
-  side_count: number
+  id: string;
+  name: string;
+  format: string;
+  updated_at: string;
+  main_count: number;
+  side_count: number;
 }
 
 export interface DeckInput {
-  name: string
-  format: string
-  notes: string
-  decklist: string
+  name: string;
+  format: string;
+  notes: string;
+  decklist: string;
 }
 
 export class ApiError extends Error {
-  status: number
-  detail: unknown
+  status: number;
+  detail: unknown;
 
   constructor(status: number, detail: unknown) {
-    super(`API error ${status}`)
-    this.status = status
-    this.detail = detail
+    super(`API error ${status}`);
+    this.status = status;
+    this.detail = detail;
   }
 }
 
 export async function sendJson<T>(
   url: string,
-  method: 'POST' | 'PUT' | 'DELETE',
+  method: "POST" | "PUT" | "DELETE",
   body?: unknown,
   editToken?: string,
 ): Promise<T> {
-  const headers: Record<string, string> = { 'Content-Type': 'application/json' }
-  if (editToken) headers['X-Edit-Token'] = editToken
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+  };
+  if (editToken) headers["X-Edit-Token"] = editToken;
   const response = await fetch(url, {
     method,
     headers,
     body: body === undefined ? undefined : JSON.stringify(body),
-  })
+  });
   if (!response.ok) {
-    let detail: unknown = null
+    let detail: unknown = null;
     try {
-      detail = ((await response.json()) as { detail?: unknown }).detail
+      detail = ((await response.json()) as { detail?: unknown }).detail;
     } catch {
       // no JSON body
     }
-    throw new ApiError(response.status, detail)
+    throw new ApiError(response.status, detail);
   }
-  return response.status === 204 ? (undefined as T) : ((await response.json()) as T)
+  return response.status === 204
+    ? (undefined as T)
+    : ((await response.json()) as T);
 }
 
-export type TagKind = 'theme' | 'type' | 'keyword'
-export type Role = 'member' | 'enabler' | 'payoff'
+export type TagKind = "theme" | "type" | "keyword";
+export type Role = "member" | "enabler" | "payoff";
 
 export interface Tag {
-  kind: TagKind
-  value: string
+  kind: TagKind;
+  value: string;
 }
 
 export interface Suggestion extends Tag {
-  label: string
-  matched: string
-  card_count: number | null
+  label: string;
+  matched: string;
+  card_count: number | null;
 }
 
 export interface TagMatch extends Tag {
-  roles: Role[]
-  score: number
+  roles: Role[];
+  score: number;
 }
 
 export interface MatchedCard {
-  name: string
-  mana_cost: string | null
-  mana_value: number
-  type_line: string
-  color_identity: string[]
-  scryfall_oracle_id: string | null
-  score: number
-  matches: TagMatch[]
+  name: string;
+  mana_cost: string | null;
+  mana_value: number;
+  type_line: string;
+  color_identity: string[];
+  scryfall_oracle_id: string | null;
+  score: number;
+  matches: TagMatch[];
 }
 
 export interface MatchResult {
-  total: number
-  cards: MatchedCard[]
+  total: number;
+  cards: MatchedCard[];
+}
+
+export type Archetype = "aggro" | "midrange" | "control";
+
+export interface BuiltCard {
+  name: string;
+  quantity: number;
+  board: "main" | "side";
+  mana_cost: string | null;
+  mana_value: number;
+  type_line: string;
+  scryfall_oracle_id: string | null;
+  functions: string[];
+  theme: TagMatch[];
+}
+
+export interface DeckStats {
+  lands: number;
+  spells: number;
+  creatures: number;
+  average_mana_value: number;
+  curve: Record<string, number>;
+  functions: Record<string, number>;
+  theme_cards: number;
+}
+
+export interface Variant {
+  archetype: Archetype;
+  colors: string[];
+  cards: BuiltCard[];
+  stats: DeckStats;
+  validation: Deck["validation"];
+}
+
+export interface BuildResult {
+  format: string;
+  colors: string[];
+  variants: Variant[];
 }

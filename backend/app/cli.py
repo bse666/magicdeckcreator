@@ -2,6 +2,7 @@
 
 - ``python -m app.cli import-cards [--force|--file PATH]``
 - ``python -m app.cli match-themes [--format F] [--colors WUBRG] KIND:VALUE ...``
+- ``python -m app.cli build-deck --format F [--colors WUBRG] KIND:VALUE ...``
 """
 
 import argparse
@@ -9,9 +10,11 @@ import asyncio
 import logging
 from pathlib import Path
 
+from app.builder.build import build_decks
 from app.cards.importer import load_file, run_import
 from app.config import get_settings
 from app.db import get_engine, get_sessionmaker
+from app.formats.rules import get_rules
 from app.themes.catalog import load_themes
 from app.themes.index import get_card_index
 from app.themes.matching import Tag, TagKind, rank_cards
@@ -58,6 +61,30 @@ async def _match_themes(
         await get_engine().dispose()
 
 
+async def _build_deck(tags: list[Tag], format_id: str, colors: str | None) -> None:
+    themes = {t.id: t for t in load_themes().themes}
+    rules = get_rules(format_id)
+    if rules is None:
+        raise SystemExit(f"Unknown format {format_id!r}")
+    try:
+        async with get_sessionmaker()() as session:
+            index = await get_card_index(session)
+        chosen, decks = build_decks(
+            tags, themes, index.cards, format_id, rules, list(colors.upper()) if colors else None
+        )
+        print(f"Tags {', '.join(f'{t.kind}:{t.value}' for t in tags)} -> colors {''.join(chosen)}")
+        for deck in decks:
+            print(f"\n== {deck.archetype} ({deck.card_count} cards) ==")
+            for pick in sorted(deck.picks, key=lambda p: (p.card.mana_value, p.card.name)):
+                fit = "theme" if pick.theme else ""
+                roles = ",".join(sorted(pick.functions))
+                print(f"{pick.quantity} {pick.card.name}  [{pick.card.mana_value:g}] {roles} {fit}")
+            for name, quantity in deck.basics.items():
+                print(f"{quantity} {name}")
+    finally:
+        await get_engine().dispose()
+
+
 def main(argv: list[str] | None = None) -> None:
     logging.basicConfig(
         level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s"
@@ -76,11 +103,17 @@ def main(argv: list[str] | None = None) -> None:
     match_themes.add_argument("--format", dest="format_id", help="Only cards legal in this format")
     match_themes.add_argument("--colors", help="Allowed colors, e.g. RG")
     match_themes.add_argument("--top", type=int, default=15)
+    build_deck = commands.add_parser("build-deck", help="Build aggro, midrange, control decks")
+    build_deck.add_argument("tags", nargs="+", type=_parse_tag, help="theme:ID, type:X, keyword:X")
+    build_deck.add_argument("--format", dest="format_id", required=True)
+    build_deck.add_argument("--colors", help="Colors, e.g. RG (default: chosen from the tags)")
     args = parser.parse_args(argv)
     if args.command == "import-cards":
         asyncio.run(_import_cards(args.force, args.file))
     elif args.command == "match-themes":
         asyncio.run(_match_themes(args.tags, args.format_id, args.colors, args.top))
+    elif args.command == "build-deck":
+        asyncio.run(_build_deck(args.tags, args.format_id, args.colors))
 
 
 if __name__ == "__main__":
