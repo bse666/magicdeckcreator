@@ -23,6 +23,12 @@ the app, draft together, and play Jumpstart.
 - **LLM usage** (2026-12-02): rule-based core that works without any API
   key. If `ANTHROPIC_API_KEY` is set in the Compose environment, the Claude
   API improves theme interpretation and writes the game plan text.
+- **Deck storage** (2026-12-02): decks are stored in PostgreSQL and can be
+  opened and edited again. Without password accounts, each deck gets a
+  public view link (read-only, shareable) and a private edit link with a
+  secret token. The browser remembers the edit tokens of its own decks
+  ("My decks"); decks built inside an open game are also listed in that
+  game. Whoever has the edit link can change or delete the deck.
 - **License** (2026-12-02): MIT.
 - **Tech stack** (2026-12-02): see below.
 
@@ -56,6 +62,10 @@ the app, draft together, and play Jumpstart.
     shareable link. Players join with a display name, no password. Decks
     built in a game are stored with it and can be downloaded at any time.
     Games expire after a configurable period of inactivity.
+11. **Deck storage**: save, list, open, edit (cards, quantities, sideboard,
+    name, notes) and delete decks. Each deck has a view link and a private
+    edit link; the browser keeps a "My decks" list. Exports work from any
+    saved deck.
 
 ## Version 2 features
 
