@@ -8,12 +8,22 @@ RUN pnpm install --frozen-lockfile
 COPY frontend/ ./
 RUN pnpm build
 
-FROM python:3.13-slim AS runtime
+FROM python:3.13-slim AS backend
 RUN pip install --no-cache-dir "uv==0.11.*"
-ENV UV_COMPILE_BYTECODE=1 UV_LINK_MODE=copy UV_PROJECT_ENVIRONMENT=/opt/venv PATH="/opt/venv/bin:$PATH"
+ENV UV_COMPILE_BYTECODE=1 UV_LINK_MODE=copy UV_PROJECT_ENVIRONMENT=/opt/venv
 WORKDIR /app
 COPY backend/pyproject.toml backend/uv.lock ./
 RUN uv sync --frozen --no-dev --no-install-project
+
+FROM python:3.13-slim AS runtime
+# Apply Debian security updates and drop pip, which the app does not need at runtime.
+RUN apt-get update \
+    && apt-get upgrade -y --no-install-recommends \
+    && rm -rf /var/lib/apt/lists/* \
+    && python -m pip uninstall -y pip setuptools wheel
+ENV PATH="/opt/venv/bin:$PATH"
+WORKDIR /app
+COPY --from=backend /opt/venv /opt/venv
 COPY backend/app ./app
 COPY --from=frontend /frontend/dist ./static
 
