@@ -60,6 +60,15 @@ export default function HomePage() {
       <FormatPicker value={format} onChange={setFormat} />
       <ThemeFinder format={format} />
       <OpenGame />
+      <section aria-labelledby="jumpstart-link-heading">
+        <h2 id="jumpstart-link-heading">{t('jumpstart.heading')}</h2>
+        <p className="hint">{t('jumpstart.teaser')}</p>
+        <p>
+          <Link className="button" to="/jumpstart">
+            {t('jumpstart.open')}
+          </Link>
+        </p>
+      </section>
       <MyDecks />
     </>
   )

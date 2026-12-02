@@ -46,9 +46,9 @@
 - [ ] Draft: lobby, set selection, real-time picks via WebSockets
 - [ ] Draft: bots for empty seats
 - [ ] Draft: deck building from pool and export
-- [ ] Jumpstart: import pack lists from MTGJSON
-- [ ] Jumpstart: random packs per player with description and download
-- [ ] Jumpstart: choose packs by product/booster theme
+- [x] Jumpstart: import pack lists from MTGJSON
+- [x] Jumpstart: random packs per player with description and download
+- [x] Jumpstart: choose packs by product/booster theme
 - [ ] MCP server: card search, formats, deck building, synergies, export
 - [ ] MCP server: `MCP_TOKEN` auth and setup docs for AI clients
 

@@ -1,22 +1,10 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
-import { type BuildResult, type BuiltCard, type Tag, type Variant } from '../api'
-import { useCardImages } from '../cardImages'
+import { type BuildResult, type Tag, type Variant } from '../api'
 import { createDeck } from '../createDeck'
-import CardName from './CardName'
+import CardGroups from './CardGroups'
 import GamePlan, { Curve } from './GamePlan'
-
-const GROUPS = ['creature', 'spell', 'other', 'land'] as const
-type Group = (typeof GROUPS)[number]
-
-function groupOf(card: BuiltCard): Group {
-  const front = card.type_line.split(' // ')[0]
-  if (front.includes('Land') && !front.includes('Creature')) return 'land'
-  if (front.includes('Creature')) return 'creature'
-  if (front.includes('Instant') || front.includes('Sorcery')) return 'spell'
-  return 'other'
-}
 
 function VariantView({ variant, tagLabel, format, tags }: Props & { variant: Variant }) {
   const { t } = useTranslation()
@@ -24,7 +12,6 @@ function VariantView({ variant, tagLabel, format, tags }: Props & { variant: Var
   const [saving, setSaving] = useState(false)
   const [failed, setFailed] = useState(false)
   const stats = variant.stats
-  const images = useCardImages(variant.cards.map((c) => c.name))
 
   async function save() {
     setSaving(true)
@@ -86,34 +73,7 @@ function VariantView({ variant, tagLabel, format, tags }: Props & { variant: Var
       {variant.validation && !variant.validation.legal && (
         <p className="not-legal">{t('builder.notLegal')}</p>
       )}
-      <div className="variant-groups">
-        {GROUPS.map((group) => {
-          const cards = variant.cards.filter((c) => groupOf(c) === group)
-          if (cards.length === 0) return null
-          const total = cards.reduce((sum, c) => sum + c.quantity, 0)
-          return (
-            <section key={group}>
-              <h4>{t(`builder.groups.${group}`, { count: total })}</h4>
-              <table className="cards">
-                <tbody>
-                  {cards.map((card) => (
-                    <tr
-                      key={card.name}
-                      className={card.theme.length > 0 ? 'theme-card' : undefined}
-                    >
-                      <td>{card.quantity}</td>
-                      <td>
-                        <CardName name={card.name} images={images.get(card.name)} />
-                      </td>
-                      <td>{card.mana_cost}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </section>
-          )
-        })}
-      </div>
+      <CardGroups cards={variant.cards.map((c) => ({ ...c, highlight: c.theme.length > 0 }))} />
       <p className="hint">{t('builder.themeHint')}</p>
       <button type="button" className="button" disabled={saving} onClick={() => void save()}>
         {t('builder.save')}

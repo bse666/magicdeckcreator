@@ -266,5 +266,36 @@
     "backFace": "{{name}} (Rückseite)",
     "prices": "Ungefährer Preis: {{usd}} / {{eur}} (Scryfall, gängige Auflage, {{missing}} Karten ohne Preis)",
     "pricesComplete": "Ungefährer Preis: {{usd}} / {{eur}} (Scryfall, gängige Auflage)"
+  },
+  "jumpstart": {
+    "heading": "Jumpstart",
+    "teaser": "Mische zwei Jumpstart-Päckchen mit je 20 Karten und spiel los. Verteile zufällige Päckchen an deine Runde oder such dir deine Lieblinge aus.",
+    "open": "Jumpstart öffnen",
+    "back": "← Zurück zum Deckbau",
+    "intro": "Jedes Jumpstart-Päckchen ist ein halbes Deck mit 20 Karten und einem Thema. Zwei Päckchen zusammen ergeben ein Deck mit 40 Karten.",
+    "loading": "Lädt…",
+    "noPacks": "Es sind noch keine Jumpstart-Päckchen importiert. Sie kommen mit dem nächsten Kartendaten-Update.",
+    "products": "Produkte",
+    "productInfo_one": "{{year}} · 1 Päckchen",
+    "productInfo_other": "{{year}} · {{count}} Päckchen, {{themes}} Themen",
+    "modes": {
+      "deal": "Zufällige Päckchen",
+      "choose": "Päckchen wählen"
+    },
+    "players": "Spieler, ein Name pro Zeile",
+    "playersPlaceholder": "Leer lassen, um nur für dich zu ziehen",
+    "defaultPlayer": "Du",
+    "perPlayer": "Päckchen pro Spieler",
+    "deal": "Päckchen verteilen",
+    "show": "Deck anzeigen",
+    "chooseHint": "Wähle bis zu {{count}} Päckchen zum Zusammenmischen.",
+    "showChosen_one": "{{count}} Päckchen anzeigen",
+    "showChosen_other": "{{count}} Päckchen zusammen anzeigen",
+    "deckSummary_one": "{{count}} Karte ·",
+    "deckSummary_other": "{{count}} Karten ·",
+    "colorless": "farblos",
+    "errors": {
+      "no_packs": "Keine Päckchen für die gewählten Produkte."
+    }
   }
 }

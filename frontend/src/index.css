@@ -111,3 +111,12 @@ tr.theme-card td:nth-child(2) { font-weight: 600; color: #7a4fd6; }
 .card-preview img { display: block; width: 244px; height: auto; border-radius: 0.5rem; }
 .card-name:hover .card-preview, .card-name:focus-visible .card-preview { display: flex; }
 .prices { font-size: 0.9rem; }
+.jumpstart-deal label { display: grid; gap: 0.25rem; margin: 0.5rem 0; }
+.jumpstart-deal textarea { font: inherit; padding: 0.4rem; max-width: 24rem; }
+.jumpstart-deal select { font: inherit; width: max-content; }
+.products { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; margin: 1rem 0; }
+.hands li { margin: 0.25rem 0; }
+.pack-list { list-style: none; padding: 0; }
+.pack-list li { margin: 0.35rem 0; }
+.pack-list .pack { display: inline-flex; gap: 0.25rem; align-items: baseline; margin-right: 1rem; }
+.jumpstart-deck { margin-top: 2rem; }

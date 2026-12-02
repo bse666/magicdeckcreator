@@ -255,3 +255,33 @@ export function errorCode(error: unknown): string {
   }
   return 'generic'
 }
+
+export interface JumpstartProduct {
+  code: string
+  name: string
+  release_date: string | null
+  pack_count: number
+  theme_count: number
+}
+
+export interface JumpstartPack {
+  id: number
+  name: string
+  theme: string
+  product_code: string
+  colors: string[]
+  card_count: number
+}
+
+export interface JumpstartCombined {
+  name: string
+  packs: JumpstartPack[]
+  cards: { name: string; quantity: number; mana_cost: string | null; type_line: string | null }[]
+  tags: Tag[]
+  overview: Overview
+}
+
+export interface DealtHand {
+  player: string
+  packs: JumpstartPack[]
+}
