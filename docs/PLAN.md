@@ -44,7 +44,9 @@ a game plan, key synergies and common export formats.
   logic and optional LLM integration.
 - **Database**: PostgreSQL with `pg_trgm` for fuzzy search.
 - **Frontend**: TypeScript.
-- **Deployment**: Docker / Docker Compose.
+- **Deployment**: Docker Compose (app + PostgreSQL). Images are built by
+  GitHub Actions and published to GitHub Container Registry (GHCR) on each
+  release; updating means `docker compose pull && docker compose up -d`.
 - **Maintenance**: semantic versioning, CHANGELOG, Dependabot, GitHub Actions
   CI, GitHub releases.
 
@@ -54,7 +56,12 @@ a game plan, key synergies and common export formats.
 2. LLM (Claude API) for theme interpretation and game plan text, or rule-based
    only?
 3. Single user without login, or multi-user with accounts?
-4. Hosting: own server/NAS with Docker, VPS, or cloud?
+
+## Decisions
+
+- **Hosting/deployment** (2026-12-02): self-hosted via `docker-compose.yml`.
+  Updates through GitHub + Docker: versioned GitHub releases trigger image
+  builds pushed to GHCR. Claude may cut versioned releases.
 
 ## Attribution
 
