@@ -4,7 +4,7 @@
 - [x] Draft MVP and later feature list
 - [x] Collect required attributions (NOTICE.md)
 - [x] Decide formats for v1 (60-card constructed)
-- [ ] Decide on LLM usage
+- [x] Decide on LLM usage (rule-based, optional Claude API)
 - [x] Decide identity model (open game with join code/link, no passwords)
 - [x] Decide hosting (Docker Compose, images on GHCR)
 - [x] Finalize tech stack
@@ -31,6 +31,7 @@
 - [ ] Deck variants (2 to 3 per request)
 - [ ] Deck overview page
 - [ ] Game plan and synergy section
+- [ ] Optional Claude API integration (`ANTHROPIC_API_KEY`) for themes and game plan text
 - [ ] Exports: .txt, .dec, .cod, .dek, CSV, Moxfield/Archidekt
 - [ ] Open game: host creates game, join code and share link
 - [ ] Join game with display name (signed session cookie)

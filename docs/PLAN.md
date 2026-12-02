@@ -20,6 +20,9 @@ the app, draft together, and play Jumpstart.
 - **Format rules** (2026-12-02): always use the current official rules
   (deck size, copy limit, sideboard, legal sets, banned/restricted lists) and
   show them in the format selection (summary on hover, details on click).
+- **LLM usage** (2026-12-02): rule-based core that works without any API
+  key. If `ANTHROPIC_API_KEY` is set in the Compose environment, the Claude
+  API improves theme interpretation and writes the game plan text.
 - **Tech stack** (2026-12-02): see below.
 
 ## MVP features
@@ -97,9 +100,7 @@ the app, draft together, and play Jumpstart.
 
 ## Open decisions
 
-1. LLM (Claude API) for theme interpretation and game plan text, or
-   rule-based only?
-2. License for the repository.
+1. License for the repository.
 
 ## Attribution
 
