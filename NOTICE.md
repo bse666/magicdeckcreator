@@ -1,0 +1,24 @@
+# Notices and Attributions
+
+## Wizards of the Coast
+
+MagicDeckCreator is unofficial Fan Content permitted under the
+[Fan Content Policy](https://company.wizards.com/en/legal/fancontentpolicy).
+Not approved/endorsed by Wizards. Portions of the materials used are property
+of Wizards of the Coast. ©Wizards of the Coast LLC.
+
+## Scryfall
+
+Card images and price data are provided by [Scryfall](https://scryfall.com).
+This project is not produced by or endorsed by Scryfall. Following the
+[Scryfall API guidelines](https://scryfall.com/docs/api):
+
+- Card images are shown uncropped, keeping artist credit and copyright line.
+- Scryfall data is never placed behind a paywall.
+- API requests send a descriptive User-Agent and respect the rate limits;
+  bulk data files are preferred over per-card requests.
+
+## MTGJSON
+
+Card data is provided by [MTGJSON](https://mtgjson.com).
+This project is not produced by or endorsed by MTGJSON.
