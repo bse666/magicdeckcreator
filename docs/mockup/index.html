@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MagicDeckCreator mockup</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a shipped product, calm and confident, a tool for game night
+   IDEA: a play mat on a table, with the five mana colours as the only accents
+   PICTURE: the working app itself, each screen a real screen with sample data
+   COLOUR and TYPE: deep slate table, parchment panels, mana dots; Cinzel titles, Inter body
+   LAYOUT: app shell with top bar and step tabs, one screen at a time, routed by hash */
+:root{color-scheme:light dark;
+ --bg:light-dark(#eef0ec,#101418);--panel:light-dark(#ffffff,#192028);--panel2:light-dark(#f5f6f2,#1f2731);
+ --ink:light-dark(#171b20,#e9ece8);--mute:light-dark(#5b6570,#9aa6b2);--line:light-dark(#d9ddd6,#2c3641);
+ --acc:light-dark(#0b6e4f,#3fc28f);--acc-ink:light-dark(#fff,#06140f);
+ --W:#f3e7b4;--U:#2f7fd1;--B:#3b3340;--R:#d8492f;--G:#2f9a52;--C:#a9a39a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Cinzel,Georgia,serif;line-height:1.1;margin:0 0 .4em;text-wrap:balance}
+h1{font-size:clamp(28px,4vw,42px)}h2{font-size:24px}h3{font-size:17px}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px;padding:12px max(4vw,16px);background:#0d2a22;color:#f0efe6}
+.brand{font:700 20px Cinzel,serif;display:flex;align-items:center;gap:10px;color:inherit;text-decoration:none}
+.top nav{display:flex;flex-wrap:wrap;gap:4px;margin-left:auto}
+.top nav a{color:#cfe3da;text-decoration:none;padding:10px 14px;border-radius:8px;font-weight:500}
+.top nav a.on,.top nav a:hover{background:#ffffff1c;color:#fff}
+.steps{display:flex;flex-wrap:wrap;gap:6px;padding:10px max(4vw,16px);border-bottom:1px solid var(--line);background:var(--panel)}
+.steps[hidden]{display:none}.steps a{font-size:14px;color:var(--mute);text-decoration:none;padding:6px 12px;border-radius:20px;border:1px solid var(--line)}
+.steps a.on{background:var(--acc);color:var(--acc-ink);border-color:var(--acc)}
+main{max-width:1240px;margin:0 auto;padding:clamp(20px,3vw,40px) max(4vw,16px)}
+.scr{display:none}.scr.on{display:block;animation:in .25s ease}
+@keyframes in{from{opacity:0;transform:translateY(6px)}}
+@media(prefers-reduced-motion:reduce){.scr.on{animation:none}}
+.lead{color:var(--mute);max-width:65ch;margin:0 0 20px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px}
+.grid{display:grid;gap:16px}.g2{grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
+label.l,span.l{display:block;font-weight:600;font-size:14px;margin:0 0 6px}
+input[type=text]{width:100%;font:16px Inter,sans-serif;padding:12px 14px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--ink)}
+input:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.btn{font:600 15px Inter,sans-serif;min-height:44px;padding:10px 18px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:8px}
+.btn.pri{background:var(--acc);color:var(--acc-ink);border-color:var(--acc)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:20px;background:var(--panel2);border:1px solid var(--line);font-size:14px}
+.chip b{font-weight:600}.chip .x{color:var(--mute);cursor:pointer}
+.sugg{border:1px solid var(--line);border-radius:10px;margin-top:6px;background:var(--panel);overflow:hidden}
+.sugg div{padding:9px 14px;display:flex;justify-content:space-between;gap:10px;font-size:15px;cursor:pointer}
+.sugg div:hover,.sugg div.hl{background:var(--panel2)}.sugg small{color:var(--mute)}
+.sugg mark{background:none;color:var(--acc);font-weight:700}
+.fmts{display:flex;flex-wrap:wrap;gap:8px}
+.fmts{position:relative}.fmt{position:static}
+.fmt input{position:absolute;opacity:0}
+.fmt span{display:block;padding:10px 16px;border-radius:10px;border:1px solid var(--line);cursor:pointer;font-weight:500;min-height:44px}
+.fmt input:checked+span{background:var(--acc);color:var(--acc-ink);border-color:var(--acc)}
+.fmt input:focus-visible+span{outline:3px solid var(--acc);outline-offset:2px}
+.tip{position:absolute;z-index:5;left:0;right:0;top:calc(100% + 8px);background:#0d2a22;color:#eef3ef;padding:12px 14px;border-radius:10px;font-size:14px;line-height:1.45;box-shadow:0 10px 30px #0006;opacity:0;pointer-events:none;transform:translateY(-4px);transition:.15s}
+.tip ul{margin:6px 0 0;padding-left:18px}.tip a{color:#9fe0c4}
+.fmt:hover .tip,.fmt:focus-within .tip{opacity:1;transform:none;pointer-events:auto}
+.mana{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;font:700 12px Inter;color:#fff;border:1px solid #0003;vertical-align:middle}
+.mana.W{background:var(--W);color:#4a3f10}.mana.U{background:var(--U)}.mana.B{background:var(--B)}.mana.R{background:var(--R)}.mana.G{background:var(--G)}.mana.C{background:var(--C)}
+.var{display:flex;flex-direction:column;gap:12px;cursor:pointer;transition:border-color .15s}
+.var:hover,.var.sel{border-color:var(--acc)}.var.sel{box-shadow:0 0 0 2px var(--acc)}
+.art{aspect-ratio:16/7;border-radius:10px;position:relative;overflow:hidden}
+.art svg{position:absolute;inset:0;width:100%;height:100%}
+.tag{font-size:12px;font-weight:600;padding:3px 8px;border-radius:6px;background:var(--panel2);border:1px solid var(--line)}
+.stat{display:flex;gap:18px;flex-wrap:wrap;font-size:14px;color:var(--mute)}.stat b{color:var(--ink);font-size:18px;display:block}
+.deck{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:20px}
+@media(max-width:860px){.deck{grid-template-columns:1fr}}
+.grp{margin-bottom:16px}.grp h3{display:flex;justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:6px}
+.grp h3 small{font:500 14px Inter;color:var(--mute)}
+.ln{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:8px;padding:5px 0;font-size:15px;align-items:center}
+.ln .n{color:var(--mute);text-align:right;font-variant-numeric:tabular-nums}.ln .c{white-space:nowrap}
+.ln .c .mana{width:18px;height:18px;font-size:10px;margin-left:2px}
+.curve{display:flex;align-items:flex-end;gap:8px;height:130px;padding-top:10px}
+.curve div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px;height:100%;font-size:13px;color:var(--mute)}
+.curve i{display:block;width:100%;background:var(--acc);border-radius:6px 6px 0 0}
+.curve em{font-style:normal;color:var(--ink);font-weight:600}
+.cbar{display:flex;height:14px;border-radius:7px;overflow:hidden;margin:8px 0}
+.phase{display:grid;grid-template-columns:110px minmax(0,1fr);gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.phase:first-of-type{border-top:0}.phase b{font-family:Cinzel,serif}
+.phase p{margin:0}
+.syn{padding:12px 14px;border-radius:10px;background:var(--panel2);margin-top:10px}
+.syn p{margin:4px 0 0;font-size:15px;color:var(--mute)}
+.exp{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:10px}
+.exp button{text-align:left;flex-direction:column;align-items:flex-start;gap:2px;height:auto}
+.exp button small{font-weight:400;color:var(--mute)}
+.exp button.on{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}
+pre{overflow-x:auto;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:14px;font-size:13px;line-height:1.5;max-height:300px}
+.code{font:700 clamp(32px,6vw,52px)/1 Cinzel,serif;letter-spacing:.08em;color:var(--acc)}
+.pl{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.av{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-weight:700;color:#fff}
+.pl .s{margin-left:auto;font-size:13px;color:var(--mute)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{border:0;border-radius:0;background:transparent}.seg button.on{background:var(--acc);color:var(--acc-ink)}
+.pack{display:flex;gap:12px;align-items:center}
+.pack .art{width:64px;aspect-ratio:3/4;flex:none}
+.pack p{margin:2px 0 0;font-size:14px;color:var(--mute)}
+.note{font-size:13px;color:var(--mute)}
+footer{border-top:1px solid var(--line);padding:20px max(4vw,16px);font-size:13px;color:var(--mute);background:var(--panel)}
+footer p{max-width:1240px;margin:4px auto}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#0d2a22;color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;transition:.2s;pointer-events:none}
+.toast.on{opacity:1}
+</style>
+</head>
+<body>
+<header class="top">
+ <a class="brand" href="#home"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><g fill="none" stroke="#f0efe6" stroke-width="2"><rect x="4" y="6" width="13" height="18" rx="2" transform="rotate(-10 10 15)"/><rect x="11" y="4" width="13" height="18" rx="2" fill="#0b6e4f" transform="rotate(8 17 13)"/></g></svg>MagicDeckCreator</a>
+ <nav><a href="#home" data-n="build">Build deck</a><a href="#game" data-n="game">Open game</a><a href="#jumpstart" data-n="js">Jumpstart</a></nav>
+</header>
+<div class="steps" id="steps"><a href="#home">1 Theme and format</a><a href="#variants">2 Choose variant</a><a href="#deck">3 Deck overview</a><a href="#export">4 Export</a></div>
+<main>
+<p class="note">Clickable mockup with sample data. Card names and pictures are placeholders.</p>
+
+<section class="scr" id="s-home">
+ <h1>What should your deck be about?</h1>
+ <p class="lead">Type a theme, a creature type, a mechanic or a card name. Typos are fine. Add up to five tags, pick a format, and get two or three decks to choose from.</p>
+ <div class="grid g2">
+  <div class="card">
+   <label class="l" for="q">Themes and tags</label>
+   <div class="row" id="chips" style="margin-bottom:10px"></div>
+   <input type="text" id="q" value="zomb sacr" autocomplete="off" aria-describedby="qh">
+   <div class="sugg" id="sugg" role="listbox"></div>
+   <p class="note" id="qh">Fuzzy search over themes, creature types, keywords and card names.</p>
+  </div>
+  <div class="card">
+   <span class="l">Format</span>
+   <div class="fmts" id="fmts"></div>
+   <p class="note">Hover or focus a format to see its rules. Rules and banned lists follow the current official rules.</p>
+   <span class="l" style="margin-top:14px">Colours (optional)</span>
+   <div class="row" id="cols"></div>
+   <span class="l" style="margin-top:14px">Budget (optional)</span>
+   <div class="seg" id="bud"><button class="btn">Any</button><button class="btn on">Under $100</button><button class="btn">Under $30</button></div>
+  </div>
+ </div>
+ <div class="row" style="margin-top:20px"><a class="btn pri" href="#variants">Build decks</a><span class="note">Rule-based by default. Game plan text is improved when a Claude API key is configured.</span></div>
+</section>
+
+<section class="scr" id="s-variants">
+ <h1>Three ways to play Zombies and sacrifice</h1>
+ <p class="lead">All three are legal in Pioneer and follow the 60-card and 4-copy rules. Pick one to see the full list, game plan and synergies.</p>
+ <div class="grid g3" id="vars"></div>
+ <div class="row" style="margin-top:20px"><a class="btn" href="#home">Back</a><a class="btn pri" href="#deck">Open selected deck</a><button class="btn" data-t="New variants rolled (mockup)">Roll new variants</button></div>
+</section>
+
+<section class="scr" id="s-deck">
+ <div class="row" style="justify-content:space-between"><h1 id="dtitle">Grave Engine</h1><div class="row"><a class="btn" href="#variants">Other variants</a><a class="btn pri" href="#export">Export</a></div></div>
+ <div class="stat" style="margin:10px 0 18px"><span><b>60</b>main deck</span><span><b>15</b>sideboard</span><span><b>24</b>lands</span><span><b>2.6</b>avg. mana value</span><span><b>Pioneer</b>legal</span><span><b>$84</b>est. price</span></div>
+ <div class="deck">
+  <div class="card" id="list"></div>
+  <div class="grid" style="align-content:start">
+   <div class="card"><h3>Mana curve</h3><div class="curve" id="curve"></div>
+    <h3 style="margin-top:16px">Colours</h3><div class="cbar"><i style="width:62%;background:var(--B)"></i><i style="width:38%;background:var(--R)"></i></div>
+    <div class="stat"><span><span class="mana B">B</span> 62% of pips</span><span><span class="mana R">R</span> 38% of pips</span></div></div>
+   <div class="card"><h2>Game plan</h2>
+    <div class="phase"><b>Early</b><p>Curve out with cheap zombies that come back from the graveyard. Keep up a sacrifice outlet so removal never lands cleanly.</p></div>
+    <div class="phase"><b>Mid</b><p>Turn spare creatures into card draw and drain. Pressure with Pitlord of Ash once you have three bodies to feed it.</p></div>
+    <div class="phase"><b>Late</b><p>Loop Gravecaller Familiar with Bonecrank Altar to drain 2 per creature each turn and close the game through blockers.</p></div>
+    <div class="phase"><b>Mulligan</b><p>Keep hands with 2 to 4 lands and at least one one-drop. Send back hands without a sacrifice outlet against control.</p></div>
+   </div>
+  </div>
+ </div>
+ <div class="card" style="margin-top:20px"><h2>Key synergies</h2><div class="grid" id="syn" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))"></div></div>
+</section>
+
+<section class="scr" id="s-export">
+ <h1>Export Grave Engine</h1>
+ <p class="lead">Choose a format. Copy the text or download the file. Decks saved in an open game can be downloaded again later.</p>
+ <div class="exp" id="exp"></div>
+ <div class="row" style="margin:16px 0 8px;justify-content:space-between"><b id="ename"></b><div class="row"><button class="btn" id="copy">Copy</button><button class="btn pri" data-t="Download starts in the real app">Download file</button></div></div>
+ <pre id="eout"></pre>
+</section>
+
+<section class="scr" id="s-game">
+ <h1>Game night at Sven's</h1>
+ <p class="lead">Open a game, share the code or link, and everyone joins with a display name. No passwords. Decks built in this game stay here until it expires after 14 days without activity.</p>
+ <div class="grid g2">
+  <div class="card"><span class="l">Join code</span><div class="code">QX7-4KD</div>
+   <span class="l" style="margin-top:14px">Share link</span>
+   <div class="row"><input type="text" readonly value="https://decks.example.local/join/QX7-4KD" aria-label="Share link" style="flex:1 1 220px"><button class="btn" data-t="Link copied">Copy link</button></div>
+   <hr style="border:0;border-top:1px solid var(--line);margin:18px 0">
+   <label class="l" for="jn">Joining someone else's game?</label>
+   <div class="row"><input type="text" id="jn" placeholder="Code, e.g. AB3-9ZT" style="flex:1 1 140px"><input type="text" placeholder="Your display name" aria-label="Display name" style="flex:1 1 140px"><button class="btn pri" data-t="Joined (mockup)">Join</button></div></div>
+  <div class="card"><h3>Players (4)</h3><div id="players"></div>
+   <div class="row" style="margin-top:14px"><a class="btn pri" href="#home">Build a deck</a><a class="btn" href="#jumpstart">Start Jumpstart</a><button class="btn" data-t="Draft arrives in version 2">Draft (v2)</button></div></div>
+ </div>
+</section>
+
+<section class="scr" id="s-jumpstart">
+ <h1>Jumpstart</h1>
+ <p class="lead">Two half-decks of 20 cards make one 40-card deck. Deal random packs to everyone in the game, or let each player choose by booster theme.</p>
+ <div class="row" style="margin-bottom:16px"><div class="seg" id="jsm"><button class="btn on" data-m="r">Random packs</button><button class="btn" data-m="c">Choose by booster</button></div>
+  <div class="seg"><button class="btn">JMP</button><button class="btn on">J22</button><button class="btn">J25</button><button class="btn">All</button></div></div>
+ <div id="jsr" class="grid g2"></div>
+ <div id="jsc" class="grid g3" hidden></div>
+ <div class="row" style="margin-top:20px"><button class="btn pri" data-t="Packs dealt again (mockup)">Deal again</button><a class="btn" href="#export">Download combined deck</a></div>
+</section>
+</main>
+<footer>
+ <p>MagicDeckCreator is unofficial Fan Content permitted under the Fan Content Policy. Not approved or endorsed by Wizards. Portions of the materials used are property of Wizards of the Coast. &copy; Wizards of the Coast LLC.</p>
+ <p>Card data from MTGJSON (MIT). Card images and prices from Scryfall, used under the Scryfall API guidelines; this app is not produced by or endorsed by Scryfall.</p>
+</footer>
+<div class="toast" id="toast" role="status"></div>
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),1800)};
+const M=s=>[...s].map(c=>`<span class="mana ${/\d/.test(c)?'C':c}">${c}</span>`).join('');
+let gid=0;const art=(a,b,seed)=>{const g='g'+(gid++);return `<svg viewBox="0 0 160 70" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="${g}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><rect width="160" height="70" fill="url(#${g})"/><circle cx="${40+seed*30}" cy="22" r="12" fill="#fff" opacity=".25"/><path d="M0 70 L0 48 Q40 ${30+seed*4} 80 46 T160 40 L160 70Z" fill="#000" opacity=".28"/><path d="M0 70 L0 58 Q50 48 100 58 T160 54 L160 70Z" fill="#000" opacity=".35"/></svg>`};
+
+/* home */
+let chips=['Zombies','Sacrifice'];
+const pool=[['Zombies','creature type','zomb'],['Zombie tokens','theme','zomb'],['Sacrifice','mechanic','sacr'],['Sacrifice outlets','role','sacr'],['Graveyard recursion','theme','grav'],['Aristocrats','archetype','aris'],['Gravecaller Familiar','card','grav']];
+const drawChips=()=>{$('#chips').innerHTML=chips.map((c,i)=>`<span class="chip"><b>${c}</b><span class="x" data-i="${i}" role="button" aria-label="Remove ${c}">&times;</span></span>`).join('')};
+const drawSugg=()=>{const w=$('#q').value.toLowerCase().split(/\s+/).filter(Boolean);
+ const r=pool.filter(p=>w.some(x=>p[0].toLowerCase().includes(x.slice(0,4))||p[2].startsWith(x.slice(0,3)))&&!chips.includes(p[0])).slice(0,5);
+ $('#sugg').innerHTML=r.length?r.map((p,i)=>`<div class="${i?'':'hl'}" data-v="${p[0]}"><span>${p[0].replace(new RegExp('('+w.map(x=>x.slice(0,4)).join('|')+')','i'),'<mark>$1</mark>')}</span><small>${p[1]}</small></div>`).join(''):'<div><small>No match. Try a creature type or keyword.</small></div>'};
+$('#chips').onclick=e=>{const i=e.target.dataset.i;if(i!=null){chips.splice(+i,1);drawChips();drawSugg()}};
+$('#sugg').onclick=e=>{const d=e.target.closest('[data-v]');if(d&&chips.length<5){chips.push(d.dataset.v);drawChips();drawSugg()}};
+$('#q').oninput=drawSugg;
+const F=[['Standard','Cards from the most recent sets in rotation.',['Deck at least 60 cards','Up to 4 copies of a card (basic lands excepted)','Sideboard up to 15 cards','Banned list applies']],
+ ['Pioneer','Sets from Return to Ravnica onward, no rotation.',['Deck at least 60 cards','Up to 4 copies','Sideboard up to 15 cards','Banned list applies']],
+ ['Modern','Sets from Eighth Edition onward, no rotation.',['Deck at least 60 cards','Up to 4 copies','Sideboard up to 15 cards','Banned list applies']],
+ ['Legacy','All sets.',['Deck at least 60 cards','Up to 4 copies','Sideboard up to 15 cards','Large banned list']],
+ ['Vintage','All sets, powerful cards restricted rather than banned.',['Deck at least 60 cards','Up to 4 copies, restricted cards 1 copy','Sideboard up to 15 cards','Restricted and banned lists']],
+ ['Pauper','Cards printed at common rarity.',['Deck at least 60 cards','Up to 4 copies','Sideboard up to 15 cards','Commons only, banned list applies']]];
+$('#fmts').innerHTML=F.map((f,i)=>`<label class="fmt"><input type="radio" name="fmt" ${i==1?'checked':''}><span>${f[0]}</span><span class="tip" role="tooltip"><b>${f[0]}</b>. ${f[1]}<ul>${f[2].map(x=>`<li>${x}</li>`).join('')}</ul><a href="https://magic.wizards.com/en/formats">Full rules on the official site</a></span></label>`).join('');
+$('#cols').innerHTML=['W','U','B','R','G'].map(c=>`<button class="btn" aria-pressed="${'BR'.includes(c)}" style="${'BR'.includes(c)?'border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)':''}">${M(c)}</button>`).join('');
+$('#cols').onclick=e=>{const b=e.target.closest('button');if(!b)return;const on=b.getAttribute('aria-pressed')!='true';b.setAttribute('aria-pressed',on);b.style.cssText=on?'border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)':''};
+$$('.seg').forEach(s=>s.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;s.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x==b))}));
+
+/* variants */
+const V=[['Grave Engine','Aristocrats','BR','#3b3340','#d8492f','Sacrifice zombies for value, drain the opponent out.',['Recursion','Drain','Sacrifice'],'2.6','$84'],
+ ['Rotting Horde','Aggro','B','#2a2530','#6b5a7a','Flood the board with cheap zombie tokens and swing wide.',['Tokens','Anthem','Fast'],'2.1','$41'],
+ ['Crypt Lord','Midrange','UB','#2f7fd1','#3b3340','Grind with card advantage and reanimate big threats.',['Card draw','Reanimate','Control'],'3.1','$97']];
+let sel=0;
+const drawVars=()=>{$('#vars').innerHTML=V.map((v,i)=>`<div class="card var ${i==sel?'sel':''}" data-i="${i}" tabindex="0" role="button" aria-pressed="${i==sel}"><div class="art">${art(v[3],v[4],i)}</div><div class="row" style="justify-content:space-between"><h2 style="margin:0">${v[0]}</h2><span>${M(v[2])}</span></div><p style="margin:0">${v[5]}</p><div class="row">${[v[1],...v[6]].map(t=>`<span class="tag">${t}</span>`).join('')}</div><div class="stat"><span><b>${v[7]}</b>avg. MV</span><span><b>${v[8]}</b>est. price</span><span><b>${[94,88,81][i]}%</b>theme fit</span></div></div>`).join('')};
+$('#vars').onclick=e=>{const c=e.target.closest('.var');if(c){sel=+c.dataset.i;drawVars();$('#dtitle').textContent=V[sel][0]}};
+$('#vars').onkeydown=e=>{if(e.key=='Enter'||e.key==' '){e.preventDefault();e.target.click()}};
+
+/* deck */
+const D=[['Creatures',[[4,'Gravecaller Familiar','B'],[4,'Ashen Shambler','B'],[4,'Cinder Ghoul','1R'],[4,'Pitlord of Ash','2BR'],[3,'Marrow Collector','1B'],[2,'Dusk Herald','3B']]],
+ ['Instants and sorceries',[[4,'Bone Toll','B'],[3,'Ember Rend','1R'],[2,'Final Bargain','1BB']]],
+ ['Artifacts and enchantments',[[4,'Bonecrank Altar','1'],[2,'Crypt Banner','2']]],
+ ['Lands',[[4,'Smoldering Fen',''],[4,'Ashveil Ruins',''],[10,'Swamp',''],[6,'Mountain','']]]];
+$('#list').innerHTML=D.map(g=>`<div class="grp"><h3>${g[0]}<small>${g[1].reduce((a,c)=>a+c[0],0)}</small></h3>${g[1].map(c=>`<div class="ln"><span class="n">${c[0]}</span><span>${c[1]}</span><span class="c">${c[2]?M(c[2]):''}</span></div>`).join('')}</div>`).join('')+`<div class="grp"><h3>Sideboard<small>15</small></h3><p class="note" style="margin:0">3 Grave Ward, 3 Ember Rend, 3 Shatterbone, 2 Soul Siphon, 2 Night Rite, 2 Dusk Herald</p></div>`;
+const C=[[1,12],[2,11],[3,7],[4,4],[5,2],[6,0]],mx=12;
+$('#curve').innerHTML=C.map(c=>`<div><em>${c[1]}</em><i style="height:${c[1]/mx*80}%"></i>${c[0]}${c[0]==6?'+':''}</div>`).join('');
+const S=[['Gravecaller Familiar + Bonecrank Altar','The Familiar returns from the graveyard each upkeep, so the Altar can sacrifice it every turn for a free drain.'],
+ ['Pitlord of Ash + any token','Each creature that dies feeds Pitlord a counter. Tokens from Final Bargain turn into a fast clock.'],
+ ['Bone Toll + Marrow Collector','Bone Toll exiles a blocker; Marrow Collector draws a card whenever one of your creatures dies, so trades favour you.'],
+ ['Cinder Ghoul + sacrifice outlets','Cinder Ghoul deals 2 damage when it dies. Sacrifice it in response to removal to keep the damage.']];
+$('#syn').innerHTML=S.map(s=>`<div class="syn"><b>${s[0]}</b><p>${s[1]}</p></div>`).join('');
+
+/* export */
+const all=D.flatMap(g=>g[1]);
+const E={txt:['Text (.txt)','MTGA, MTGO, Moxfield',()=>'Deck\n'+all.map(c=>c[0]+' '+c[1]).join('\n')+'\n\nSideboard\n3 Grave Ward\n3 Ember Rend\n3 Shatterbone\n2 Soul Siphon\n2 Night Rite\n2 Dusk Herald'],
+ dec:['Apprentice (.dec)','Classic deck file',()=>'// Grave Engine, Pioneer\n'+all.map(c=>c[0]+' '+c[1]).join('\n')+'\nSB: 3 Grave Ward\nSB: 3 Ember Rend\nSB: 3 Shatterbone'],
+ cod:['Cockatrice (.cod)','XML for Cockatrice',()=>'<?xml version="1.0" encoding="UTF-8"?>\n<cockatrice_deck version="1">\n  <deckname>Grave Engine</deckname>\n  <zone name="main">\n'+all.map(c=>`    <card number="${c[0]}" name="${c[1]}"/>`).join('\n')+'\n  </zone>\n  <zone name="side">\n    <card number="3" name="Grave Ward"/>\n  </zone>\n</cockatrice_deck>'],
+ dek:['MTGO (.dek)','XML for Magic Online',()=>'<?xml version="1.0" encoding="utf-8"?>\n<Deck>\n'+all.map(c=>`  <Cards Quantity="${c[0]}" Sideboard="false" Name="${c[1]}" />`).join('\n')+'\n  <Cards Quantity="3" Sideboard="true" Name="Grave Ward" />\n</Deck>'],
+ csv:['Spreadsheet (.csv)','Quantity, name, type, cost',()=>'quantity,name,section,mana_cost\n'+D.flatMap(g=>g[1].map(c=>`${c[0]},"${c[1]}",${g[0].split(' ')[0]},${c[2]}`)).join('\n')],
+ arc:['Archidekt text','Paste into Archidekt',()=>all.map(c=>c[0]+'x '+c[1]).join('\n')]};
+let ek='txt';
+const drawExp=()=>{$('#exp').innerHTML=Object.entries(E).map(([k,v])=>`<button class="btn ${k==ek?'on':''}" data-k="${k}">${v[0]}<small>${v[1]}</small></button>`).join('');$('#ename').textContent=E[ek][0];$('#eout').textContent=E[ek][2]()};
+$('#exp').onclick=e=>{const b=e.target.closest('[data-k]');if(b){ek=b.dataset.k;drawExp()}};
+$('#copy').onclick=async()=>{try{await navigator.clipboard.writeText($('#eout').textContent);toast('Copied')}catch{toast('Copy not allowed here')}};
+
+/* game */
+const P=[['Sven','host','#0b6e4f','Grave Engine'],['Mia','','#2f7fd1','Tide Scholars'],['Jonas','','#d8492f','building...'],['Lea','','#b58b17','no deck yet']];
+$('#players').innerHTML=P.map(p=>`<div class="pl"><span class="av" style="background:${p[2]}">${p[0][0]}</span><span><b>${p[0]}</b>${p[1]?' <span class="tag">host</span>':''}</span><span class="s">${p[3]}</span></div>`).join('');
+
+/* jumpstart */
+const J=[['Undead','B','#3b3340','#6b5a7a','Zombies rise again and again.'],['Lightning','R','#d8492f','#7a1d10','Burn spells and hasty attackers.'],['Archers','G','#2f9a52','#0f3d22','Reach creatures that punish fliers.'],['Spirits','W','#d9cfa0','#6f6640','Evasive fliers and lifegain.'],['Tricksters','U','#2f7fd1','#123a66','Bounce, tap and draw.'],['Dragons','R','#c2410c','#3b1206','Big fliers that breathe fire.']];
+const pk=(j,i)=>`<div class="pack"><div class="art">${art(j[2],j[3],i+3)}</div><div><b>${j[0]}</b> ${M(j[1])}<p>${j[4]}</p></div></div>`;
+$('#jsr').innerHTML=P.map((p,i)=>`<div class="card"><div class="row" style="justify-content:space-between;margin-bottom:10px"><b>${p[0]}</b><button class="btn" data-t="Download in the real app">Download 40 cards</button></div><div class="grid">${pk(J[i%6],i)}${pk(J[(i+3)%6],i+1)}</div></div>`).join('');
+$('#jsc').innerHTML=J.map((j,i)=>`<div class="card">${pk(j,i)}<div class="row" style="margin-top:12px"><button class="btn" data-t="${j[0]} picked">Pick this pack</button></div></div>`).join('');
+$('#jsm').addEventListener('click',e=>{const m=e.target.dataset.m;if(m){$('#jsr').hidden=m!='r';$('#jsc').hidden=m!='c'}});
+
+document.addEventListener('click',e=>{const t=e.target.closest('[data-t]');if(t)toast(t.dataset.t)});
+
+/* routing */
+const steps=['home','variants','deck','export'];
+const route=()=>{const h=(location.hash.slice(1))||'home';const id=$('#s-'+h)?h:'home';
+ $$('.scr').forEach(s=>s.classList.toggle('on',s.id=='s-'+id));
+ $('#steps').hidden=!steps.includes(id);
+ $$('#steps a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')=='#'+id));
+ const n=steps.includes(id)?'build':id=='game'?'game':'js';
+ $$('.top nav a').forEach(a=>a.classList.toggle('on',a.dataset.n==n));
+ $('#s-export h1').textContent='Export '+V[sel][0];window.scrollTo(0,0)};
+addEventListener('hashchange',route);
+drawChips();drawSugg();drawVars();drawExp();route();
+}
+</script>
+</body>
+</html>
