@@ -16,3 +16,5 @@ and the project uses [Semantic Versioning](https://semver.org/).
 - Docker image (frontend built into the backend image) and
   `docker-compose.yml` with PostgreSQL.
 - CI, Dependabot and a release workflow that publishes images to GHCR.
+- Daily security workflow (pip-audit, pnpm audit, Trivy, CodeQL) that
+  opens an issue on findings, and a security policy.

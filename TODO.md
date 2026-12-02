@@ -19,6 +19,7 @@
 - [x] GitHub Actions: build and push Docker images to GHCR on release
 - [x] Update instructions in README (`docker compose pull && docker compose up -d`)
 - [x] Localization files (English default)
+- [x] Security workflow: dependency audits, Trivy, CodeQL, issue on failure
 
 ## MVP
 - [ ] Card data import (MTGJSON) with daily refresh

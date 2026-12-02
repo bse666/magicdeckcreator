@@ -58,6 +58,10 @@ pnpm test
 3. Tag `vX.Y.Z` on `main` and push the tag. The release workflow builds and
    pushes `ghcr.io/bse666/magicdeckcreator` and creates the GitHub release.
 
+## Security
+
+See [SECURITY.md](SECURITY.md).
+
 ## Acknowledgements
 
 This project is developed with the help of
