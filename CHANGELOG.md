@@ -6,6 +6,18 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-02
+
+### Added
+- Format rules for Standard, Pioneer, Modern, Legacy, Vintage and Pauper
+  (`backend/app/formats/formats.json`): deck size, sideboard, copy limit,
+  rarity and rotation. Banned and restricted lists come from the card data
+  and update with each import.
+- `GET /api/formats` and `GET /api/formats/{id}`.
+- Format picker in the web app with rules on hover or keyboard focus and a
+  details panel with banned/restricted lists and links to the official rules.
+- Optional German UI translation (`frontend/src/locales/de.json`).
+
 ## [0.2.1] - 2026-12-02
 
 ### Changed

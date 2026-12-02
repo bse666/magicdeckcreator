@@ -1,72 +1,226 @@
 {
-  "meta": {"date": "2026-12-01", "version": "5.3.0+20261201"},
+  "meta": {
+    "date": "2026-12-01",
+    "version": "5.3.0+20261201"
+  },
   "data": {
     "Lightning Bolt": [
       {
-        "colorIdentity": ["R"], "colors": ["R"], "convertedManaCost": 1.0,
+        "colorIdentity": [
+          "R"
+        ],
+        "colors": [
+          "R"
+        ],
+        "convertedManaCost": 1.0,
         "edhrecRank": 12,
-        "foreignData": [{"language": "German", "name": "Blitzschlag"}],
-        "identifiers": {"scryfallOracleId": "4457ed35-7c10-48c8-9776-456485fdf070"},
+        "foreignData": [
+          {
+            "language": "German",
+            "name": "Blitzschlag"
+          }
+        ],
+        "identifiers": {
+          "scryfallOracleId": "4457ed35-7c10-48c8-9776-456485fdf070"
+        },
         "layout": "normal",
-        "legalities": {"legacy": "Legal", "modern": "Legal", "pauper": "Legal", "vintage": "Legal"},
-        "manaCost": "{R}", "manaValue": 1.0, "name": "Lightning Bolt",
-        "printings": ["LEA", "M10", "2XM"],
-        "subtypes": [], "supertypes": [],
+        "legalities": {
+          "legacy": "Legal",
+          "modern": "Legal",
+          "pauper": "Legal",
+          "vintage": "Legal"
+        },
+        "manaCost": "{R}",
+        "manaValue": 1.0,
+        "name": "Lightning Bolt",
+        "printings": [
+          "LEA",
+          "M10",
+          "2XM"
+        ],
+        "subtypes": [],
+        "supertypes": [],
         "text": "Lightning Bolt deals 3 damage to any target.",
-        "type": "Instant", "types": ["Instant"]
+        "type": "Instant",
+        "types": [
+          "Instant"
+        ]
       }
     ],
     "Delver of Secrets // Insectile Aberration": [
       {
-        "colorIdentity": ["U"], "colors": ["U"], "faceName": "Delver of Secrets",
-        "identifiers": {"scryfallOracleId": "e9a3f8b2-1111-4c1e-9d39-1a2b3c4d5e6f"},
+        "colorIdentity": [
+          "U"
+        ],
+        "colors": [
+          "U"
+        ],
+        "faceName": "Delver of Secrets",
+        "identifiers": {
+          "scryfallOracleId": "e9a3f8b2-1111-4c1e-9d39-1a2b3c4d5e6f"
+        },
         "layout": "transform",
-        "legalities": {"legacy": "Legal", "modern": "Legal", "pauper": "Legal"},
-        "manaCost": "{U}", "manaValue": 1.0,
+        "legalities": {
+          "legacy": "Legal",
+          "modern": "Legal",
+          "pauper": "Legal"
+        },
+        "manaCost": "{U}",
+        "manaValue": 1.0,
         "name": "Delver of Secrets // Insectile Aberration",
-        "power": "1", "printings": ["ISD"], "side": "a",
-        "subtypes": ["Human", "Wizard"], "supertypes": [],
+        "power": "1",
+        "printings": [
+          "ISD"
+        ],
+        "side": "a",
+        "subtypes": [
+          "Human",
+          "Wizard"
+        ],
+        "supertypes": [],
         "text": "At the beginning of your upkeep, look at the top card of your library. You may reveal that card. If an instant or sorcery card is revealed this way, transform Delver of Secrets.",
-        "toughness": "1", "type": "Creature — Human Wizard", "types": ["Creature"]
+        "toughness": "1",
+        "type": "Creature — Human Wizard",
+        "types": [
+          "Creature"
+        ]
       },
       {
-        "colorIdentity": ["U"], "colors": ["U"], "faceName": "Insectile Aberration",
-        "identifiers": {"scryfallOracleId": "e9a3f8b2-1111-4c1e-9d39-1a2b3c4d5e6f"},
-        "keywords": ["Flying"], "layout": "transform",
-        "legalities": {"legacy": "Legal", "modern": "Legal", "pauper": "Legal"},
-        "manaValue": 1.0, "name": "Delver of Secrets // Insectile Aberration",
-        "power": "3", "printings": ["ISD"], "side": "b",
-        "subtypes": ["Human", "Insect"], "supertypes": [],
-        "text": "Flying", "toughness": "2",
-        "type": "Creature — Human Insect", "types": ["Creature"]
+        "colorIdentity": [
+          "U"
+        ],
+        "colors": [
+          "U"
+        ],
+        "faceName": "Insectile Aberration",
+        "identifiers": {
+          "scryfallOracleId": "e9a3f8b2-1111-4c1e-9d39-1a2b3c4d5e6f"
+        },
+        "keywords": [
+          "Flying"
+        ],
+        "layout": "transform",
+        "legalities": {
+          "legacy": "Legal",
+          "modern": "Legal",
+          "pauper": "Legal"
+        },
+        "manaValue": 1.0,
+        "name": "Delver of Secrets // Insectile Aberration",
+        "power": "3",
+        "printings": [
+          "ISD"
+        ],
+        "side": "b",
+        "subtypes": [
+          "Human",
+          "Insect"
+        ],
+        "supertypes": [],
+        "text": "Flying",
+        "toughness": "2",
+        "type": "Creature — Human Insect",
+        "types": [
+          "Creature"
+        ]
       }
     ],
     "Fire // Ice": [
       {
-        "colorIdentity": ["R", "U"], "colors": ["R"], "faceName": "Fire",
-        "layout": "split", "legalities": {"legacy": "Legal", "modern": "Legal"},
-        "manaCost": "{1}{R}", "manaValue": 4.0, "name": "Fire // Ice",
-        "printings": ["APC"], "side": "a", "subtypes": [], "supertypes": [],
+        "colorIdentity": [
+          "R",
+          "U"
+        ],
+        "colors": [
+          "R"
+        ],
+        "faceName": "Fire",
+        "layout": "split",
+        "legalities": {
+          "legacy": "Legal",
+          "modern": "Legal",
+          "vintage": "Restricted"
+        },
+        "manaCost": "{1}{R}",
+        "manaValue": 4.0,
+        "name": "Fire // Ice",
+        "printings": [
+          "APC"
+        ],
+        "side": "a",
+        "subtypes": [],
+        "supertypes": [],
         "text": "Fire deals 2 damage divided as you choose among one or two targets.",
-        "type": "Instant", "types": ["Instant"]
+        "type": "Instant",
+        "types": [
+          "Instant"
+        ]
       },
       {
-        "colorIdentity": ["R", "U"], "colors": ["U"], "faceName": "Ice",
-        "layout": "split", "legalities": {"legacy": "Legal", "modern": "Legal"},
-        "manaCost": "{1}{U}", "manaValue": 4.0, "name": "Fire // Ice",
-        "printings": ["APC"], "side": "b", "subtypes": [], "supertypes": [],
+        "colorIdentity": [
+          "R",
+          "U"
+        ],
+        "colors": [
+          "U"
+        ],
+        "faceName": "Ice",
+        "layout": "split",
+        "legalities": {
+          "legacy": "Legal",
+          "modern": "Legal",
+          "vintage": "Restricted"
+        },
+        "manaCost": "{1}{U}",
+        "manaValue": 4.0,
+        "name": "Fire // Ice",
+        "printings": [
+          "APC"
+        ],
+        "side": "b",
+        "subtypes": [],
+        "supertypes": [],
         "text": "Tap target permanent.\nDraw a card.",
-        "type": "Instant", "types": ["Instant"]
+        "type": "Instant",
+        "types": [
+          "Instant"
+        ]
       }
     ],
     "Shivan Dragon": [
       {
-        "colorIdentity": ["R"], "colors": ["R"], "keywords": ["Flying"],
-        "layout": "normal", "legalities": {"legacy": "Legal", "vintage": "Legal"},
-        "manaCost": "{4}{R}{R}", "manaValue": 6.0, "name": "Shivan Dragon",
-        "power": "5", "printings": ["LEA"], "subtypes": ["Dragon"], "supertypes": [],
+        "colorIdentity": [
+          "R"
+        ],
+        "colors": [
+          "R"
+        ],
+        "keywords": [
+          "Flying"
+        ],
+        "layout": "normal",
+        "legalities": {
+          "legacy": "Legal",
+          "vintage": "Legal",
+          "modern": "Banned"
+        },
+        "manaCost": "{4}{R}{R}",
+        "manaValue": 6.0,
+        "name": "Shivan Dragon",
+        "power": "5",
+        "printings": [
+          "LEA"
+        ],
+        "subtypes": [
+          "Dragon"
+        ],
+        "supertypes": [],
         "text": "Flying\n{R}: Shivan Dragon gets +1/+0 until end of turn.",
-        "toughness": "5", "type": "Creature — Dragon", "types": ["Creature"]
+        "toughness": "5",
+        "type": "Creature — Dragon",
+        "types": [
+          "Creature"
+        ]
       }
     ]
   }

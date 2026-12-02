@@ -1,20 +1,16 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-
-interface Health {
-  status: string
-  version: string
-  llm_enabled: boolean
-}
+import { type Health, getJson } from './api'
+import FormatPicker from './components/FormatPicker'
 
 export default function App() {
   const { t } = useTranslation()
   const [health, setHealth] = useState<Health | null>(null)
   const [failed, setFailed] = useState(false)
+  const [format, setFormat] = useState<string | null>(null)
 
   useEffect(() => {
-    fetch('/api/health')
-      .then((r) => (r.ok ? (r.json() as Promise<Health>) : Promise.reject(new Error(r.statusText))))
+    getJson<Health>('/api/health')
       .then(setHealth)
       .catch(() => setFailed(true))
   }, [])
@@ -24,6 +20,7 @@ export default function App() {
       <main>
         <h1>{t('app.title')}</h1>
         <p>{t('app.tagline')}</p>
+        <FormatPicker value={format} onChange={setFormat} />
         <button type="button" disabled>
           {t('app.openGame')}
         </button>

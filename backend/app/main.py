@@ -9,6 +9,7 @@ from pydantic import BaseModel
 
 from app.cards.api import router as cards_router
 from app.config import get_settings
+from app.formats.api import router as formats_router
 from app.scheduler import background_jobs
 
 
@@ -37,6 +38,7 @@ def create_app() -> FastAPI:
         )
 
     app.include_router(cards_router)
+    app.include_router(formats_router)
 
     if settings.static_dir.is_dir():
         app.mount("/", StaticFiles(directory=settings.static_dir, html=True), name="frontend")
