@@ -6,7 +6,7 @@
 - [ ] Decide formats for v1
 - [ ] Decide on LLM usage
 - [ ] Decide single user vs. accounts
-- [ ] Decide hosting
+- [x] Decide hosting (Docker Compose, images on GHCR)
 - [ ] Finalize tech stack
 
 ## Repository setup
@@ -15,6 +15,9 @@
 - [ ] CI with GitHub Actions (lint, type check, tests)
 - [ ] Dependabot for all ecosystems
 - [ ] CHANGELOG and release workflow (semantic versioning)
+- [ ] `docker-compose.yml` for app + PostgreSQL
+- [ ] GitHub Actions: build and push Docker images to GHCR on release
+- [ ] Update instructions in README (`docker compose pull && docker compose up -d`)
 - [ ] Localization files (English default)
 
 ## MVP
