@@ -106,6 +106,21 @@ async def load_scryfall_file(
     return ImportResult(skipped=False, version=version, card_count=len(ids))
 
 
+async def fetch_bulk_info(client: httpx.AsyncClient, url: str) -> dict[str, Any]:
+    """Metadata of the oracle cards bulk file (from its own URL or the bulk data list)."""
+    response = await client.get(url)
+    response.raise_for_status()
+    info: dict[str, Any] = response.json()
+    if "download_uri" in info and "updated_at" in info:
+        return info
+    entries = info.get("data")
+    if isinstance(entries, list):
+        for entry in entries:
+            if isinstance(entry, dict) and entry.get("type") == "oracle_cards":
+                return entry
+    raise ValueError(f"Unexpected Scryfall bulk data response with keys {sorted(info)}")
+
+
 async def run_scryfall_import(
     sessionmaker: async_sessionmaker[AsyncSession],
     settings: Settings,
@@ -119,9 +134,7 @@ async def run_scryfall_import(
     async with httpx.AsyncClient(
         headers=headers, timeout=timeout, follow_redirects=True, transport=transport
     ) as client:
-        meta = await client.get(settings.scryfall_bulk_url)
-        meta.raise_for_status()
-        info = meta.json()
+        info = await fetch_bulk_info(client, settings.scryfall_bulk_url)
         version, download_uri = str(info["updated_at"]), str(info["download_uri"])
         async with sessionmaker() as session:
             current = await latest_scryfall_import(session)
