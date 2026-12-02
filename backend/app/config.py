@@ -23,6 +23,8 @@ class Settings(BaseSettings):
     mtgjson_base_url: str = "https://mtgjson.com/api/v5"
     # Card images and prices; set SCRYFALL_IMPORT=false to skip.
     scryfall_import: bool = True
+    # Jumpstart pack lists from MTGJSON deck data; set JUMPSTART_IMPORT=false to skip.
+    jumpstart_import: bool = True
     scryfall_bulk_url: str = "https://api.scryfall.com/bulk-data/oracle-cards"
     # Import card data when the app starts (skipped if the stored version is current).
     card_import_on_start: bool = True

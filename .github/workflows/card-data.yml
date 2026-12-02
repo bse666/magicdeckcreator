@@ -11,6 +11,7 @@ on:
       - "backend/app/cards/**"
       - "backend/app/themes/**"
       - "backend/app/builder/**"
+      - "backend/app/jumpstart/**"
       - "backend/migrations/**"
   workflow_dispatch:
 
@@ -66,6 +67,26 @@ jobs:
           SELECT c.name, s.image_normal, s.price_usd, s.price_eur FROM cards c
           JOIN scryfall_cards s ON s.oracle_id = c.scryfall_oracle_id
           WHERE c.name IN ('Lightning Bolt', 'Delver of Secrets // Insectile Aberration');
+          SQL
+      - name: Import Jumpstart packs
+        run: |
+          uv run python -m app.cli import-jumpstart
+          uv run python -m app.cli jumpstart --top 15
+          uv run python -m app.cli jumpstart --product J22 --top 5
+          psql "postgresql://mdc:mdc@localhost:5432/mdc" -v ON_ERROR_STOP=1 <<'SQL'
+          SELECT p.code, p.name, p.release_date, count(*) AS packs,
+                 count(DISTINCT j.theme) AS themes
+          FROM jumpstart_products p JOIN jumpstart_packs j ON j.product_code = p.code
+          GROUP BY p.code ORDER BY p.release_date;
+          -- Card names in packs that are missing from the card table.
+          SELECT DISTINCT c->>'name' AS unknown FROM jumpstart_packs j,
+            jsonb_array_elements(j.cards) c
+          WHERE NOT EXISTS (SELECT 1 FROM cards WHERE name = c->>'name') LIMIT 20;
+          DO $$ BEGIN
+            IF (SELECT count(*) FROM jumpstart_packs WHERE product_code = 'JMP') < 100 THEN
+              RAISE EXCEPTION 'too few JMP packs';
+            END IF;
+          END $$;
           SQL
       - name: Match themes on real data
         run: |
