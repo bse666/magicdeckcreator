@@ -255,3 +255,12 @@ export function errorCode(error: unknown): string {
   }
   return 'generic'
 }
+
+export interface Interpretation {
+  tags: Suggestion[]
+  explanation: string
+}
+
+export interface PlanText {
+  paragraphs: string[]
+}

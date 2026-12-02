@@ -1,5 +1,7 @@
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { Overview, Tag } from '../api'
+import { type Overview, type PlanText, type Tag, errorCode, sendJson } from '../api'
+import { assistantLanguage, useAssistantEnabled } from '../assistant'
 
 export function Curve({ curve }: { curve: Record<string, number> }) {
   const { t } = useTranslation()
@@ -19,6 +21,57 @@ export function Curve({ curve }: { curve: Record<string, number> }) {
 
 function list(names: string[], locale: string) {
   return new Intl.ListFormat(locale, { style: 'long', type: 'conjunction' }).format(names)
+}
+
+function ClaudePlan({ overview }: { overview: Overview }) {
+  const { t, i18n } = useTranslation()
+  const enabled = useAssistantEnabled()
+  const [state, setState] = useState<{
+    loading?: boolean
+    paragraphs?: string[]
+    error?: string
+  }>({})
+  if (!enabled) return null
+
+  async function explain() {
+    setState({ loading: true })
+    try {
+      const result = await sendJson<PlanText>('/api/assistant/game-plan', 'POST', {
+        overview,
+        language: assistantLanguage(i18n.language),
+      })
+      setState({ paragraphs: result.paragraphs })
+    } catch (error) {
+      setState({ error: errorCode(error) })
+    }
+  }
+
+  return (
+    <div className="claude-plan">
+      {state.paragraphs ? (
+        <>
+          {state.paragraphs.map((paragraph, i) => (
+            <p key={i}>{paragraph}</p>
+          ))}
+          <p className="hint">{t('assistant.generated')}</p>
+        </>
+      ) : (
+        <button
+          type="button"
+          className="button"
+          disabled={state.loading}
+          onClick={() => void explain()}
+        >
+          {state.loading ? t('assistant.working') : t('assistant.explainPlan')}
+        </button>
+      )}
+      {state.error && (
+        <p role="alert">
+          {t(`assistant.errors.${state.error}`, { defaultValue: t('assistant.errors.generic') })}
+        </p>
+      )}
+    </div>
+  )
 }
 
 export default function GamePlan({
@@ -106,6 +159,7 @@ export default function GamePlan({
           </ul>
         </>
       )}
+      <ClaudePlan key={JSON.stringify(overview)} overview={overview} />
       {showCurve && <Curve curve={overview.curve} />}
     </section>
   )
