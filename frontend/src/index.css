@@ -98,3 +98,10 @@ tr.theme-card td:nth-child(2) { font-weight: 600; color: #7a4fd6; }
 .game-plan dt { font-weight: 600; }
 .game-plan dd { margin: 0; }
 .exports { margin: 1.5rem 0; }
+.open-game { margin: 1.5rem 0; }
+.game-forms { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 1.5rem; }
+.game-forms .deck-form { margin-top: 0; }
+.game-code strong { font-size: 1.6rem; letter-spacing: 0.15em; }
+.link-button { background: none; border: none; color: inherit; text-decoration: underline; cursor: pointer; font: inherit; padding: 0; }
+.game-page button[type='button']:not(.link-button) { padding: 0.45rem 0.9rem; border-radius: 0.4rem; border: 1px solid #7a4fd6; background: transparent; color: inherit; font: inherit; cursor: pointer; }
+.game-page form button { padding: 0.45rem 0.9rem; border-radius: 0.4rem; border: 1px solid #7a4fd6; background: #7a4fd6; color: #fff; font: inherit; cursor: pointer; }

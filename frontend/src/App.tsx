@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { BrowserRouter, Link, Route, Routes } from 'react-router'
 import { type Health, getJson } from './api'
 import DeckPage from './pages/DeckPage'
+import GamePage from './pages/GamePage'
 import HomePage from './pages/HomePage'
 
 export default function App() {
@@ -29,6 +30,7 @@ export default function App() {
             <Route path="/" element={<HomePage />} />
             <Route path="/decks/new" element={<DeckPage />} />
             <Route path="/decks/:deckId" element={<DeckPage />} />
+            <Route path="/games/:code" element={<GamePage />} />
           </Routes>
           <p className="status">
             {health

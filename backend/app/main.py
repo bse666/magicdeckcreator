@@ -15,6 +15,7 @@ from app.cards.api import router as cards_router
 from app.config import get_settings
 from app.decks.api import router as decks_router
 from app.formats.api import router as formats_router
+from app.games.api import router as games_router
 from app.scheduler import background_jobs
 from app.themes.api import router as themes_router
 
@@ -60,6 +61,7 @@ def create_app() -> FastAPI:
     app.include_router(decks_router)
     app.include_router(themes_router)
     app.include_router(builder_router)
+    app.include_router(games_router)
 
     if settings.static_dir.is_dir():
         app.mount("/", SinglePageApp(directory=settings.static_dir, html=True), name="frontend")

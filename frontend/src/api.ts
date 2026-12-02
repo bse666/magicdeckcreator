@@ -64,6 +64,8 @@ export interface Deck {
   tags: Tag[]
   archetype: Archetype | null
   overview: Overview | null
+  game_code: string | null
+  game_name: string | null
 }
 
 export interface DeckCreated extends Deck {
@@ -220,4 +222,36 @@ export interface Overview {
   synergies: Synergy[]
   keep_lands_min: number
   keep_lands_max: number
+}
+
+export interface Player {
+  id: string
+  display_name: string
+  is_host: boolean
+}
+
+export interface GameDeck {
+  id: string
+  name: string
+  format: string
+  player: string | null
+  updated_at: string
+}
+
+export interface Game {
+  id: string
+  code: string
+  name: string
+  created_at: string
+  players: Player[]
+  me: Player | null
+  decks: GameDeck[] | null
+}
+
+/** The error code an API call failed with ("generic" if there is none). */
+export function errorCode(error: unknown): string {
+  if (error instanceof ApiError && error.detail && typeof error.detail === 'object') {
+    return String((error.detail as { code?: string }).code ?? 'generic')
+  }
+  return 'generic'
 }

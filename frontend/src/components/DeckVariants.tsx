@@ -1,15 +1,8 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
-import {
-  type BuildResult,
-  type BuiltCard,
-  type DeckCreated,
-  type Tag,
-  type Variant,
-  sendJson,
-} from '../api'
-import { rememberDeck } from '../myDecks'
+import { type BuildResult, type BuiltCard, type Tag, type Variant } from '../api'
+import { createDeck } from '../createDeck'
 import GamePlan, { Curve } from './GamePlan'
 
 const GROUPS = ['creature', 'spell', 'other', 'land'] as const
@@ -34,7 +27,7 @@ function VariantView({ variant, tagLabel, format, tags }: Props & { variant: Var
     setSaving(true)
     setFailed(false)
     try {
-      const created = await sendJson<DeckCreated>('/api/decks', 'POST', {
+      const created = await createDeck({
         name: t('builder.deckName', {
           tags: tagLabel,
           archetype: t(`builder.archetypes.${variant.archetype}`),
@@ -49,7 +42,6 @@ function VariantView({ variant, tagLabel, format, tags }: Props & { variant: Var
         tags,
         archetype: variant.archetype,
       })
-      rememberDeck(created.id, created.edit_token)
       void navigate(`/decks/${created.id}`)
     } catch {
       setFailed(true)

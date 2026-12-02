@@ -8,13 +8,14 @@ import uuid
 from datetime import datetime
 from typing import Annotated, Literal
 
-from fastapi import APIRouter, Depends, Header, HTTPException, Query, Response
+from fastapi import APIRouter, Depends, Header, HTTPException, Query, Request, Response
 from pydantic import BaseModel, Field, model_validator
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.builder.analysis import Overview, analyze
 from app.builder.build import Archetype
 from app.cards.models import Card
+from app.config import get_settings
 from app.db import get_session
 from app.decks.decklist import DecklistError, Entry, format_decklist, parse_decklist
 from app.decks.exports import FORMATS, ExportCard, file_name
@@ -30,6 +31,8 @@ from app.decks.service import (
 )
 from app.decks.validation import Validation, validate
 from app.formats.rules import get_rules
+from app.games.models import Game
+from app.games.service import current_player, game_by_code, touch
 from app.themes.api import TagIn
 from app.themes.catalog import load_themes
 from app.themes.index import get_card_index
@@ -58,6 +61,8 @@ class DeckInput(BaseModel):
     # Tags and archetype the deck was built for. None on update keeps the stored values.
     tags: list[TagIn] | None = Field(default=None, max_length=5)
     archetype: Archetype | None = None
+    # Create the deck inside this open game (the browser must have joined it).
+    game_code: str | None = Field(default=None, max_length=12)
 
     @model_validator(mode="after")
     def one_card_source(self) -> DeckInput:
@@ -89,6 +94,8 @@ class DeckOut(BaseModel):
     tags: list[TagIn]
     archetype: Archetype | None
     overview: Overview | None
+    game_code: str | None = None
+    game_name: str | None = None
 
 
 class DeckCreated(DeckOut):
@@ -165,6 +172,7 @@ async def _deck_out(session: AsyncSession, deck: Deck) -> DeckOut:
         if known
         else None
     )
+    game = await session.get(Game, deck.game_id) if deck.game_id else None
     return DeckOut(
         id=deck.id,
         name=deck.name,
@@ -178,6 +186,8 @@ async def _deck_out(session: AsyncSession, deck: Deck) -> DeckOut:
         tags=tags,
         archetype=archetype,
         overview=overview,
+        game_code=game.code if game else None,
+        game_name=game.name if game else None,
     )
 
 
@@ -191,7 +201,16 @@ async def _editable(session: AsyncSession, deck_id: uuid.UUID, token: str | None
 
 
 @router.post("", status_code=201)
-async def create_deck(data: DeckInput, session: Session) -> DeckCreated:
+async def create_deck(data: DeckInput, session: Session, request: Request) -> DeckCreated:
+    game = player = None
+    if data.game_code:
+        game = await game_by_code(session, data.game_code)
+        if game is None:
+            raise HTTPException(status_code=404, detail={"code": "game_not_found"})
+        player = current_player(request, game, get_settings().secret_key)
+        if player is None:
+            raise HTTPException(status_code=403, detail={"code": "not_game_member"})
+        touch(game)
     entries = await _entries_from_input(session, data)
     token, token_hash = new_edit_token()
     deck = Deck(
@@ -201,6 +220,8 @@ async def create_deck(data: DeckInput, session: Session) -> DeckCreated:
         edit_token_hash=token_hash,
         tags=[t.model_dump() for t in data.tags or []],
         archetype=data.archetype,
+        game_id=game.id if game else None,
+        player_id=player.id if player else None,
     )
     set_cards(deck, entries)
     session.add(deck)

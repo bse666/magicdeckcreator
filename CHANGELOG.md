@@ -6,6 +6,20 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.9.0] - 2026-12-02
+
+### Added
+- Open games without accounts: a host opens a game with a display name and
+  shares its six-character code or invite link; others join with a display
+  name (unique per game, up to 16 players). Membership is kept in an
+  HMAC-signed, HTTP-only cookie per game (`SECRET_KEY`).
+- Decks saved while a game is active are listed in that game with the
+  player's name; only members see the game's decks.
+- Inactive games are deleted after `GAME_EXPIRY_DAYS` (default 30); their
+  decks stay reachable through their links. Migration `0004`.
+- "Play together" section on the home page and a game page with players,
+  decks, invite link and leave button (English and German).
+
 ## [0.8.0] - 2026-12-02
 
 ### Added
