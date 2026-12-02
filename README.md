@@ -58,6 +58,12 @@ pnpm test
 3. Tag `vX.Y.Z` on `main` and push the tag. The release workflow builds and
    pushes `ghcr.io/bse666/magicdeckcreator` and creates the GitHub release.
 
+## Acknowledgements
+
+This project is developed with the help of
+[Claude Code](https://claude.com/claude-code) by Anthropic. Commits it
+contributed to carry a `Co-Authored-By: Claude` trailer.
+
 ## License
 
 The code is licensed under the [MIT License](LICENSE). Card data, images
