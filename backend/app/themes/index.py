@@ -27,6 +27,7 @@ class CardIndex:
     cards: tuple[IndexedCard, ...]
     subtype_counts: Counter[str]
     keyword_counts: Counter[str]
+    by_name: dict[str, IndexedCard]
 
 
 def _indexed(card: Card) -> IndexedCard:
@@ -63,6 +64,7 @@ async def _load(session: AsyncSession, key: tuple[int | None, int]) -> CardIndex
         cards=cards,
         subtype_counts=Counter(s for c in cards for s in c.subtypes),
         keyword_counts=Counter(k for c in cards for k in c.keywords),
+        by_name={c.name: c for c in cards},
     )
 
 

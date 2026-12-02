@@ -6,6 +6,21 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-02
+
+### Added
+- Deck overview with a game plan: archetype (given or recognized from the
+  cards), early, mid and late game cards, key cards, interaction counts,
+  mulligan guidance and synergies per tag (part of it, enabled by, rewarded
+  by). Shown for built variants and on every saved deck page.
+- Decks store the tags and archetype they were built for (migration `0003`);
+  updates without tags keep them.
+- Prettier configuration matching the existing frontend code style.
+
+### Fixed
+- Frontend files reformatted by a default Prettier run in 0.6.0 are back in
+  the project style.
+
 ## [0.6.0] - 2026-12-02
 
 ### Added

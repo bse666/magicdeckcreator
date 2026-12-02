@@ -1,5 +1,5 @@
-import { type KeyboardEvent, useEffect, useId, useState } from "react";
-import { useTranslation } from "react-i18next";
+import { type KeyboardEvent, useEffect, useId, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import {
   type BuildResult,
   type MatchResult,
@@ -8,82 +8,78 @@ import {
   ApiError,
   getJson,
   sendJson,
-} from "../api";
-import DeckVariants from "./DeckVariants";
+} from '../api'
+import DeckVariants from './DeckVariants'
 
-const COLORS = ["W", "U", "B", "R", "G"] as const;
-const MAX_TAGS = 5;
-const MIN_QUERY = 2;
+const COLORS = ['W', 'U', 'B', 'R', 'G'] as const
+const MAX_TAGS = 5
+const MIN_QUERY = 2
 
 function sameTag(a: Tag, b: Tag) {
-  return a.kind === b.kind && a.value === b.value;
+  return a.kind === b.kind && a.value === b.value
 }
 
 function useTagLabel() {
-  const { t } = useTranslation();
+  const { t } = useTranslation()
   return (tag: Tag & { label?: string }) =>
-    tag.kind === "theme"
+    tag.kind === 'theme'
       ? t(`themes.names.${tag.value}`, { defaultValue: tag.label ?? tag.value })
-      : (tag.label ?? tag.value);
+      : (tag.label ?? tag.value)
 }
 
 interface TagInputProps {
-  tags: Suggestion[];
-  onAdd: (tag: Suggestion) => void;
+  tags: Suggestion[]
+  onAdd: (tag: Suggestion) => void
 }
 
 function TagInput({ tags, onAdd }: TagInputProps) {
-  const { t } = useTranslation();
-  const label = useTagLabel();
-  const listId = useId();
-  const [query, setQuery] = useState("");
+  const { t } = useTranslation()
+  const label = useTagLabel()
+  const listId = useId()
+  const [query, setQuery] = useState('')
   const [results, setResults] = useState<{
-    query: string;
-    items: Suggestion[];
+    query: string
+    items: Suggestion[]
   }>({
-    query: "",
+    query: '',
     items: [],
-  });
-  const [active, setActive] = useState(0);
+  })
+  const [active, setActive] = useState(0)
 
-  const term = query.trim();
+  const term = query.trim()
   useEffect(() => {
-    if (term.length < MIN_QUERY) return;
+    if (term.length < MIN_QUERY) return
     const timer = window.setTimeout(() => {
-      getJson<Suggestion[]>(
-        `/api/themes/suggest?q=${encodeURIComponent(term)}&limit=8`,
-      )
+      getJson<Suggestion[]>(`/api/themes/suggest?q=${encodeURIComponent(term)}&limit=8`)
         .then((items) => setResults({ query: term, items }))
-        .catch(() => setResults({ query: term, items: [] }));
-    }, 200);
-    return () => window.clearTimeout(timer);
-  }, [term]);
+        .catch(() => setResults({ query: term, items: [] }))
+    }, 200)
+    return () => window.clearTimeout(timer)
+  }, [term])
 
-  const open = term.length >= MIN_QUERY && results.query === term;
-  const options = open
-    ? results.items.filter((s) => !tags.some((tag) => sameTag(tag, s)))
-    : [];
-  const full = tags.length >= MAX_TAGS;
+  const open = term.length >= MIN_QUERY && results.query === term
+  const options = open ? results.items.filter((s) => !tags.some((tag) => sameTag(tag, s))) : []
+  const full = tags.length >= MAX_TAGS
 
   function choose(suggestion: Suggestion) {
-    onAdd(suggestion);
-    setQuery("");
-    setActive(0);
+    onAdd(suggestion)
+    setQuery('')
+    setActive(0)
   }
 
   function onKeyDown(event: KeyboardEvent<HTMLInputElement>) {
-    if (options.length === 0) return;
-    if (event.key === "ArrowDown") {
-      event.preventDefault();
-      setActive((active + 1) % options.length);
-    } else if (event.key === "ArrowUp") {
-      event.preventDefault();
-      setActive((active - 1 + options.length) % options.length);
-    } else if (event.key === "Enter") {
-      event.preventDefault();
-      choose(options[Math.min(active, options.length - 1)]);
-    } else if (event.key === "Escape") {
-      setQuery("");
+    if (options.length === 0) return
+    if (event.key === 'ArrowDown') {
+      event.preventDefault()
+      setActive((active + 1) % options.length)
+    } else if (event.key === 'ArrowUp') {
+      event.preventDefault()
+      setActive((active - 1 + options.length) % options.length)
+    } else if (event.key === 'Enter') {
+      event.preventDefault()
+      choose(options[Math.min(active, options.length - 1)])
+    } else if (event.key === 'Escape') {
+      setQuery('')
     }
   }
 
@@ -92,22 +88,16 @@ function TagInput({ tags, onAdd }: TagInputProps) {
       <input
         type="search"
         role="combobox"
-        aria-label={t("themes.inputLabel")}
+        aria-label={t('themes.inputLabel')}
         aria-expanded={options.length > 0}
         aria-controls={listId}
-        aria-activedescendant={
-          options.length > 0 ? `${listId}-${active}` : undefined
-        }
-        placeholder={
-          full
-            ? t("themes.maxTags", { count: MAX_TAGS })
-            : t("themes.placeholder")
-        }
+        aria-activedescendant={options.length > 0 ? `${listId}-${active}` : undefined}
+        placeholder={full ? t('themes.maxTags', { count: MAX_TAGS }) : t('themes.placeholder')}
         disabled={full}
         value={query}
         onChange={(event) => {
-          setQuery(event.target.value);
-          setActive(0);
+          setQuery(event.target.value)
+          setActive(0)
         }}
         onKeyDown={onKeyDown}
       />
@@ -120,116 +110,105 @@ function TagInput({ tags, onAdd }: TagInputProps) {
               role="option"
               aria-selected={i === active}
               onMouseDown={(event) => {
-                event.preventDefault();
-                choose(s);
+                event.preventDefault()
+                choose(s)
               }}
             >
-              <span>{label(s)}</span>{" "}
+              <span>{label(s)}</span>{' '}
               <span className="hint">
                 {t(`themes.kinds.${s.kind}`)}
-                {s.card_count !== null &&
-                  ` · ${t("themes.cardCount", { count: s.card_count })}`}
+                {s.card_count !== null && ` · ${t('themes.cardCount', { count: s.card_count })}`}
               </span>
             </li>
           ))}
         </ul>
       )}
-      {open && results.items.length === 0 && (
-        <p className="hint">{t("themes.noSuggestions")}</p>
-      )}
+      {open && results.items.length === 0 && <p className="hint">{t('themes.noSuggestions')}</p>}
     </div>
-  );
+  )
 }
 
 interface Props {
-  format: string | null;
+  format: string | null
 }
 
 export default function ThemeFinder({ format }: Props) {
-  const { t } = useTranslation();
-  const label = useTagLabel();
-  const [tags, setTags] = useState<Suggestion[]>([]);
-  const [colors, setColors] = useState<string[]>([]);
+  const { t } = useTranslation()
+  const label = useTagLabel()
+  const [tags, setTags] = useState<Suggestion[]>([])
+  const [colors, setColors] = useState<string[]>([])
   const [result, setResult] = useState<{
-    key: string;
-    data: MatchResult | null;
-  } | null>(null);
+    key: string
+    data: MatchResult | null
+  } | null>(null)
 
   const request = {
     tags: tags.map(({ kind, value }) => ({ kind, value })),
     format,
     colors: colors.length > 0 ? colors : null,
     limit: 60,
-  };
-  const key = JSON.stringify(request);
+  }
+  const key = JSON.stringify(request)
 
   useEffect(() => {
-    if (tags.length === 0) return;
-    let current = true;
-    sendJson<MatchResult>("/api/themes/match", "POST", JSON.parse(key))
+    if (tags.length === 0) return
+    let current = true
+    sendJson<MatchResult>('/api/themes/match', 'POST', JSON.parse(key))
       .then((data) => current && setResult({ key, data }))
-      .catch(() => current && setResult({ key, data: null }));
+      .catch(() => current && setResult({ key, data: null }))
     return () => {
-      current = false;
-    };
-  }, [key, tags.length]);
+      current = false
+    }
+  }, [key, tags.length])
 
-  const shown = tags.length > 0 && result?.key === key ? result : null;
+  const shown = tags.length > 0 && result?.key === key ? result : null
   const [build, setBuild] = useState<{
-    key: string;
-    data: BuildResult | null;
-    error?: string;
-  }>();
-  const [building, setBuilding] = useState(false);
-  const builtShown = build?.key === key ? build : null;
-  const tagLabel = tags.map((tag) => label(tag)).join(", ");
+    key: string
+    data: BuildResult | null
+    error?: string
+  }>()
+  const [building, setBuilding] = useState(false)
+  const builtShown = build?.key === key ? build : null
+  const tagLabel = tags.map((tag) => label(tag)).join(', ')
 
   async function buildDecks() {
-    setBuilding(true);
+    setBuilding(true)
     try {
-      const data = await sendJson<BuildResult>("/api/builder/decks", "POST", {
+      const data = await sendJson<BuildResult>('/api/builder/decks', 'POST', {
         tags: request.tags,
         format,
         colors: request.colors,
-      });
-      setBuild({ key, data });
+      })
+      setBuild({ key, data })
     } catch (error) {
       const code =
-        error instanceof ApiError &&
-        error.detail &&
-        typeof error.detail === "object"
-          ? String((error.detail as { code?: string }).code ?? "generic")
-          : "generic";
-      setBuild({ key, data: null, error: code });
+        error instanceof ApiError && error.detail && typeof error.detail === 'object'
+          ? String((error.detail as { code?: string }).code ?? 'generic')
+          : 'generic'
+      setBuild({ key, data: null, error: code })
     } finally {
-      setBuilding(false);
+      setBuilding(false)
     }
   }
 
   function toggleColor(color: string) {
-    setColors(
-      colors.includes(color)
-        ? colors.filter((c) => c !== color)
-        : [...colors, color],
-    );
+    setColors(colors.includes(color) ? colors.filter((c) => c !== color) : [...colors, color])
   }
 
   return (
     <section className="theme-finder" aria-labelledby="themes-heading">
-      <h2 id="themes-heading">{t("themes.heading")}</h2>
-      <p className="hint">{t("themes.intro")}</p>
+      <h2 id="themes-heading">{t('themes.heading')}</h2>
+      <p className="hint">{t('themes.intro')}</p>
       <TagInput tags={tags} onAdd={(tag) => setTags([...tags, tag])} />
       {tags.length > 0 && (
-        <ul className="chips" aria-label={t("themes.selected")}>
+        <ul className="chips" aria-label={t('themes.selected')}>
           {tags.map((tag) => (
             <li key={`${tag.kind}:${tag.value}`}>
               {label(tag)}
               <button
                 type="button"
-                aria-label={t("themes.remove", { tag: label(tag) })}
-                onClick={() =>
-                  setTags(tags.filter((other) => !sameTag(other, tag)))
-                }
+                aria-label={t('themes.remove', { tag: label(tag) })}
+                onClick={() => setTags(tags.filter((other) => !sameTag(other, tag)))}
               >
                 ×
               </button>
@@ -238,7 +217,7 @@ export default function ThemeFinder({ format }: Props) {
         </ul>
       )}
       <fieldset className="colors">
-        <legend>{t("themes.colors")}</legend>
+        <legend>{t('themes.colors')}</legend>
         {COLORS.map((color) => (
           <label key={color} className={`color color-${color}`}>
             <input
@@ -249,11 +228,9 @@ export default function ThemeFinder({ format }: Props) {
             {t(`themes.colorNames.${color}`)}
           </label>
         ))}
-        <span className="hint">{t("themes.colorsHint")}</span>
+        <span className="hint">{t('themes.colorsHint')}</span>
       </fieldset>
-      {!format && tags.length > 0 && (
-        <p className="hint">{t("themes.noFormat")}</p>
-      )}
+      {!format && tags.length > 0 && <p className="hint">{t('themes.noFormat')}</p>}
       {tags.length > 0 && (
         <p>
           <button
@@ -262,14 +239,14 @@ export default function ThemeFinder({ format }: Props) {
             disabled={!format || building}
             onClick={() => void buildDecks()}
           >
-            {building ? t("builder.building") : t("builder.build")}
+            {building ? t('builder.building') : t('builder.build')}
           </button>
         </p>
       )}
       {builtShown?.error && (
         <p role="alert">
           {t(`builder.errors.${builtShown.error}`, {
-            defaultValue: t("decks.errors.generic"),
+            defaultValue: t('decks.errors.generic'),
           })}
         </p>
       )}
@@ -278,13 +255,14 @@ export default function ThemeFinder({ format }: Props) {
           result={builtShown.data}
           tagLabel={tagLabel}
           format={format}
+          tags={request.tags}
         />
       )}
-      {shown?.data === null && <p role="alert">{t("decks.errors.generic")}</p>}
+      {shown?.data === null && <p role="alert">{t('decks.errors.generic')}</p>}
       {shown?.data && (
         <>
           <p>
-            {t("themes.resultCount", {
+            {t('themes.resultCount', {
               count: shown.data.total,
               shown: shown.data.cards.length,
             })}
@@ -292,10 +270,10 @@ export default function ThemeFinder({ format }: Props) {
           <table className="matches">
             <thead>
               <tr>
-                <th>{t("themes.card")}</th>
-                <th>{t("themes.cost")}</th>
-                <th>{t("themes.type")}</th>
-                <th>{t("themes.fit")}</th>
+                <th>{t('themes.card')}</th>
+                <th>{t('themes.cost')}</th>
+                <th>{t('themes.type')}</th>
+                <th>{t('themes.fit')}</th>
               </tr>
             </thead>
             <tbody>
@@ -307,10 +285,8 @@ export default function ThemeFinder({ format }: Props) {
                   <td>
                     {card.matches.map((m) => (
                       <span key={`${m.kind}:${m.value}`} className="fit">
-                        {label(tags.find((tag) => sameTag(tag, m)) ?? m)}:{" "}
-                        {m.roles
-                          .map((role) => t(`themes.roles.${role}`))
-                          .join(", ")}
+                        {label(tags.find((tag) => sameTag(tag, m)) ?? m)}:{' '}
+                        {m.roles.map((role) => t(`themes.roles.${role}`)).join(', ')}
                       </span>
                     ))}
                   </td>
@@ -321,5 +297,5 @@ export default function ThemeFinder({ format }: Props) {
         </>
       )}
     </section>
-  );
+  )
 }

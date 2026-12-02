@@ -188,5 +188,39 @@
       "unknown_format": "Unknown format.",
       "generic": "Something went wrong. Please try again."
     }
+  },
+  "plan": {
+    "heading": "Game plan",
+    "inferred": "recognized from the cards",
+    "phases": {
+      "early": "Early game (turns 1–2)",
+      "mid": "Mid game (turns 3–4)",
+      "late": "Late game (turn 5+)"
+    },
+    "phaseText": {
+      "aggro": {
+        "early": "Start fast with {{cards}}.",
+        "mid": "Keep the pressure up with {{cards}} and attack every turn.",
+        "late": "Finish the opponent with {{cards}} before they stabilize."
+      },
+      "midrange": {
+        "early": "Develop with {{cards}} and trade where it helps you.",
+        "mid": "Take over the board with {{cards}}.",
+        "late": "Close out the game with {{cards}}."
+      },
+      "control": {
+        "early": "Stay alive and answer threats with {{cards}}.",
+        "mid": "Keep answering and refill your hand with {{cards}}.",
+        "late": "Once the board is under control, win with {{cards}}."
+      }
+    },
+    "keyCards": "Key cards",
+    "interaction": "Interaction",
+    "mulligan": "Opening hand",
+    "mulliganText": "With {{lands}} lands, keep hands with {{min}} to {{max}} lands and an early play.",
+    "synergies": "Synergies",
+    "members": "Part of it: {{cards}}.",
+    "enablers": "Enabled by: {{cards}}.",
+    "payoffs": "Rewarded by: {{cards}}."
   }
 }
