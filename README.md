@@ -39,6 +39,23 @@ Set `MDC_VERSION` in `.env` to pin a specific release instead of `latest`.
 Releases are listed on the
 [releases page](https://github.com/bse666/magicdeckcreator/releases).
 
+## Claude assistant (optional)
+
+Set `ANTHROPIC_API_KEY` in `.env` to enable two extra buttons:
+
+- **Describe your idea**: Claude turns a free-text deck idea ("sneaky
+  pirates that steal treasure") into tags for the theme finder.
+- **Explain the game plan**: Claude writes how to play a built or saved deck,
+  based on the rule-based analysis.
+
+Without a key nothing is sent anywhere and the rule-based features work as
+before. Requests are billed to your Anthropic account; `ANTHROPIC_MODEL`
+picks the model (default `claude-opus-5-5`) and
+`ASSISTANT_REQUESTS_PER_HOUR` limits requests per client address. If Claude
+declines a request, the API retries it on Anthropic's recommended fallback
+model; if that fails too, the app keeps showing the rule-based results.
+Only the idea text or the deck analysis is sent, never game codes or names.
+
 ## Development
 
 Backend (Python 3.15, [uv](https://docs.astral.sh/uv/)):

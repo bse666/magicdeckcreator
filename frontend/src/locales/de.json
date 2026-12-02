@@ -266,5 +266,19 @@
     "backFace": "{{name}} (Rückseite)",
     "prices": "Ungefährer Preis: {{usd}} / {{eur}} (Scryfall, gängige Auflage, {{missing}} Karten ohne Preis)",
     "pricesComplete": "Ungefährer Preis: {{usd}} / {{eur}} (Scryfall, gängige Auflage)"
+  },
+  "assistant": {
+    "ideaLabel": "Oder beschreibe deine Idee und lass Claude die Tags wählen",
+    "ideaPlaceholder": "z. B. hinterhältige Piraten, die Schätze stehlen",
+    "interpret": "Tags mit Claude finden",
+    "explainPlan": "Spielplan von Claude erklären lassen",
+    "working": "Frage Claude…",
+    "generated": "Von Claude aus der Analyse oben geschrieben. Prüfe die Details anhand der Karten.",
+    "errors": {
+      "generic": "Claude kann gerade nicht antworten. Alles andere funktioniert ohne Claude.",
+      "no_tags": "Claude hat keine passenden Tags gefunden. Versuche andere Worte.",
+      "rate_limited": "Zu viele Claude-Anfragen. Bitte versuche es später noch einmal.",
+      "assistant_refused": "Claude hat diese Anfrage abgelehnt. Alles andere funktioniert ohne Claude."
+    }
   }
 }
