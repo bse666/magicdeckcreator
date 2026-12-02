@@ -35,7 +35,7 @@
 - [x] Deck variants (2 to 3 per request)
 - [x] Deck overview page
 - [x] Game plan and synergy section
-- [ ] Optional Claude API integration (`ANTHROPIC_API_KEY`) for themes and game plan text
+- [x] Optional Claude API integration (`ANTHROPIC_API_KEY`) for themes and game plan text
 - [x] Exports: .txt, .dec, .cod, .dek, CSV, Moxfield/Archidekt
 - [x] Open game: host creates game, join code and share link
 - [x] Join game with display name (signed session cookie)

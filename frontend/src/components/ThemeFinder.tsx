@@ -2,13 +2,16 @@ import { type KeyboardEvent, useEffect, useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   type BuildResult,
+  type Interpretation,
   type MatchResult,
   type Suggestion,
   type Tag,
   ApiError,
+  errorCode,
   getJson,
   sendJson,
 } from '../api'
+import { assistantLanguage, useAssistantEnabled } from '../assistant'
 import { useCardImages } from '../cardImages'
 import CardName from './CardName'
 import DeckVariants from './DeckVariants'
@@ -130,6 +133,62 @@ function TagInput({ tags, onAdd }: TagInputProps) {
   )
 }
 
+function IdeaInput({ onTags }: { onTags: (tags: Suggestion[]) => void }) {
+  const { t, i18n } = useTranslation()
+  const enabled = useAssistantEnabled()
+  const [idea, setIdea] = useState('')
+  const [state, setState] = useState<{
+    loading?: boolean
+    explanation?: string
+    error?: string
+  }>({})
+  if (!enabled) return null
+
+  async function interpret() {
+    setState({ loading: true })
+    try {
+      const result = await sendJson<Interpretation>('/api/assistant/interpret', 'POST', {
+        idea: idea.trim(),
+        language: assistantLanguage(i18n.language),
+      })
+      onTags(result.tags)
+      setState(result.tags.length > 0 ? { explanation: result.explanation } : { error: 'no_tags' })
+    } catch (error) {
+      setState({ error: errorCode(error) })
+    }
+  }
+
+  return (
+    <form
+      className="idea-input"
+      onSubmit={(event) => {
+        event.preventDefault()
+        void interpret()
+      }}
+    >
+      <label>
+        {t('assistant.ideaLabel')}
+        <textarea
+          rows={2}
+          maxLength={500}
+          placeholder={t('assistant.ideaPlaceholder')}
+          value={idea}
+          onChange={(event) => setIdea(event.target.value)}
+        />
+      </label>
+      <button type="submit" className="button" disabled={state.loading || idea.trim().length < 3}>
+        {state.loading ? t('assistant.working') : t('assistant.interpret')}
+      </button>
+      {state.explanation && <p className="hint">{state.explanation}</p>}
+      {state.error && (
+        <p role="alert">
+          {t(`assistant.errors.${state.error}`, { defaultValue: t('assistant.errors.generic') })}
+        </p>
+      )}
+    </form>
+  )
+}
+
 interface Props {
   format: string | null
 }
@@ -203,6 +262,16 @@ export default function ThemeFinder({ format }: Props) {
       <h2 id="themes-heading">{t('themes.heading')}</h2>
       <p className="hint">{t('themes.intro')}</p>
       <TagInput tags={tags} onAdd={(tag) => setTags([...tags, tag])} />
+      <IdeaInput
+        onTags={(found) =>
+          setTags(
+            [...tags, ...found.filter((tag) => !tags.some((other) => sameTag(other, tag)))].slice(
+              0,
+              MAX_TAGS,
+            ),
+          )
+        }
+      />
       {tags.length > 0 && (
         <ul className="chips" aria-label={t('themes.selected')}>
           {tags.map((tag) => (

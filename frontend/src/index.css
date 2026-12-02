@@ -55,6 +55,9 @@ table.cards td:nth-child(3) { width: 18%; }
 .theme-finder { margin: 1.5rem 0; }
 .tag-input { position: relative; }
 .tag-input input { width: 100%; box-sizing: border-box; font: inherit; padding: 0.5rem; }
+.idea-input { display: grid; gap: 0.5rem; margin: 0.75rem 0; justify-items: start; }
+.idea-input label { display: grid; gap: 0.25rem; width: 100%; }
+.idea-input textarea { width: 100%; box-sizing: border-box; font: inherit; padding: 0.5rem; }
 .suggestions {
   position: absolute; z-index: 10; left: 0; right: 0; margin: 0.2rem 0 0; padding: 0.25rem 0;
   list-style: none; background: Canvas; color: CanvasText; border-radius: 0.4rem;
@@ -97,6 +100,7 @@ tr.theme-card td:nth-child(2) { font-weight: 600; color: #7a4fd6; }
 .game-plan dl { display: grid; grid-template-columns: max-content 1fr; gap: 0.25rem 0.75rem; }
 .game-plan dt { font-weight: 600; }
 .game-plan dd { margin: 0; }
+.claude-plan { margin-top: 0.75rem; }
 .exports { margin: 1.5rem 0; }
 .open-game { margin: 1.5rem 0; }
 .game-forms { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 1.5rem; }

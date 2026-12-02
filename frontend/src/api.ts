@@ -285,3 +285,12 @@ export interface DealtHand {
   player: string
   packs: JumpstartPack[]
 }
+
+export interface Interpretation {
+  tags: Suggestion[]
+  explanation: string
+}
+
+export interface PlanText {
+  paragraphs: string[]
+}
