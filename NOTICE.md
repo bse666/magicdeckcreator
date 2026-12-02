@@ -1,5 +1,8 @@
 # Notices and Attributions
 
+The MagicDeckCreator source code is MIT licensed (see [LICENSE](LICENSE)).
+The third-party content below is not covered by that license.
+
 ## Wizards of the Coast
 
 MagicDeckCreator is unofficial Fan Content permitted under the

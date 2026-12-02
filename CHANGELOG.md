@@ -1,0 +1,22 @@
+# Changelog
+
+All notable changes to this project are documented in this file.
+The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
+and the project uses [Semantic Versioning](https://semver.org/).
+
+## [Unreleased]
+
+## [0.1.0] - 2026-12-02
+
+### Added
+- Project plan, todo list, attribution notices and MIT license.
+- FastAPI backend with health endpoint and settings from environment.
+- React + TypeScript frontend with English localization file and
+  attribution footer.
+- Docker image (frontend built into the backend image) and
+  `docker-compose.yml` with PostgreSQL.
+- CI, Dependabot and a release workflow that publishes images to GHCR.
+- Runtimes on current stable releases: Python 3.15, Node 26 LTS,
+  PostgreSQL 19, pnpm 12.
+- Daily security workflow (pip-audit, pnpm audit, Trivy, CodeQL) that
+  opens an issue on findings, and a security policy.

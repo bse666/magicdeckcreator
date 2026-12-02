@@ -1,0 +1,33 @@
+services:
+  app:
+    image: ghcr.io/bse666/magicdeckcreator:${MDC_VERSION:-latest}
+    build: .
+    restart: unless-stopped
+    ports:
+      - "${MDC_PORT:-8000}:8000"
+    environment:
+      DATABASE_URL: postgresql+asyncpg://mdc:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@db:5432/mdc
+      SECRET_KEY: ${SECRET_KEY:?set SECRET_KEY in .env}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      MCP_TOKEN: ${MCP_TOKEN:-}
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: postgres:19-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: mdc
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: mdc
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U mdc -d mdc"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  db-data:

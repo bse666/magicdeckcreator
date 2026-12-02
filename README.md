@@ -6,8 +6,70 @@ several suggested deck variants, and get a deck overview with a game plan,
 key synergies and the usual export formats (.txt, .dec, Cockatrice .cod,
 MTGO .dek, MTGA, CSV).
 
-Status: planning. See [docs/PLAN.md](docs/PLAN.md) and [TODO.md](TODO.md).
+Status: early development. See [docs/PLAN.md](docs/PLAN.md) and
+[TODO.md](TODO.md).
 
-## Data sources and notices
+## Run with Docker Compose
 
-See [NOTICE.md](NOTICE.md).
+```sh
+curl -O https://raw.githubusercontent.com/bse666/magicdeckcreator/main/docker-compose.yml
+curl -o .env https://raw.githubusercontent.com/bse666/magicdeckcreator/main/.env.example
+# edit .env: set POSTGRES_PASSWORD and SECRET_KEY
+docker compose up -d
+```
+
+The app is then available at http://localhost:8000.
+
+## Update
+
+```sh
+docker compose pull
+docker compose up -d
+```
+
+Set `MDC_VERSION` in `.env` to pin a specific release instead of `latest`.
+Releases are listed on the
+[releases page](https://github.com/bse666/magicdeckcreator/releases).
+
+## Development
+
+Backend (Python 3.15, [uv](https://docs.astral.sh/uv/)):
+
+```sh
+cd backend
+uv sync
+uv run fastapi dev app/main.py
+uv run pytest
+```
+
+Frontend (Node 26 LTS, pnpm):
+
+```sh
+cd frontend
+pnpm install
+pnpm dev   # proxies /api to http://localhost:8000
+pnpm test
+```
+
+## Releasing
+
+1. Bump the version in `backend/pyproject.toml` and `frontend/package.json`.
+2. Move the `Unreleased` entries in `CHANGELOG.md` to a new version section.
+3. Tag `vX.Y.Z` on `main` and push the tag. The release workflow builds and
+   pushes `ghcr.io/bse666/magicdeckcreator` and creates the GitHub release.
+
+## Security
+
+See [SECURITY.md](SECURITY.md).
+
+## Acknowledgements
+
+This project is developed with the help of
+[Claude Code](https://claude.com/claude-code) by Anthropic. Commits it
+contributed to carry a `Co-Authored-By: Claude` trailer.
+
+## License
+
+The code is licensed under the [MIT License](LICENSE). Card data, images
+and other game content are not covered by it; see [NOTICE.md](NOTICE.md)
+for data sources and notices.
