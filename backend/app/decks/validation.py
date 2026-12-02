@@ -56,6 +56,8 @@ def validate(entries: list[Entry], cards: dict[str, Card], rules: FormatRules) -
         if card is None:
             issues.append(Issue(code="unknown_card", card=name))
             continue
+        if rules.limited:
+            continue
         status = card.legalities.get(rules.id)
         unlimited = name in BASIC_LANDS or ANY_NUMBER in card.oracle_text
         if status == "Banned":

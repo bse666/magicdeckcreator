@@ -279,7 +279,7 @@ function DeckEditor({ deckId }: { deckId: string | undefined }) {
               value={form.format}
               onChange={(e) => setForm({ ...form, format: e.target.value })}
             >
-              {formats.map((id) => (
+              {[...formats, 'limited'].map((id) => (
                 <option key={id} value={id}>
                   {t(`formats.names.${id}`)}
                 </option>

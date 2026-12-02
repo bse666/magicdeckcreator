@@ -29,6 +29,9 @@
       "legacy": "Karten aus der gesamten Geschichte von Magic, mit Bannliste.",
       "vintage": "Karten aus der gesamten Geschichte von Magic; die stärksten Karten sind auf ein Exemplar beschränkt.",
       "pauper": "Karten aus der gesamten Geschichte von Magic, die als Common gedruckt wurden."
+    },
+    "names": {
+      "limited": "Limited (Draft)"
     }
   },
   "decks": {
@@ -310,6 +313,59 @@
       "no_tags": "Claude hat keine passenden Tags gefunden. Versuche andere Worte.",
       "rate_limited": "Zu viele Claude-Anfragen. Bitte versuche es später noch einmal.",
       "assistant_refused": "Claude hat diese Anfrage abgelehnt. Alles andere funktioniert ohne Claude."
+    }
+  },
+  "draft": {
+    "heading": "Booster-Draft",
+    "none": "In diesem Spiel gibt es noch keinen Draft.",
+    "noSets": "Es sind noch keine draftbaren Sets importiert. Sie kommen mit dem nächsten Kartendaten-Update.",
+    "set": "Set",
+    "seats": "Plätze",
+    "botsHint": "Freie Plätze werden beim Start mit Bots besetzt.",
+    "open": "Draft-Lobby öffnen",
+    "seated_one": "{{count}} von {{seats}} Plätzen besetzt",
+    "seated_other": "{{count}} von {{seats}} Plätzen besetzt",
+    "status": {
+      "lobby": "Lobby",
+      "drafting": "Läuft",
+      "done": "Beendet"
+    },
+    "title": "Draft: {{set}}",
+    "backToGame": "← Zurück zum Spiel",
+    "loading": "Draft wird geladen…",
+    "lobbyIntro": "Spieler dieses Spiels können einen von {{seats}} Plätzen nehmen. Jeder bekommt drei Booster; nimm eine Karte und gib den Rest weiter.",
+    "join": "Platz nehmen",
+    "leave": "Platz verlassen",
+    "start": "Draft starten",
+    "starting": "Booster werden geöffnet…",
+    "waitForHost": "Der Draft beginnt, sobald der Gastgeber die Booster öffnet.",
+    "roundInfo": "Booster {{round}} von {{rounds}} · Pick {{pick}}",
+    "seatInfo_one": "{{count}} Booster wartet",
+    "seatInfo_other": "{{count}} Booster warten",
+    "choose_one": "Wähle eine Karte ({{count}} übrig)",
+    "choose_other": "Wähle eine Karte ({{count}} übrig)",
+    "waiting": "Warte auf den nächsten Booster…",
+    "spectating": "Du hast keinen Platz in diesem Draft.",
+    "finished": "Der Draft ist vorbei. Baue aus deinen Picks ein Deck mit 40 Karten.",
+    "pool_one": "Deine Picks ({{count}})",
+    "pool_other": "Deine Picks ({{count}})",
+    "buildHeading": "Deck bauen",
+    "buildHint": "Füge Karten aus deinen Picks mit + hinzu und fülle mit Standardländern auf; ein Draft-Deck hat meist {{size}} Karten mit etwa {{lands}} Ländern. Nicht genutzte Karten kommen ins Sideboard.",
+    "deckCount": "{{count}} von {{size}} Karten",
+    "add": "{{card}} hinzufügen",
+    "remove": "{{card}} entfernen",
+    "basicLands": "Standardländer ({{count}})",
+    "suggestLands": "{{count}} Länder nach Manasymbolen vorschlagen",
+    "saveDeck": "Deck speichern",
+    "deckName": "{{set}}-Draft",
+    "errors": {
+      "draft_not_found": "Diesen Draft gibt es nicht, oder du bist nicht in seinem Spiel.",
+      "draft_full": "Alle Plätze sind besetzt.",
+      "draft_started": "Der Draft hat schon begonnen.",
+      "not_host": "Nur der Gastgeber kann den Draft starten.",
+      "set_unavailable": "Die Karten dieses Sets konnten nicht geladen werden. Versuche es später oder wähle ein anderes Set.",
+      "pack_not_current": "Dieser Booster ist schon weitergewandert. Der Draft wurde neu geladen.",
+      "unknown_set": "Unbekanntes Set."
     }
   }
 }

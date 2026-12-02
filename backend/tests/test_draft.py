@@ -196,3 +196,19 @@ async def test_draft_access(client: TestClient) -> None:
     assert stranger.get(f"/api/drafts/{draft['id']}").json()["detail"] == {"code": "not_in_game"}
     late = client.post(f"/api/drafts/{draft['id']}/seats")
     assert late.json()["detail"] == {"code": "draft_started"}
+
+
+def test_limited_format_ignores_copy_limits_and_legality() -> None:
+    from app.decks.decklist import Entry
+    from app.decks.validation import validate
+    from app.formats.rules import get_rules
+
+    rules = get_rules("limited")
+    assert rules is not None and rules.limited
+    card = Card(name="Shock", layout="normal", oracle_text="", legalities={})
+    entries = [Entry(name="Shock", quantity=6, board="main")]
+    result = validate(entries, {"Shock": card}, rules)
+    assert [i.code for i in result.issues] == ["main_too_small"]
+    entries.append(Entry(name="Mountain", quantity=34, board="main"))
+    mountain = Card(name="Mountain", layout="normal", oracle_text="", legalities={})
+    assert validate(entries, {"Shock": card, "Mountain": mountain}, rules).legal

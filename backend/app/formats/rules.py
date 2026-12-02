@@ -21,6 +21,8 @@ class FormatRules(BaseModel):
     rarity: str | None
     rotating: bool
     official_url: str
+    # Limited decks (drafts) may use any card; only the deck size is checked.
+    limited: bool = False
 
 
 class FormatCatalog(BaseModel):
@@ -41,7 +43,22 @@ def load_catalog() -> FormatCatalog:
     return FormatCatalog.model_validate(data)
 
 
+LIMITED = FormatRules(
+    id="limited",
+    min_main_deck=40,
+    max_sideboard=100,
+    max_copies=0,
+    rarity=None,
+    rotating=False,
+    official_url="https://magic.wizards.com/en/formats/booster-draft",
+    limited=True,
+)
+
+
 def get_rules(format_id: str) -> FormatRules | None:
+    """Rules of a constructed format, or of limited (decks from drafts)."""
+    if format_id == LIMITED.id:
+        return LIMITED
     return next((f for f in load_catalog().formats if f.id == format_id), None)
 
 

@@ -124,3 +124,18 @@ tr.theme-card td:nth-child(2) { font-weight: 600; color: #7a4fd6; }
 .pack-list li { margin: 0.35rem 0; }
 .pack-list .pack { display: inline-flex; gap: 0.25rem; align-items: baseline; margin-right: 1rem; }
 .jumpstart-deck { margin-top: 2rem; }
+.draft-seats { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; list-style: none; padding: 0; }
+.draft-seats .me { font-weight: 600; }
+.draft-pack { display: grid; grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr)); gap: 0.5rem; list-style: none; padding: 0; }
+.draft-pack button { display: grid; gap: 0.2rem; width: 100%; padding: 0.25rem; border: 1px solid rgb(128 128 128 / 0.4); border-radius: 0.5rem; background: transparent; color: inherit; font: inherit; cursor: pointer; }
+.draft-pack button:hover, .draft-pack button:focus-visible { border-color: #7a4fd6; outline: 2px solid #7a4fd6; }
+.draft-pack img { width: 100%; height: auto; border-radius: 0.4rem; }
+.draft-card-text { display: grid; gap: 0.2rem; min-height: 8rem; text-align: left; font-size: 0.85rem; }
+.rarity { font-size: 0.75rem; }
+.rarity-rare { color: #b8860b; }
+.rarity-mythic { color: #d2541e; }
+.rarity-uncommon { color: #708090; }
+.draft-build td:last-child { white-space: nowrap; }
+.draft-build button { min-width: 1.8rem; margin-left: 0.2rem; }
+.draft-lands { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; align-items: center; margin: 1rem 0; }
+.draft-lands input { width: 3.5rem; font: inherit; }

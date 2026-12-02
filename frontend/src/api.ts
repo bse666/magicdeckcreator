@@ -294,3 +294,45 @@ export interface Interpretation {
 export interface PlanText {
   paragraphs: string[]
 }
+
+export interface DraftSetInfo {
+  code: string
+  name: string
+  set_type: string
+  release_date: string | null
+}
+
+export interface DraftSummary {
+  id: string
+  set_code: string
+  set_name: string
+  status: 'lobby' | 'drafting' | 'done'
+  seat_count: number
+  seated: number
+}
+
+export interface DraftCard {
+  name: string
+  mana_cost: string | null
+  mana_value: number
+  type_line: string | null
+  colors: string[]
+  rarity: string
+}
+
+export interface Draft {
+  id: string
+  game_code: string
+  set_code: string
+  set_name: string
+  status: 'lobby' | 'drafting' | 'done'
+  is_host: boolean
+  seat_count: number
+  round: number
+  rounds: number
+  seats: { name: string; bot: boolean; picks: number; waiting: number }[]
+  my_seat: number | null
+  pack: { id: number; cards: DraftCard[] } | null
+  pool: DraftCard[]
+  version: number
+}
