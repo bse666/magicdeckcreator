@@ -5,6 +5,8 @@ use bulk files instead of many single requests; images are linked from
 Scryfall's image servers, not copied.
 """
 
+import gzip
+import json
 import logging
 import tempfile
 from collections.abc import Iterator
@@ -51,12 +53,26 @@ def scryfall_row(card: dict[str, Any]) -> dict[str, Any] | None:
     }
 
 
+def _cards(path: Path) -> Iterator[dict[str, Any]]:
+    """Card objects from a JSON array or JSON Lines file, optionally gzip-compressed."""
+    with path.open("rb") as probe:
+        compressed = probe.read(2) == b"\x1f\x8b"
+    opener = gzip.open if compressed else open
+    lines = path.name.removesuffix(".gz").endswith(".jsonl")
+    with opener(path, "rb") as f:
+        if lines:
+            for line in f:
+                if line.strip():
+                    yield json.loads(line)
+        else:
+            yield from ijson.items(f, "item", use_float=True)
+
+
 def iter_rows(path: Path) -> Iterator[dict[str, Any]]:
-    with path.open("rb") as f:
-        for card in ijson.items(f, "item", use_float=True):
-            row = scryfall_row(card)
-            if row is not None:
-                yield row
+    for card in _cards(path):
+        row = scryfall_row(card)
+        if row is not None:
+            yield row
 
 
 async def latest_scryfall_import(session: AsyncSession) -> DataImport | None:
@@ -111,7 +127,7 @@ async def fetch_bulk_info(client: httpx.AsyncClient, url: str) -> dict[str, Any]
     response = await client.get(url)
     response.raise_for_status()
     info: dict[str, Any] = response.json()
-    if "download_uri" in info and "updated_at" in info:
+    if "updated_at" in info and ("download_uri" in info or "jsonl_download_uri" in info):
         return info
     entries = info.get("data")
     if isinstance(entries, list):
@@ -135,18 +151,20 @@ async def run_scryfall_import(
         headers=headers, timeout=timeout, follow_redirects=True, transport=transport
     ) as client:
         info = await fetch_bulk_info(client, settings.scryfall_bulk_url)
-        version, download_uri = str(info["updated_at"]), str(info["download_uri"])
+        version = str(info["updated_at"])
+        download_uri = str(info.get("jsonl_download_uri") or info["download_uri"])
         async with sessionmaker() as session:
             current = await latest_scryfall_import(session)
         if not force and current is not None and current.version == version:
             logger.info("Scryfall data %s already imported, skipping", version)
             return ImportResult(skipped=True, version=version)
         with tempfile.TemporaryDirectory(prefix="mdc-scryfall-") as tmp:
-            path = Path(tmp) / "oracle-cards.json"
+            path = Path(tmp) / Path(download_uri.split("?")[0]).name
             logger.info("Downloading %s", download_uri)
             async with client.stream("GET", download_uri) as response:
                 response.raise_for_status()
                 with path.open("wb") as f:
-                    async for chunk in response.aiter_bytes():
+                    # Raw bytes: keep the file exactly as served (it is gzip itself).
+                    async for chunk in response.aiter_raw():
                         f.write(chunk)
             return await load_scryfall_file(sessionmaker, path, version)

@@ -42,10 +42,6 @@ jobs:
       - run: uv sync --frozen --no-dev
       - run: uv run alembic upgrade head
       - run: uv run python -m app.cli import-cards
-      - name: Show Scryfall bulk data metadata
-        run: |
-          curl -sS -H "User-Agent: MagicDeckCreator-CI" -H "Accept: application/json" \
-            https://api.scryfall.com/bulk-data/oracle-cards | head -c 1500; echo
       - run: uv run python -m app.cli import-scryfall
       - name: Check the imported data
         run: |

@@ -17,6 +17,18 @@ FIXTURES = Path(__file__).parent / "fixtures"
 SAMPLE = FIXTURES / "scryfall-oracle-cards.sample.json"
 
 
+def test_reads_gzipped_json_lines(tmp_path: Path) -> None:
+    import gzip
+
+    cards = json.loads(SAMPLE.read_text())
+    target = tmp_path / "oracle-cards.jsonl.gz"
+    with gzip.open(target, "wt", encoding="utf-8") as f:
+        f.write("\n".join(json.dumps(c) for c in cards) + "\n")
+    assert [r["oracle_id"] for r in iter_rows(target)] == [
+        r["oracle_id"] for r in iter_rows(SAMPLE)
+    ]
+
+
 def test_rows_use_front_face_images_and_skip_cards_without_oracle_id() -> None:
     rows = list(iter_rows(SAMPLE))
     assert [r["oracle_id"][:8] for r in rows] == ["4457ed35", "e9a3f8b2"]
@@ -38,9 +50,15 @@ def transport(version: str, calls: list[str]) -> httpx.MockTransport:
         if request.url.path == "/bulk-data/oracle-cards":
             return httpx.Response(
                 200,
-                json={"updated_at": version, "download_uri": "https://data.example/oracle.json"},
+                json={
+                    "updated_at": version,
+                    "jsonl_download_uri": "https://data.example/oracle.jsonl.gz",
+                },
             )
-        return httpx.Response(200, content=SAMPLE.read_bytes())
+        import gzip
+
+        lines = "\n".join(json.dumps(c) for c in json.loads(SAMPLE.read_text()))
+        return httpx.Response(200, content=gzip.compress(lines.encode()))
 
     return httpx.MockTransport(handler)
 
@@ -72,7 +90,7 @@ async def test_import_and_images_endpoint(
         sessionmaker, settings, transport=transport("2026-12-02T09:00:00+00:00", calls)
     )
     assert again.skipped
-    assert calls == ["/bulk-data/oracle-cards", "/oracle.json", "/bulk-data/oracle-cards"]
+    assert calls == ["/bulk-data/oracle-cards", "/oracle.jsonl.gz", "/bulk-data/oracle-cards"]
 
     response = client.get(
         "/api/cards/images",
