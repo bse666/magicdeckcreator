@@ -1,0 +1,222 @@
+"""MCP server: lets AI clients search cards, build decks and explain synergies.
+
+Served over streamable HTTP at /mcp when MCP_TOKEN is set; every request must
+send ``Authorization: Bearer <MCP_TOKEN>``.
+"""
+
+import hmac
+from collections.abc import Callable
+from typing import Annotated, Any
+
+from fastapi import HTTPException
+from mcp.server.mcpserver import MCPServer
+from mcp.server.mcpserver.exceptions import ToolError
+from mcp.types import ToolAnnotations
+from pydantic import BaseModel, Field
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
+from starlette.responses import JSONResponse
+from starlette.types import ASGIApp, Receive, Scope, Send
+
+from app.builder.analysis import Overview, analyze
+from app.builder.api import BuildRequest, DeckStats
+from app.builder.api import build as build_decks_api
+from app.builder.build import Archetype
+from app.cards.api import CardSummary
+from app.cards.api import search_cards as search_cards_api
+from app.decks.decklist import DecklistError, Entry, format_decklist, parse_decklist
+from app.decks.exports import FORMATS, ExportCard
+from app.decks.service import load_cards, resolve_entries
+from app.decks.validation import Validation
+from app.formats.api import FormatList
+from app.formats.api import list_formats as list_formats_api
+from app.themes.api import Color, MatchRequest, MatchResult, TagIn, ThemeOut
+from app.themes.api import list_themes as list_themes_api
+from app.themes.api import match_cards as match_cards_api
+from app.themes.catalog import load_themes
+from app.themes.index import get_card_index
+from app.themes.matching import Tag
+
+INSTRUCTIONS = """\
+MagicDeckCreator builds Magic: The Gathering decks from themes and tags.
+Tags are curated themes (list_themes), creature or card subtypes ("Goblin") or
+keywords ("Flying"). Typical flow: list_themes or search_cards, then build_deck
+for a format from list_formats, then explain_synergies or export_deck on the
+decklist it returns. Decklists are plain text, one "4 Card Name" per line."""
+
+READ_ONLY = ToolAnnotations(readOnlyHint=True, openWorldHint=False)
+
+
+class BuiltDeck(BaseModel):
+    archetype: Archetype
+    colors: list[str]
+    decklist: str
+    stats: DeckStats
+    validation: Validation
+    overview: Overview
+
+
+class Explanation(BaseModel):
+    unknown_cards: list[str]
+    overview: Overview
+
+
+def _tool_error(error: HTTPException) -> ToolError:
+    return ToolError(f"Request failed: {error.detail}")
+
+
+def create_mcp_server(sessions: Callable[[], async_sessionmaker[AsyncSession]]) -> MCPServer:
+    server = MCPServer(name="MagicDeckCreator", instructions=INSTRUCTIONS)
+
+    @server.tool(annotations=READ_ONLY)
+    async def search_cards(
+        query: Annotated[str, Field(min_length=2, max_length=100)],
+        limit: Annotated[int, Field(ge=1, le=50)] = 10,
+    ) -> list[CardSummary]:
+        """Find cards by name; tolerates typos."""
+        async with sessions()() as session:
+            return await search_cards_api(session, query, limit)
+
+    @server.tool(annotations=READ_ONLY)
+    async def list_formats() -> FormatList:
+        """Constructed formats with deck size, copy limit and banned/restricted cards."""
+        async with sessions()() as session:
+            return await list_formats_api(session)
+
+    @server.tool(annotations=READ_ONLY)
+    async def list_themes() -> list[ThemeOut]:
+        """Curated deck themes usable as tags (kind "theme", value = id)."""
+        return await list_themes_api()
+
+    @server.tool(annotations=READ_ONLY)
+    async def find_cards(
+        tags: Annotated[list[TagIn], Field(min_length=1, max_length=5)],
+        format: str | None = None,
+        colors: list[Color] | None = None,
+        limit: Annotated[int, Field(ge=1, le=100)] = 30,
+    ) -> MatchResult:
+        """Cards that fit the tags best, with their role (member, enabler, payoff)."""
+        request = MatchRequest(tags=tags, format=format, colors=colors, limit=limit)
+        async with sessions()() as session:
+            try:
+                return await match_cards_api(session, request)
+            except HTTPException as error:
+                raise _tool_error(error) from error
+
+    @server.tool(annotations=READ_ONLY)
+    async def build_deck(
+        tags: Annotated[list[TagIn], Field(min_length=1, max_length=5)],
+        format: str,
+        archetype: Archetype = "midrange",
+        colors: Annotated[list[Color] | None, Field(min_length=1, max_length=3)] = None,
+    ) -> BuiltDeck:
+        """Build a legal deck for the tags and format, with its game plan."""
+        request = BuildRequest(tags=tags, format=format, colors=colors, archetypes=[archetype])
+        async with sessions()() as session:
+            try:
+                result = await build_decks_api(session, request)
+            except HTTPException as error:
+                raise _tool_error(error) from error
+        variant = result.variants[0]
+        entries = [Entry(c.name, c.quantity, c.board) for c in variant.cards]
+        return BuiltDeck(
+            archetype=variant.archetype,
+            colors=variant.colors,
+            decklist=format_decklist(entries),
+            stats=variant.stats,
+            validation=variant.validation,
+            overview=variant.overview,
+        )
+
+    @server.tool(annotations=READ_ONLY)
+    async def explain_synergies(
+        decklist: Annotated[str, Field(max_length=20_000)],
+        tags: Annotated[list[TagIn], Field(max_length=5)] = [],  # noqa: B006
+        archetype: Archetype | None = None,
+    ) -> Explanation:
+        """Game plan, key cards and synergies of a decklist (main deck only)."""
+        entries = _parse(decklist)
+        themes = {t.id: t for t in load_themes().themes}
+        async with sessions()() as session:
+            resolved = await resolve_entries(session, entries)
+            index = await get_card_index(session)
+        cards = [
+            (index.by_name[e.name], e.quantity)
+            for e in resolved.entries
+            if e.board == "main" and e.name in index.by_name
+        ]
+        known = [Tag(t.kind, t.value) for t in tags if t.kind != "theme" or t.value in themes]
+        return Explanation(
+            unknown_cards=resolved.unknown, overview=analyze(cards, known, themes, archetype)
+        )
+
+    @server.tool(annotations=READ_ONLY)
+    async def export_deck(
+        decklist: Annotated[str, Field(max_length=20_000)],
+        format: str = "arena",
+        name: Annotated[str, Field(max_length=100)] = "Deck",
+    ) -> str:
+        """Convert a decklist to a client file format: arena, txt, mtgo (.dek), dec,
+        cockatrice (.cod), moxfield, archidekt or csv. Returns the file content."""
+        export = FORMATS.get(format)
+        if export is None:
+            raise ToolError(f"Unknown export format; use one of {', '.join(FORMATS)}")
+        entries = _parse(decklist)
+        async with sessions()() as session:
+            resolved = await resolve_entries(session, entries)
+            cards = await load_cards(session, {e.name for e in resolved.entries})
+        if resolved.unknown:
+            raise ToolError(f"Unknown cards: {', '.join(resolved.unknown[:20])}")
+        export_cards = [
+            ExportCard(
+                name=e.name,
+                quantity=e.quantity,
+                board=e.board,
+                layout=cards[e.name].layout if e.name in cards else None,
+                mana_cost=cards[e.name].mana_cost if e.name in cards else None,
+                type_line=cards[e.name].type_line if e.name in cards else None,
+            )
+            for e in sorted(resolved.entries, key=lambda e: (e.board != "main", e.name))
+        ]
+        return export.render(name, export_cards)
+
+    return server
+
+
+def _parse(decklist: str) -> list[Entry]:
+    try:
+        return parse_decklist(decklist)
+    except DecklistError as error:
+        raise ToolError(str(error)) from error
+
+
+class TokenGate:
+    """ASGI wrapper: send /mcp requests with the right bearer token to the MCP app."""
+
+    def __init__(self, app: ASGIApp, mcp_app: ASGIApp, token: str, path: str = "/mcp") -> None:
+        self.app = app
+        self.mcp_app = mcp_app
+        self.expected = f"Bearer {token}".encode()
+        self.path = path
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        path: str = scope.get("path", "")
+        if scope["type"] != "http" or (path != self.path and not path.startswith(self.path + "/")):
+            await self.app(scope, receive, send)
+            return
+        headers: dict[bytes, bytes] = dict(scope.get("headers", []))
+        if not hmac.compare_digest(headers.get(b"authorization", b""), self.expected):
+            response = JSONResponse(
+                {"error": "unauthorized"},
+                status_code=401,
+                headers={"WWW-Authenticate": 'Bearer realm="mcp"'},
+            )
+            await response(scope, receive, send)
+            return
+        await self.mcp_app(scope, receive, send)
+
+
+def mcp_asgi(server: MCPServer) -> Any:
+    """The streamable HTTP app; stateless, so any worker can answer any request."""
+    return server.streamable_http_app(
+        streamable_http_path="/mcp", stateless_http=True, json_response=True, host="0.0.0.0"
+    )

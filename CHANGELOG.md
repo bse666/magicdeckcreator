@@ -6,6 +6,14 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+- MCP server for AI clients at `/mcp` (streamable HTTP, official MCP Python
+  SDK), enabled by `MCP_TOKEN` and protected by a bearer token. Tools:
+  `search_cards`, `list_formats`, `list_themes`, `find_cards`, `build_deck`,
+  `explain_synergies` and `export_deck`. Setup for Claude Code, Claude
+  Desktop and other clients in the README.
+- `/api/health` reports `mcp_enabled`.
+
 ## [0.12.0] - 2026-12-02
 
 ### Added
