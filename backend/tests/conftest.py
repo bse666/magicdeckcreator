@@ -9,7 +9,8 @@ from collections.abc import AsyncIterator, Iterator
 
 import pytest
 
-os.environ.setdefault("CARD_REFRESH_HOURS", "0")
+os.environ.setdefault("CARD_IMPORT_ON_START", "false")
+os.environ.setdefault("CARD_REFRESH_DAYS", "0")
 TEST_DATABASE_URL = os.environ.get("TEST_DATABASE_URL")
 if TEST_DATABASE_URL:
     os.environ["DATABASE_URL"] = TEST_DATABASE_URL

@@ -6,6 +6,13 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-02
+
+### Changed
+- Card data is imported on start and then checked every 30 days instead of
+  every 24 hours. Configure with `CARD_IMPORT_ON_START` and
+  `CARD_REFRESH_DAYS` (replaces `CARD_REFRESH_HOURS`).
+
 ## [0.2.0] - 2026-12-02
 
 ### Added

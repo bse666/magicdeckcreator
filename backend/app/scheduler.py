@@ -14,6 +14,8 @@ from app.config import Settings
 
 logger = logging.getLogger(__name__)
 
+_sleep = asyncio.sleep  # indirection so tests can skip the wait
+
 
 async def _run_card_import() -> None:
     process = await asyncio.create_subprocess_exec(sys.executable, "-m", "app.cli", "import-cards")
@@ -22,20 +24,28 @@ async def _run_card_import() -> None:
         logger.error("Card import exited with code %d", code)
 
 
+async def _safe_card_import() -> None:
+    try:
+        await _run_card_import()
+    except Exception:
+        logger.exception("Card import failed")
+
+
 async def card_refresh_loop(settings: Settings) -> None:
-    interval = settings.card_refresh_hours * 3600
+    if settings.card_import_on_start:
+        await _safe_card_import()
+    if settings.card_refresh_days <= 0:
+        return
+    interval = settings.card_refresh_days * 86400
     while True:
-        try:
-            await _run_card_import()
-        except Exception:
-            logger.exception("Card import failed")
-        await asyncio.sleep(interval)
+        await _sleep(interval)
+        await _safe_card_import()
 
 
 @contextlib.asynccontextmanager
 async def background_jobs(settings: Settings) -> AsyncIterator[None]:
     task = None
-    if settings.card_refresh_hours > 0:
+    if settings.card_import_on_start or settings.card_refresh_days > 0:
         task = asyncio.create_task(card_refresh_loop(settings))
     try:
         yield
