@@ -49,8 +49,8 @@
 - [ ] Jumpstart: import pack lists from MTGJSON
 - [ ] Jumpstart: random packs per player with description and download
 - [ ] Jumpstart: choose packs by product/booster theme
-- [ ] MCP server: card search, formats, deck building, synergies, export
-- [ ] MCP server: `MCP_TOKEN` auth and setup docs for AI clients
+- [x] MCP server: card search, formats, deck building, synergies, export
+- [x] MCP server: `MCP_TOKEN` auth and setup docs for AI clients
 
 ## Later
 - [ ] Commander and tournament rules

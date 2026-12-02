@@ -39,6 +39,47 @@ Set `MDC_VERSION` in `.env` to pin a specific release instead of `latest`.
 Releases are listed on the
 [releases page](https://github.com/bse666/magicdeckcreator/releases).
 
+## MCP server for AI clients (optional)
+
+Set `MCP_TOKEN` in `.env` to a long random string (for example
+`openssl rand -hex 32`) to serve the
+[Model Context Protocol](https://modelcontextprotocol.io) at
+`https://your-host/mcp` (streamable HTTP). Every request needs the header
+`Authorization: Bearer <MCP_TOKEN>`; without a token the endpoint is off.
+Serve it over HTTPS only (for example behind a reverse proxy), since the
+token travels with each request.
+
+Tools: `search_cards`, `list_formats`, `list_themes`, `find_cards` (cards
+for tags with their roles), `build_deck`, `explain_synergies` (game plan for
+any decklist) and `export_deck` (Arena, MTGO, Cockatrice and other formats).
+
+Claude Code:
+
+```sh
+claude mcp add --transport http magicdeckcreator https://your-host/mcp \
+  --header "Authorization: Bearer $MCP_TOKEN"
+```
+
+Claude Desktop and other clients that start local servers, via
+[mcp-remote](https://www.npmjs.com/package/mcp-remote), in the client's
+MCP configuration file:
+
+```json
+{
+  "mcpServers": {
+    "magicdeckcreator": {
+      "command": "npx",
+      "args": ["mcp-remote", "https://your-host/mcp",
+               "--header", "Authorization: Bearer ${MCP_TOKEN}"],
+      "env": { "MCP_TOKEN": "your-token" }
+    }
+  }
+}
+```
+
+Clients that support remote servers directly need the URL and the
+`Authorization` header above.
+
 ## Development
 
 Backend (Python 3.15, [uv](https://docs.astral.sh/uv/)):
