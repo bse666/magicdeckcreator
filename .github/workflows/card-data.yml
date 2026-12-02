@@ -9,6 +9,7 @@ on:
   pull_request:
     paths:
       - "backend/app/cards/**"
+      - "backend/app/themes/**"
       - "backend/migrations/**"
   workflow_dispatch:
 
@@ -52,3 +53,11 @@ jobs:
           END $$;
           SELECT name FROM cards ORDER BY similarity(name, 'lightnig blot') DESC LIMIT 3;
           SQL
+      - name: Match themes on real data
+        run: |
+          uv run python -m app.cli match-themes type:Goblin --format modern --top 20
+          uv run python -m app.cli match-themes theme:lifegain --format pioneer --colors WB --top 20
+          uv run python -m app.cli match-themes theme:tokens theme:sacrifice --format modern --top 20
+          uv run python -m app.cli match-themes theme:spells keyword:Prowess --format pauper --top 20
+          uv run python -m app.cli match-themes theme:graveyard --format modern --top 20
+          uv run python -m app.cli match-themes theme:blink --format pioneer --top 20

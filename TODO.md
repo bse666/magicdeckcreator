@@ -29,8 +29,8 @@
 - [x] "My decks" list in the browser and deck editor page
 - [x] Format selection UI with rules on hover
 - [x] Fuzzy search for card names (API)
-- [ ] Fuzzy search for themes and tags
-- [ ] Theme matching and card scoring
+- [x] Fuzzy search for themes and tags
+- [x] Theme matching and card scoring
 - [ ] Deck building rules engine (60-card formats)
 - [ ] Deck variants (2 to 3 per request)
 - [ ] Deck overview page

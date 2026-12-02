@@ -88,5 +88,61 @@
       "edit_token_invalid": "The edit link is not valid for this deck.",
       "generic": "Something went wrong. Please try again."
     }
+  },
+  "themes": {
+    "heading": "Themes and tags",
+    "intro": "Type a theme, a creature type or a keyword. Suggestions tolerate typos. Cards are ranked by how well they fit all chosen tags.",
+    "inputLabel": "Add a theme or tag",
+    "placeholder": "e.g. Goblins, lifegain, flying…",
+    "maxTags": "At most {{count}} tags",
+    "noSuggestions": "No matching themes or tags.",
+    "selected": "Selected tags",
+    "remove": "Remove {{tag}}",
+    "cardCount_one": "{{count}} card",
+    "cardCount_other": "{{count}} cards",
+    "kinds": {
+      "theme": "Theme",
+      "type": "Card type",
+      "keyword": "Keyword"
+    },
+    "colors": "Colors",
+    "colorsHint": "No selection means all colors.",
+    "colorNames": {
+      "W": "White",
+      "U": "Blue",
+      "B": "Black",
+      "R": "Red",
+      "G": "Green"
+    },
+    "noFormat": "Choose a format above to see only cards legal in it.",
+    "resultCount": "{{count}} matching cards, showing the best {{shown}}.",
+    "card": "Card",
+    "cost": "Cost",
+    "type": "Type",
+    "fit": "Fit",
+    "roles": {
+      "member": "part of it",
+      "enabler": "enables it",
+      "payoff": "rewards it"
+    },
+    "names": {
+      "tokens": "Tokens",
+      "counters": "+1/+1 counters",
+      "lifegain": "Lifegain",
+      "sacrifice": "Sacrifice",
+      "graveyard": "Graveyard",
+      "spells": "Instants and sorceries",
+      "artifacts": "Artifacts",
+      "enchantments": "Enchantments",
+      "burn": "Burn",
+      "mill": "Mill (opponent)",
+      "flyers": "Flyers",
+      "control": "Control",
+      "ramp": "Ramp",
+      "landfall": "Landfall",
+      "discard": "Discard (opponent)",
+      "equipment": "Equipment and auras",
+      "blink": "Blink"
+    }
   }
 }

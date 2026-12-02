@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { type DeckSummary, getJson } from '../api'
 import FormatPicker from '../components/FormatPicker'
+import ThemeFinder from '../components/ThemeFinder'
 import { loadMyDecks } from '../myDecks'
 
 function MyDecks() {
@@ -53,6 +54,7 @@ export default function HomePage() {
     <>
       <p>{t('app.tagline')}</p>
       <FormatPicker value={format} onChange={setFormat} />
+      <ThemeFinder format={format} />
       <MyDecks />
     </>
   )

@@ -74,5 +74,61 @@
       "edit_token_invalid": "Der Bearbeitungslink passt nicht zu diesem Deck.",
       "generic": "Etwas ist schiefgelaufen. Bitte versuche es noch einmal."
     }
+  },
+  "themes": {
+    "heading": "Themen und Tags",
+    "intro": "Gib ein Thema, einen Kreaturentyp oder ein Schlüsselwort ein. Die Vorschläge verzeihen Tippfehler. Die Karten werden danach sortiert, wie gut sie zu allen gewählten Tags passen.",
+    "inputLabel": "Thema oder Tag hinzufügen",
+    "placeholder": "z. B. Goblins, Lebensgewinn, Flying…",
+    "maxTags": "Höchstens {{count}} Tags",
+    "noSuggestions": "Keine passenden Themen oder Tags.",
+    "selected": "Gewählte Tags",
+    "remove": "{{tag}} entfernen",
+    "cardCount_one": "{{count}} Karte",
+    "cardCount_other": "{{count}} Karten",
+    "kinds": {
+      "theme": "Thema",
+      "type": "Kartentyp",
+      "keyword": "Schlüsselwort"
+    },
+    "colors": "Farben",
+    "colorsHint": "Ohne Auswahl alle Farben.",
+    "colorNames": {
+      "W": "Weiß",
+      "U": "Blau",
+      "B": "Schwarz",
+      "R": "Rot",
+      "G": "Grün"
+    },
+    "noFormat": "Wähle oben ein Format, um nur dort legale Karten zu sehen.",
+    "resultCount": "{{count}} passende Karten, die besten {{shown}} werden angezeigt.",
+    "card": "Karte",
+    "cost": "Kosten",
+    "type": "Typ",
+    "fit": "Passt als",
+    "roles": {
+      "member": "Teil davon",
+      "enabler": "ermöglicht es",
+      "payoff": "profitiert davon"
+    },
+    "names": {
+      "tokens": "Spielsteine",
+      "counters": "+1/+1-Marken",
+      "lifegain": "Lebensgewinn",
+      "sacrifice": "Opfern",
+      "graveyard": "Friedhof",
+      "spells": "Spontanzauber und Hexereien",
+      "artifacts": "Artefakte",
+      "enchantments": "Verzauberungen",
+      "burn": "Direktschaden",
+      "mill": "Mahlen (Gegner)",
+      "flyers": "Flieger",
+      "control": "Kontrolle",
+      "ramp": "Mana-Beschleunigung",
+      "landfall": "Landung",
+      "discard": "Abwerfen (Gegner)",
+      "equipment": "Ausrüstungen und Auren",
+      "blink": "Flackern"
+    }
   }
 }
