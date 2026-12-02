@@ -9,6 +9,8 @@ import {
   getJson,
   sendJson,
 } from '../api'
+import { useCardImages } from '../cardImages'
+import CardName from './CardName'
 import DeckVariants from './DeckVariants'
 
 const COLORS = ['W', 'U', 'B', 'R', 'G'] as const
@@ -162,6 +164,7 @@ export default function ThemeFinder({ format }: Props) {
   }, [key, tags.length])
 
   const shown = tags.length > 0 && result?.key === key ? result : null
+  const images = useCardImages(shown?.data?.cards.map((c) => c.name) ?? [])
   const [build, setBuild] = useState<{
     key: string
     data: BuildResult | null
@@ -279,7 +282,9 @@ export default function ThemeFinder({ format }: Props) {
             <tbody>
               {shown.data.cards.map((card) => (
                 <tr key={card.name}>
-                  <td>{card.name}</td>
+                  <td>
+                    <CardName name={card.name} images={images.get(card.name)} />
+                  </td>
                   <td>{card.mana_cost}</td>
                   <td>{card.type_line}</td>
                   <td>

@@ -2,7 +2,9 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
 import { type BuildResult, type BuiltCard, type Tag, type Variant } from '../api'
+import { useCardImages } from '../cardImages'
 import { createDeck } from '../createDeck'
+import CardName from './CardName'
 import GamePlan, { Curve } from './GamePlan'
 
 const GROUPS = ['creature', 'spell', 'other', 'land'] as const
@@ -22,6 +24,7 @@ function VariantView({ variant, tagLabel, format, tags }: Props & { variant: Var
   const [saving, setSaving] = useState(false)
   const [failed, setFailed] = useState(false)
   const stats = variant.stats
+  const images = useCardImages(variant.cards.map((c) => c.name))
 
   async function save() {
     setSaving(true)
@@ -99,7 +102,9 @@ function VariantView({ variant, tagLabel, format, tags }: Props & { variant: Var
                       className={card.theme.length > 0 ? 'theme-card' : undefined}
                     >
                       <td>{card.quantity}</td>
-                      <td>{card.name}</td>
+                      <td>
+                        <CardName name={card.name} images={images.get(card.name)} />
+                      </td>
                       <td>{card.mana_cost}</td>
                     </tr>
                   ))}

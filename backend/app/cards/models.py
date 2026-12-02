@@ -68,3 +68,19 @@ class DataImport(Base):
     imported_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now()
     )
+
+
+class ScryfallCard(Base):
+    """Images and prices from Scryfall's oracle card bulk data, keyed by oracle id."""
+
+    __tablename__ = "scryfall_cards"
+
+    oracle_id: Mapped[str] = mapped_column(String, primary_key=True)
+    scryfall_uri: Mapped[str | None] = mapped_column(String)
+    image_small: Mapped[str | None] = mapped_column(String)
+    image_normal: Mapped[str | None] = mapped_column(String)
+    image_art_crop: Mapped[str | None] = mapped_column(String)
+    back_image_normal: Mapped[str | None] = mapped_column(String)
+    price_usd: Mapped[str | None] = mapped_column(String)
+    price_eur: Mapped[str | None] = mapped_column(String)
+    price_tix: Mapped[str | None] = mapped_column(String)

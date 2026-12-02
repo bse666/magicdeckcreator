@@ -1,0 +1,29 @@
+[
+  {
+    "object": "card",
+    "oracle_id": "4457ed35-7c10-48c8-9776-456485fdf070",
+    "name": "Lightning Bolt",
+    "layout": "normal",
+    "scryfall_uri": "https://scryfall.com/card/2xm/117/lightning-bolt",
+    "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/a/b/bolt.jpg",
+      "normal": "https://cards.scryfall.io/normal/front/a/b/bolt.jpg",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/a/b/bolt.jpg"
+    },
+    "prices": {"usd": "1.50", "eur": "1.20", "tix": "0.03"}
+  },
+  {
+    "object": "card",
+    "name": "Delver of Secrets // Insectile Aberration",
+    "layout": "transform",
+    "scryfall_uri": "https://scryfall.com/card/isd/51/delver-of-secrets",
+    "card_faces": [
+      {"oracle_id": "e9a3f8b2-1111-4c1e-9d39-1a2b3c4d5e6f",
+       "image_uris": {"small": "https://cards.scryfall.io/small/front/d/e/delver.jpg",
+                      "normal": "https://cards.scryfall.io/normal/front/d/e/delver.jpg"}},
+      {"image_uris": {"normal": "https://cards.scryfall.io/normal/back/d/e/delver.jpg"}}
+    ],
+    "prices": {"usd": "0.25", "eur": null, "tix": null}
+  },
+  {"object": "card", "name": "Token without oracle id", "layout": "token"}
+]

@@ -12,6 +12,8 @@ import {
   getJson,
   sendJson,
 } from '../api'
+import { type CardImages, useCardImages } from '../cardImages'
+import CardName from '../components/CardName'
 import ExportLinks from '../components/ExportLinks'
 import GamePlan from '../components/GamePlan'
 import { createDeck } from '../createDeck'
@@ -57,20 +59,56 @@ function IssueList({ issues }: { issues: Issue[] }) {
   )
 }
 
-function CardTable({ cards }: { cards: DeckCard[] }) {
+function CardTable({
+  cards,
+  images,
+}: {
+  cards: DeckCard[]
+  images: Map<string, CardImages | null>
+}) {
   return (
     <table className="cards">
       <tbody>
         {cards.map((card) => (
           <tr key={`${card.board}-${card.name}`}>
             <td>{card.quantity}</td>
-            <td>{card.name}</td>
+            <td>
+              <CardName name={card.name} images={images.get(card.name)} />
+            </td>
             <td>{card.mana_cost}</td>
             <td className="hint">{card.type_line}</td>
           </tr>
         ))}
       </tbody>
     </table>
+  )
+}
+
+function Prices({ cards, images }: { cards: DeckCard[]; images: Map<string, CardImages | null> }) {
+  const { t, i18n } = useTranslation()
+  let usd = 0
+  let eur = 0
+  let missing = 0
+  for (const card of cards) {
+    const found = images.get(card.name)
+    if (!found?.usd && !found?.eur) {
+      missing += card.quantity
+      continue
+    }
+    usd += Number(found.usd ?? 0) * card.quantity
+    eur += Number(found.eur ?? 0) * card.quantity
+  }
+  if (images.size === 0 || missing === cards.reduce((n, c) => n + c.quantity, 0)) return null
+  const money = (value: number, currency: string) =>
+    new Intl.NumberFormat(i18n.language, { style: 'currency', currency }).format(value)
+  return (
+    <p className="prices hint">
+      {t(missing ? 'cards.prices' : 'cards.pricesComplete', {
+        usd: money(usd, 'USD'),
+        eur: money(eur, 'EUR'),
+        missing,
+      })}
+    </p>
   )
 }
 
@@ -165,6 +203,7 @@ function DeckEditor({ deckId }: { deckId: string | undefined }) {
   const editLink = deck && token ? `${viewLink}#edit=${encodeURIComponent(token)}` : null
   const main = deck?.cards.filter((c) => c.board === 'main') ?? []
   const side = deck?.cards.filter((c) => c.board === 'side') ?? []
+  const images = useCardImages([...new Set(deck?.cards.map((c) => c.name) ?? [])])
 
   return (
     <article className="deck-page">
@@ -197,11 +236,12 @@ function DeckEditor({ deckId }: { deckId: string | undefined }) {
           {deck.overview && <GamePlan overview={deck.overview} />}
           <ExportLinks deckId={deck.id} />
           <h3>{t('decks.main')}</h3>
-          <CardTable cards={main} />
+          <CardTable cards={main} images={images} />
+          <Prices cards={deck.cards} images={images} />
           {side.length > 0 && (
             <>
               <h3>{t('decks.sideboard')}</h3>
-              <CardTable cards={side} />
+              <CardTable cards={side} images={images} />
             </>
           )}
           {deck.notes && <p className="notes">{deck.notes}</p>}

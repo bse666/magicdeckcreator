@@ -1,6 +1,7 @@
 """Command line entry points.
 
 - ``python -m app.cli import-cards [--force|--file PATH]``
+- ``python -m app.cli import-scryfall [--force|--file PATH]``
 - ``python -m app.cli match-themes [--format F] [--colors WUBRG] KIND:VALUE ...``
 - ``python -m app.cli build-deck --format F [--colors WUBRG] KIND:VALUE ...``
 """
@@ -12,6 +13,7 @@ from pathlib import Path
 
 from app.builder.build import build_decks
 from app.cards.importer import load_file, run_import
+from app.cards.scryfall import load_scryfall_file, run_scryfall_import
 from app.config import get_settings
 from app.db import get_engine, get_sessionmaker
 from app.formats.rules import get_rules
@@ -26,6 +28,16 @@ async def _import_cards(force: bool, file: Path | None) -> None:
             await load_file(get_sessionmaker(), file)
         else:
             await run_import(get_sessionmaker(), get_settings(), force=force)
+    finally:
+        await get_engine().dispose()
+
+
+async def _import_scryfall(force: bool, file: Path | None) -> None:
+    try:
+        if file is not None:
+            await load_scryfall_file(get_sessionmaker(), file, version=f"file:{file.name}")
+        else:
+            await run_scryfall_import(get_sessionmaker(), get_settings(), force=force)
     finally:
         await get_engine().dispose()
 
@@ -96,6 +108,9 @@ def main(argv: list[str] | None = None) -> None:
     import_cards.add_argument(
         "--file", type=Path, help="Import a local AtomicCards(.json|.json.gz)"
     )
+    scryfall = commands.add_parser("import-scryfall", help="Import images and prices")
+    scryfall.add_argument("--force", action="store_true", help="Import even if up to date")
+    scryfall.add_argument("--file", type=Path, help="Import a local oracle-cards JSON file")
     match_themes = commands.add_parser("match-themes", help="Show the best cards for tags")
     match_themes.add_argument(
         "tags", nargs="+", type=_parse_tag, help="theme:ID, type:X, keyword:X"
@@ -110,6 +125,8 @@ def main(argv: list[str] | None = None) -> None:
     args = parser.parse_args(argv)
     if args.command == "import-cards":
         asyncio.run(_import_cards(args.force, args.file))
+    elif args.command == "import-scryfall":
+        asyncio.run(_import_scryfall(args.force, args.file))
     elif args.command == "match-themes":
         asyncio.run(_match_themes(args.tags, args.format_id, args.colors, args.top))
     elif args.command == "build-deck":

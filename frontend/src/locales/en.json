@@ -275,5 +275,10 @@
       "game_full": "This game is full.",
       "generic": "Something went wrong. Please try again."
     }
+  },
+  "cards": {
+    "backFace": "{{name}} (back face)",
+    "prices": "Approximate price: {{usd}} / {{eur}} (Scryfall, typical printing, {{missing}} cards without price)",
+    "pricesComplete": "Approximate price: {{usd}} / {{eur}} (Scryfall, typical printing)"
   }
 }

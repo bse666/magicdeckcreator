@@ -48,7 +48,8 @@ async def sessionmaker(migrated_db: str) -> AsyncIterator[async_sessionmaker[Asy
     engine = create_async_engine(migrated_db, poolclass=NullPool)
     async with engine.begin() as connection:
         await connection.execute(
-            text("TRUNCATE cards, data_imports, decks, deck_cards, games, players RESTART IDENTITY")
+            text("TRUNCATE cards, data_imports, decks, deck_cards, games, players, scryfall_cards"
+                " RESTART IDENTITY")
         )
     from app.themes.index import reset_card_index
 

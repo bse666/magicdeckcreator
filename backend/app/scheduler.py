@@ -17,29 +17,35 @@ logger = logging.getLogger(__name__)
 _sleep = asyncio.sleep  # indirection so tests can skip the wait
 
 
-async def _run_card_import() -> None:
-    process = await asyncio.create_subprocess_exec(sys.executable, "-m", "app.cli", "import-cards")
+async def _run_cli(command: str) -> None:
+    process = await asyncio.create_subprocess_exec(sys.executable, "-m", "app.cli", command)
     code = await process.wait()
     if code != 0:
-        logger.error("Card import exited with code %d", code)
+        logger.error("%s exited with code %d", command, code)
 
 
-async def _safe_card_import() -> None:
+async def _run_card_import(scryfall: bool = False) -> None:
+    await _run_cli("import-cards")
+    if scryfall:
+        await _run_cli("import-scryfall")
+
+
+async def _safe_card_import(settings: Settings | None = None) -> None:
     try:
-        await _run_card_import()
+        await _run_card_import(scryfall=settings is not None and settings.scryfall_import)
     except Exception:
         logger.exception("Card import failed")
 
 
 async def card_refresh_loop(settings: Settings) -> None:
     if settings.card_import_on_start:
-        await _safe_card_import()
+        await _safe_card_import(settings)
     if settings.card_refresh_days <= 0:
         return
     interval = settings.card_refresh_days * 86400
     while True:
         await _sleep(interval)
-        await _safe_card_import()
+        await _safe_card_import(settings)
 
 
 GAME_CLEANUP_INTERVAL = 6 * 3600

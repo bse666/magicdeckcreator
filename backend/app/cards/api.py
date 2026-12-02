@@ -9,7 +9,7 @@ from sqlalchemy import case, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.cards.importer import latest_import
-from app.cards.models import Card
+from app.cards.models import Card, ScryfallCard
 from app.db import get_session
 
 router = APIRouter(prefix="/api/cards", tags=["cards"])
@@ -81,3 +81,43 @@ async def import_status(session: Session) -> ImportStatus:
         card_count=last.card_count,
         imported_at=last.imported_at,
     )
+
+
+class CardImages(BaseModel):
+    """Image links and prices from Scryfall (prices are daily snapshots)."""
+
+    small: str | None
+    normal: str | None
+    back: str | None
+    scryfall_uri: str | None
+    usd: str | None
+    eur: str | None
+    tix: str | None
+
+
+@router.get("/images")
+async def card_images(
+    session: Session,
+    names: Annotated[list[str], Query(max_length=250)],
+) -> dict[str, CardImages]:
+    """Scryfall images and prices for the given card names (unknown names are left out)."""
+    wanted = {n for n in names if 0 < len(n) <= 200}
+    if not wanted:
+        return {}
+    rows = await session.execute(
+        select(Card.name, ScryfallCard)
+        .join(ScryfallCard, ScryfallCard.oracle_id == Card.scryfall_oracle_id)
+        .where(Card.name.in_(wanted))
+    )
+    return {
+        name: CardImages(
+            small=extra.image_small,
+            normal=extra.image_normal,
+            back=extra.back_image_normal,
+            scryfall_uri=extra.scryfall_uri,
+            usd=extra.price_usd,
+            eur=extra.price_eur,
+            tix=extra.price_tix,
+        )
+        for name, extra in rows
+    }
