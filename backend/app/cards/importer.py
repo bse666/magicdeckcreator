@@ -14,8 +14,8 @@ from typing import IO, Any, cast
 
 import httpx
 import ijson  # type: ignore[import-untyped]
-from sqlalchemy import delete, select
-from sqlalchemy.dialects.postgresql import insert
+from sqlalchemy import String, all_, bindparam, delete, select
+from sqlalchemy.dialects.postgresql import ARRAY, insert
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from app.cards.models import Card, DataImport
@@ -103,7 +103,9 @@ async def load_file(sessionmaker: async_sessionmaker[AsyncSession], path: Path) 
                 batch = []
         if batch:
             await _upsert(session, batch)
-        await session.execute(delete(Card).where(Card.name.not_in(names)))
+        # One array parameter instead of one parameter per name (asyncpg caps at 32767).
+        seen = bindparam("seen_names", names, type_=ARRAY(String))
+        await session.execute(delete(Card).where(Card.name != all_(seen)))
         session.add(
             DataImport(source=SOURCE, version=version, data_date=data_date, card_count=len(names))
         )
