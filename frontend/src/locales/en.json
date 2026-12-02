@@ -144,5 +144,49 @@
       "equipment": "Equipment and auras",
       "blink": "Blink"
     }
+  },
+  "builder": {
+    "build": "Build decks",
+    "building": "Building decks…",
+    "variantsHeading": "Suggested decks",
+    "deckName": "{{tags}} ({{archetype}})",
+    "archetypes": {
+      "aggro": "Aggro",
+      "midrange": "Midrange",
+      "control": "Control"
+    },
+    "descriptions": {
+      "aggro": "Fast and low to the ground: many cheap creatures, few lands, win before the opponent stabilizes.",
+      "midrange": "Efficient threats backed by removal and some card draw; adapts to the matchup.",
+      "control": "Answers first: removal, counterspells and card draw, then a few strong finishers."
+    },
+    "colors": "Colors: {{colors}}",
+    "counts": "{{spells}} spells ({{creatures}} creatures), {{lands}} lands",
+    "averageMv": "Average mana value: {{value}}",
+    "themeCards_one": "{{count}} card fits your tags",
+    "themeCards_other": "{{count}} cards fit your tags",
+    "functions": {
+      "removal": "Removal: {{count}}",
+      "sweeper": "Sweepers: {{count}}",
+      "counter": "Counterspells: {{count}}",
+      "draw": "Card draw: {{count}}",
+      "ramp": "Ramp: {{count}}",
+      "threat": "Finishers: {{count}}"
+    },
+    "curveLabel": "Mana curve of the spells",
+    "notLegal": "This deck does not meet all format rules; check it after saving.",
+    "groups": {
+      "creature": "Creatures ({{count}})",
+      "spell": "Instants and sorceries ({{count}})",
+      "other": "Other spells ({{count}})",
+      "land": "Lands ({{count}})"
+    },
+    "themeHint": "Highlighted cards fit your tags.",
+    "save": "Save this deck",
+    "errors": {
+      "no_cards": "No cards fit these tags in this format.",
+      "unknown_format": "Unknown format.",
+      "generic": "Something went wrong. Please try again."
+    }
   }
 }

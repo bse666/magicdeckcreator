@@ -1,7 +1,7 @@
-import { type FormEvent, useEffect, useState } from 'react'
-import { type TFunction } from 'i18next'
-import { useTranslation } from 'react-i18next'
-import { useNavigate, useParams } from 'react-router'
+import { type FormEvent, useEffect, useState } from "react";
+import { type TFunction } from "i18next";
+import { useTranslation } from "react-i18next";
+import { useNavigate, useParams } from "react-router";
 import {
   ApiError,
   type Deck,
@@ -12,32 +12,51 @@ import {
   type Issue,
   getJson,
   sendJson,
-} from '../api'
-import { forgetDeck, rememberDeck, tokenFor, tokenFromHash } from '../myDecks'
+} from "../api";
+import { forgetDeck, rememberDeck, tokenFor, tokenFromHash } from "../myDecks";
 
-const EMPTY: DeckInput = { name: '', format: 'modern', notes: '', decklist: '' }
+const EMPTY: DeckInput = {
+  name: "",
+  format: "modern",
+  notes: "",
+  decklist: "",
+};
 
 function errorMessage(t: TFunction, error: unknown): string {
-  if (error instanceof ApiError && error.detail && typeof error.detail === 'object') {
-    const detail = error.detail as { code?: string; cards?: string[]; line?: number; text?: string }
-    if (detail.code === 'unknown_cards')
-      return t('decks.errors.unknown_cards', { cards: detail.cards?.join(', ') })
-    if (detail.code === 'decklist_line')
-      return t('decks.errors.decklist_line', { line: detail.line, text: detail.text })
-    if (detail.code) return t(`decks.errors.${detail.code}`)
+  if (
+    error instanceof ApiError &&
+    error.detail &&
+    typeof error.detail === "object"
+  ) {
+    const detail = error.detail as {
+      code?: string;
+      cards?: string[];
+      line?: number;
+      text?: string;
+    };
+    if (detail.code === "unknown_cards")
+      return t("decks.errors.unknown_cards", {
+        cards: detail.cards?.join(", "),
+      });
+    if (detail.code === "decklist_line")
+      return t("decks.errors.decklist_line", {
+        line: detail.line,
+        text: detail.text,
+      });
+    if (detail.code) return t(`decks.errors.${detail.code}`);
   }
-  return t('decks.errors.generic')
+  return t("decks.errors.generic");
 }
 
 function IssueList({ issues }: { issues: Issue[] }) {
-  const { t } = useTranslation()
+  const { t } = useTranslation();
   return (
     <ul className="issues">
       {issues.map((issue, index) => (
         <li key={index}>{t(`decks.issues.${issue.code}`, { ...issue })}</li>
       ))}
     </ul>
-  )
+  );
 }
 
 function CardTable({ cards }: { cards: DeckCard[] }) {
@@ -54,154 +73,168 @@ function CardTable({ cards }: { cards: DeckCard[] }) {
         ))}
       </tbody>
     </table>
-  )
+  );
 }
 
 function initialToken(deckId: string | undefined): string | null {
-  if (deckId === undefined) return null
-  const fromLink = tokenFromHash(window.location.hash)
+  if (deckId === undefined) return null;
+  const fromLink = tokenFromHash(window.location.hash);
   if (fromLink) {
-    rememberDeck(deckId, fromLink)
+    rememberDeck(deckId, fromLink);
     // Keep the secret out of the address bar once it is stored.
-    window.history.replaceState(null, '', window.location.pathname)
-    return fromLink
+    window.history.replaceState(null, "", window.location.pathname);
+    return fromLink;
   }
-  return tokenFor(deckId)
+  return tokenFor(deckId);
 }
 
 function DeckEditor({ deckId }: { deckId: string | undefined }) {
-  const { t } = useTranslation()
-  const navigate = useNavigate()
-  const isNew = deckId === undefined
+  const { t } = useTranslation();
+  const navigate = useNavigate();
+  const isNew = deckId === undefined;
 
-  const [formats, setFormats] = useState<string[]>([])
-  const [deck, setDeck] = useState<Deck | null>(null)
-  const [form, setForm] = useState<DeckInput>(EMPTY)
-  const [token] = useState<string | null>(() => initialToken(deckId))
-  const [error, setError] = useState<string | null>(null)
-  const [saving, setSaving] = useState(false)
-  const [notice, setNotice] = useState<string | null>(null)
+  const [formats, setFormats] = useState<string[]>([]);
+  const [deck, setDeck] = useState<Deck | null>(null);
+  const [form, setForm] = useState<DeckInput>(EMPTY);
+  const [token] = useState<string | null>(() => initialToken(deckId));
+  const [error, setError] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
+  const [notice, setNotice] = useState<string | null>(null);
 
   useEffect(() => {
-    getJson<FormatList>('/api/formats')
+    getJson<FormatList>("/api/formats")
       .then((list) => setFormats(list.formats.map((f) => f.id)))
-      .catch(() => setFormats([]))
-  }, [])
+      .catch(() => setFormats([]));
+  }, []);
 
   useEffect(() => {
-    if (deckId === undefined) return
+    if (deckId === undefined) return;
     getJson<Deck>(`/api/decks/${deckId}`)
       .then((loaded) => {
-        setDeck(loaded)
+        setDeck(loaded);
         setForm({
           name: loaded.name,
           format: loaded.format,
           notes: loaded.notes,
           decklist: loaded.decklist,
-        })
+        });
       })
-      .catch(() => setError(t('decks.errors.deck_not_found')))
-  }, [deckId, t])
+      .catch(() => setError(t("decks.errors.deck_not_found")));
+  }, [deckId, t]);
 
-  const canEdit = isNew || token !== null
+  const canEdit = isNew || token !== null;
 
   async function save(event: FormEvent) {
-    event.preventDefault()
-    setSaving(true)
-    setError(null)
-    setNotice(null)
+    event.preventDefault();
+    setSaving(true);
+    setError(null);
+    setNotice(null);
     try {
       if (isNew) {
-        const created = await sendJson<DeckCreated>('/api/decks', 'POST', form)
-        rememberDeck(created.id, created.edit_token)
-        void navigate(`/decks/${created.id}`)
+        const created = await sendJson<DeckCreated>("/api/decks", "POST", form);
+        rememberDeck(created.id, created.edit_token);
+        void navigate(`/decks/${created.id}`);
       } else if (token) {
-        const updated = await sendJson<Deck>(`/api/decks/${deckId}`, 'PUT', form, token)
-        setDeck(updated)
-        setForm((current) => ({ ...current, decklist: updated.decklist }))
-        setNotice(t('decks.saved'))
+        const updated = await sendJson<Deck>(
+          `/api/decks/${deckId}`,
+          "PUT",
+          form,
+          token,
+        );
+        setDeck(updated);
+        setForm((current) => ({ ...current, decklist: updated.decklist }));
+        setNotice(t("decks.saved"));
       }
     } catch (caught) {
-      setError(errorMessage(t, caught))
+      setError(errorMessage(t, caught));
     } finally {
-      setSaving(false)
+      setSaving(false);
     }
   }
 
   async function remove() {
-    if (!deckId || !token || !window.confirm(t('decks.confirmDelete'))) return
+    if (!deckId || !token || !window.confirm(t("decks.confirmDelete"))) return;
     try {
-      await sendJson<void>(`/api/decks/${deckId}`, 'DELETE', undefined, token)
-      forgetDeck(deckId)
-      void navigate('/')
+      await sendJson<void>(`/api/decks/${deckId}`, "DELETE", undefined, token);
+      forgetDeck(deckId);
+      void navigate("/");
     } catch (caught) {
-      setError(errorMessage(t, caught))
+      setError(errorMessage(t, caught));
     }
   }
 
   async function copy(text: string, message: string) {
-    await navigator.clipboard.writeText(text)
-    setNotice(message)
+    await navigator.clipboard.writeText(text);
+    setNotice(message);
   }
 
-  const origin = window.location.origin
-  const viewLink = deck ? `${origin}/decks/${deck.id}` : null
-  const editLink = deck && token ? `${viewLink}#edit=${encodeURIComponent(token)}` : null
-  const main = deck?.cards.filter((c) => c.board === 'main') ?? []
-  const side = deck?.cards.filter((c) => c.board === 'side') ?? []
+  const origin = window.location.origin;
+  const viewLink = deck ? `${origin}/decks/${deck.id}` : null;
+  const editLink =
+    deck && token ? `${viewLink}#edit=${encodeURIComponent(token)}` : null;
+  const main = deck?.cards.filter((c) => c.board === "main") ?? [];
+  const side = deck?.cards.filter((c) => c.board === "side") ?? [];
 
   return (
     <article className="deck-page">
-      <h2>{isNew ? t('decks.new') : (deck?.name ?? '…')}</h2>
+      <h2>{isNew ? t("decks.new") : (deck?.name ?? "…")}</h2>
       {error && <p role="alert">{error}</p>}
       {notice && <p role="status">{notice}</p>}
 
       {deck && (
-        <section aria-label={t('decks.contents')}>
+        <section aria-label={t("decks.contents")}>
           {deck.validation && (
-            <div className={deck.validation.legal ? 'legal' : 'not-legal'}>
+            <div className={deck.validation.legal ? "legal" : "not-legal"}>
               <p>
-                {t(deck.validation.legal ? 'decks.legal' : 'decks.notLegal', {
+                {t(deck.validation.legal ? "decks.legal" : "decks.notLegal", {
                   format: t(`formats.names.${deck.format}`),
-                })}{' '}
-                {t('decks.counts', {
+                })}{" "}
+                {t("decks.counts", {
                   main: deck.validation.main_count,
                   side: deck.validation.side_count,
                 })}
               </p>
-              {!deck.validation.legal && <IssueList issues={deck.validation.issues} />}
+              {!deck.validation.legal && (
+                <IssueList issues={deck.validation.issues} />
+              )}
             </div>
           )}
-          <h3>{t('decks.main')}</h3>
+          <h3>{t("decks.main")}</h3>
           <CardTable cards={main} />
           {side.length > 0 && (
             <>
-              <h3>{t('decks.sideboard')}</h3>
+              <h3>{t("decks.sideboard")}</h3>
               <CardTable cards={side} />
             </>
           )}
           {deck.notes && <p className="notes">{deck.notes}</p>}
           <p className="links">
             {viewLink && (
-              <button type="button" onClick={() => void copy(viewLink, t('decks.viewLinkCopied'))}>
-                {t('decks.copyViewLink')}
+              <button
+                type="button"
+                onClick={() => void copy(viewLink, t("decks.viewLinkCopied"))}
+              >
+                {t("decks.copyViewLink")}
               </button>
-            )}{' '}
+            )}{" "}
             {editLink && (
-              <button type="button" onClick={() => void copy(editLink, t('decks.editLinkCopied'))}>
-                {t('decks.copyEditLink')}
+              <button
+                type="button"
+                onClick={() => void copy(editLink, t("decks.editLinkCopied"))}
+              >
+                {t("decks.copyEditLink")}
               </button>
             )}
           </p>
-          {editLink && <p className="hint">{t('decks.editLinkHint')}</p>}
+          {editLink && <p className="hint">{t("decks.editLinkHint")}</p>}
         </section>
       )}
 
       {canEdit && (
         <form className="deck-form" onSubmit={(event) => void save(event)}>
-          <h3>{isNew ? t('decks.create') : t('decks.edit')}</h3>
+          <h3>{isNew ? t("decks.create") : t("decks.edit")}</h3>
           <label>
-            {t('decks.name')}
+            {t("decks.name")}
             <input
               required
               maxLength={200}
@@ -210,8 +243,11 @@ function DeckEditor({ deckId }: { deckId: string | undefined }) {
             />
           </label>
           <label>
-            {t('formats.heading')}
-            <select value={form.format} onChange={(e) => setForm({ ...form, format: e.target.value })}>
+            {t("formats.heading")}
+            <select
+              value={form.format}
+              onChange={(e) => setForm({ ...form, format: e.target.value })}
+            >
               {formats.map((id) => (
                 <option key={id} value={id}>
                   {t(`formats.names.${id}`)}
@@ -220,16 +256,16 @@ function DeckEditor({ deckId }: { deckId: string | undefined }) {
             </select>
           </label>
           <label>
-            {t('decks.decklist')}
+            {t("decks.decklist")}
             <textarea
               rows={16}
               value={form.decklist}
-              placeholder={t('decks.decklistPlaceholder')}
+              placeholder={t("decks.decklistPlaceholder")}
               onChange={(e) => setForm({ ...form, decklist: e.target.value })}
             />
           </label>
           <label>
-            {t('decks.notes')}
+            {t("decks.notes")}
             <textarea
               rows={3}
               value={form.notes}
@@ -238,23 +274,27 @@ function DeckEditor({ deckId }: { deckId: string | undefined }) {
           </label>
           <p>
             <button type="submit" disabled={saving}>
-              {t('decks.save')}
-            </button>{' '}
+              {t("decks.save")}
+            </button>{" "}
             {!isNew && (
-              <button type="button" className="danger" onClick={() => void remove()}>
-                {t('decks.delete')}
+              <button
+                type="button"
+                className="danger"
+                onClick={() => void remove()}
+              >
+                {t("decks.delete")}
               </button>
             )}
           </p>
         </form>
       )}
-      {!canEdit && deck && <p className="hint">{t('decks.readOnly')}</p>}
+      {!canEdit && deck && <p className="hint">{t("decks.readOnly")}</p>}
     </article>
-  )
+  );
 }
 
 export default function DeckPage() {
-  const { deckId } = useParams()
+  const { deckId } = useParams();
   // Remount per deck so state starts fresh when switching decks.
-  return <DeckEditor key={deckId ?? 'new'} deckId={deckId} />
+  return <DeckEditor key={deckId ?? "new"} deckId={deckId} />;
 }

@@ -139,6 +139,18 @@ def choose_colors(ranked: Sequence[CardScore], limit: int = 60) -> list[str]:
     return [first]
 
 
+def only_payoff(theme: CardScore) -> bool:
+    return all(m.roles == ("payoff",) for m in theme.matches)
+
+
+def buildable(card: IndexedCard) -> bool:
+    """Skip duplicate-face reprints ("X // X") and cards that need colorless mana ({C})."""
+    faces = card.name.split(" // ")
+    if len(faces) > 1 and len(set(faces)) == 1:
+        return False
+    return "{C}" not in (card.mana_cost or "")
+
+
 def bucket(card: IndexedCard) -> int:
     return min(max(math.ceil(card.mana_value), 1), 6)
 
@@ -193,6 +205,9 @@ class _Filler:
             value -= profile.mana_value_penalty * excess
         return value
 
+    def payoffs(self) -> int:
+        return sum(p.quantity for p in self.picks.values() if p.theme and only_payoff(p.theme))
+
     @property
     def used(self) -> int:
         return sum(p.quantity for p in self.picks.values())
@@ -219,8 +234,14 @@ class _Filler:
         quantity = min(
             max_copies(card, self.format_id, self.rules, self.archetype), self.slots - self.used
         )
-        if "creature" in roles:
-            quantity = min(quantity, self.profile.max_creatures - self.count("creature"))
+        if "creature" in roles and "threat" not in roles:
+            # Finishers do not count against the creature cap (control decks need them).
+            small = sum(
+                p.quantity
+                for p in self.picks.values()
+                if "creature" in p.functions and "threat" not in p.functions
+            )
+            quantity = min(quantity, self.profile.max_creatures - small)
         if curve:
             cap = math.ceil(self.profile.curve[bucket(card)] * self.slots)
             quantity = min(quantity, cap - self.in_bucket(bucket(card)))
@@ -229,9 +250,15 @@ class _Filler:
 
     def fill(self) -> list[Pick]:
         theme_slots = math.floor(THEME_SHARE * self.slots)
+        # Payoffs need something to reward: keep at most half of the theme
+        # slots for cards that only reward the theme, the rest for members
+        # and enablers.
         for card, roles, theme in self.candidates:
-            if theme is not None and self.used < theme_slots:
-                self.add(card, roles, theme)
+            if theme is None or self.used >= theme_slots:
+                continue
+            if only_payoff(theme) and self.payoffs() >= theme_slots // 2:
+                continue
+            self.add(card, roles, theme)
         for role, minimum in self.profile.quotas.items():
             for card, roles, theme in self.candidates:
                 if self.count(role) >= minimum:
@@ -324,7 +351,9 @@ def build_decks(
     colors: Sequence[str] | None = None,
     archetypes: Sequence[Archetype] = ARCHETYPES,
 ) -> tuple[list[str], list[BuiltDeck]]:
-    legal = [c for c in cards if c.legalities.get(format_id) in ("Legal", "Restricted")]
+    legal = [
+        c for c in cards if c.legalities.get(format_id) in ("Legal", "Restricted") and buildable(c)
+    ]
     ranked_all = rank_cards(legal, tags, themes)
     chosen = sorted(colors, key=COLORS.index) if colors else choose_colors(ranked_all)
     pool = [c for c in legal if set(c.color_identity) <= set(chosen)]

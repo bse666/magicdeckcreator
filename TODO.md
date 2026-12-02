@@ -31,8 +31,8 @@
 - [x] Fuzzy search for card names (API)
 - [x] Fuzzy search for themes and tags
 - [x] Theme matching and card scoring
-- [ ] Deck building rules engine (60-card formats)
-- [ ] Deck variants (2 to 3 per request)
+- [x] Deck building rules engine (60-card formats)
+- [x] Deck variants (2 to 3 per request)
 - [ ] Deck overview page
 - [ ] Game plan and synergy section
 - [ ] Optional Claude API integration (`ANTHROPIC_API_KEY`) for themes and game plan text
