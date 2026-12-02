@@ -7,7 +7,8 @@ from alembic import context
 from sqlalchemy.engine import Connection
 from sqlalchemy.ext.asyncio import create_async_engine
 
-import app.cards.models  # noqa: F401  (register models)
+import app.cards.models
+import app.decks.models  # noqa: F401
 from app.config import get_settings
 from app.db import Base
 

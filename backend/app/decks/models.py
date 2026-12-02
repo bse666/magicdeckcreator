@@ -1,0 +1,50 @@
+"""Database models for saved decks."""
+
+import uuid
+from datetime import datetime
+
+from sqlalchemy import CheckConstraint, DateTime, ForeignKey, Integer, String, Text, func
+from sqlalchemy.dialects.postgresql import UUID
+from sqlalchemy.orm import Mapped, mapped_column, relationship
+
+from app.db import Base
+
+
+class Deck(Base):
+    """A saved deck. Anyone with the id can view it; editing needs the secret token."""
+
+    __tablename__ = "decks"
+
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    edit_token_hash: Mapped[str] = mapped_column(String(64))
+    name: Mapped[str] = mapped_column(String(200))
+    format: Mapped[str] = mapped_column(String(40))
+    notes: Mapped[str] = mapped_column(Text, default="")
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), onupdate=func.now()
+    )
+    cards: Mapped[list[DeckCard]] = relationship(
+        back_populates="deck",
+        cascade="all, delete-orphan",
+        order_by="(DeckCard.board, DeckCard.card_name)",
+        lazy="selectin",
+    )
+
+
+class DeckCard(Base):
+    """A card entry in a deck. Stored by name so card data refreshes never break decks."""
+
+    __tablename__ = "deck_cards"
+    __table_args__ = (
+        CheckConstraint("quantity > 0", name="ck_deck_cards_quantity_positive"),
+        CheckConstraint("board IN ('main', 'side')", name="ck_deck_cards_board"),
+    )
+
+    deck_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("decks.id", ondelete="CASCADE"), primary_key=True
+    )
+    card_name: Mapped[str] = mapped_column(String, primary_key=True)
+    board: Mapped[str] = mapped_column(String(10), primary_key=True)
+    quantity: Mapped[int] = mapped_column(Integer)
+    deck: Mapped[Deck] = relationship(back_populates="cards")

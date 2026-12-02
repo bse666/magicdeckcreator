@@ -6,11 +6,27 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
+from starlette.exceptions import HTTPException as StarletteHTTPException
+from starlette.responses import Response
+from starlette.types import Scope
 
 from app.cards.api import router as cards_router
 from app.config import get_settings
+from app.decks.api import router as decks_router
 from app.formats.api import router as formats_router
 from app.scheduler import background_jobs
+
+
+class SinglePageApp(StaticFiles):
+    """Serve the built frontend; unknown non-API paths get index.html for client routing."""
+
+    async def get_response(self, path: str, scope: Scope) -> Response:
+        try:
+            return await super().get_response(path, scope)
+        except StarletteHTTPException as error:
+            if error.status_code != 404 or path.startswith("api/"):
+                raise
+            return await super().get_response("index.html", scope)
 
 
 class Health(BaseModel):
@@ -39,9 +55,10 @@ def create_app() -> FastAPI:
 
     app.include_router(cards_router)
     app.include_router(formats_router)
+    app.include_router(decks_router)
 
     if settings.static_dir.is_dir():
-        app.mount("/", StaticFiles(directory=settings.static_dir, html=True), name="frontend")
+        app.mount("/", SinglePageApp(directory=settings.static_dir, html=True), name="frontend")
 
     return app
 

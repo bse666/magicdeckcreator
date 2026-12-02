@@ -29,3 +29,25 @@ footer { font-size: 0.75rem; opacity: 0.7; padding: 1rem; text-align: center; }
 .format-details h3 { margin-top: 0; }
 .card-names { columns: 2; font-size: 0.9rem; }
 .hint { font-size: 0.85rem; opacity: 0.75; }
+
+.home-link { color: inherit; text-decoration: none; }
+.button, .deck-page button, .deck-form button {
+  display: inline-block; padding: 0.45rem 0.9rem; border-radius: 0.4rem; border: 1px solid #7a4fd6;
+  background: #7a4fd6; color: #fff; text-decoration: none; font: inherit; cursor: pointer;
+}
+.deck-page button[type='button'] { background: transparent; color: inherit; }
+.deck-page button.danger { border-color: #c0392b; color: #c0392b; }
+.deck-list { padding-left: 1.2rem; }
+.deck-form { display: grid; gap: 0.75rem; margin-top: 1.5rem; }
+.deck-form label { display: grid; gap: 0.25rem; font-weight: 600; }
+.deck-form input, .deck-form select, .deck-form textarea { font: inherit; font-weight: 400; padding: 0.4rem; }
+.deck-form textarea { font-family: ui-monospace, monospace; }
+table.cards { border-collapse: collapse; width: 100%; }
+table.cards td { padding: 0.15rem 0.5rem 0.15rem 0; vertical-align: top; }
+table.cards td:first-child { width: 2rem; text-align: right; }
+.legal { border-left: 4px solid #2e8b57; padding-left: 0.75rem; }
+.not-legal { border-left: 4px solid #c0392b; padding-left: 0.75rem; }
+.notes { white-space: pre-wrap; }
+table.cards { table-layout: fixed; }
+table.cards td:nth-child(2) { width: 45%; }
+table.cards td:nth-child(3) { width: 18%; }
