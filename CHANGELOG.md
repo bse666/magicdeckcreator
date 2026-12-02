@@ -6,6 +6,15 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-02
+
+### Added
+- Deck exports via `GET /api/decks/{id}/export?format=...`: MTG Arena and
+  plain text, Magic Online `.dek`, classic `.dec`, Cockatrice `.cod`,
+  Moxfield and Archidekt text, and CSV. Double-faced cards use their front
+  face name in game client formats; split cards keep both halves.
+- Export section on the deck page with a short import hint per format.
+
 ## [0.7.0] - 2026-12-02
 
 ### Added

@@ -13,6 +13,7 @@ import {
   getJson,
   sendJson,
 } from '../api'
+import ExportLinks from '../components/ExportLinks'
 import GamePlan from '../components/GamePlan'
 import { forgetDeck, rememberDeck, tokenFor, tokenFromHash } from '../myDecks'
 
@@ -189,6 +190,7 @@ function DeckEditor({ deckId }: { deckId: string | undefined }) {
             </div>
           )}
           {deck.overview && <GamePlan overview={deck.overview} />}
+          <ExportLinks deckId={deck.id} />
           <h3>{t('decks.main')}</h3>
           <CardTable cards={main} />
           {side.length > 0 && (

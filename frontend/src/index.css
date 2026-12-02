@@ -97,3 +97,4 @@ tr.theme-card td:nth-child(2) { font-weight: 600; color: #7a4fd6; }
 .game-plan dl { display: grid; grid-template-columns: max-content 1fr; gap: 0.25rem 0.75rem; }
 .game-plan dt { font-weight: 600; }
 .game-plan dd { margin: 0; }
+.exports { margin: 1.5rem 0; }

@@ -222,5 +222,30 @@
     "members": "Part of it: {{cards}}.",
     "enablers": "Enabled by: {{cards}}.",
     "payoffs": "Rewarded by: {{cards}}."
+  },
+  "exports": {
+    "heading": "Export",
+    "format": "Format",
+    "download": "Download",
+    "formats": {
+      "arena": "MTG Arena (.txt)",
+      "txt": "Plain text (.txt)",
+      "mtgo": "Magic Online (.dek)",
+      "dec": "Classic decklist (.dec)",
+      "cockatrice": "Cockatrice (.cod)",
+      "moxfield": "Moxfield (.txt)",
+      "archidekt": "Archidekt (.txt)",
+      "csv": "Spreadsheet (.csv)"
+    },
+    "hints": {
+      "arena": "Open the file, copy its text and use Import in MTG Arena's deck builder.",
+      "txt": "One card per line; works with most deck sites.",
+      "mtgo": "In Magic Online, use Import deck in the Collection screen.",
+      "dec": "For older tools like Apprentice and Forge; sideboard lines start with SB:.",
+      "cockatrice": "In Cockatrice, open the Deck Editor and load the file.",
+      "moxfield": "Paste the text into Moxfield's Import (Text) dialog.",
+      "archidekt": "Paste the text into Archidekt's Import; the sideboard is set as a category.",
+      "csv": "Count, name, board, mana cost and type for spreadsheets."
+    }
   }
 }

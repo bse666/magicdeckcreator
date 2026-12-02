@@ -17,6 +17,7 @@ from app.builder.build import Archetype
 from app.cards.models import Card
 from app.db import get_session
 from app.decks.decklist import DecklistError, Entry, format_decklist, parse_decklist
+from app.decks.exports import FORMATS, ExportCard, file_name
 from app.decks.models import Deck
 from app.decks.service import (
     entries_of,
@@ -239,6 +240,39 @@ async def read_deck(deck_id: uuid.UUID, session: Session) -> DeckOut:
     if deck is None:
         raise HTTPException(status_code=404, detail={"code": "deck_not_found"})
     return await _deck_out(session, deck)
+
+
+@router.get("/{deck_id}/export")
+async def export_deck(
+    deck_id: uuid.UUID,
+    session: Session,
+    format: Annotated[str, Query(pattern="^[a-z]{2,12}$")] = "txt",
+) -> Response:
+    """Download the deck as a file for a game client or deck site."""
+    export = FORMATS.get(format)
+    if export is None:
+        raise HTTPException(status_code=422, detail={"code": "unknown_export_format"})
+    deck = await get_deck(session, deck_id)
+    if deck is None:
+        raise HTTPException(status_code=404, detail={"code": "deck_not_found"})
+    entries = entries_of(deck)
+    cards = await load_cards(session, {e.name for e in entries})
+    export_cards = [
+        ExportCard(
+            name=e.name,
+            quantity=e.quantity,
+            board=e.board,
+            layout=cards[e.name].layout if e.name in cards else None,
+            mana_cost=cards[e.name].mana_cost if e.name in cards else None,
+            type_line=cards[e.name].type_line if e.name in cards else None,
+        )
+        for e in sorted(entries, key=lambda e: (e.board != "main", e.name))
+    ]
+    return Response(
+        content=export.render(deck.name, export_cards),
+        media_type=f"{export.media_type}; charset=utf-8",
+        headers={"Content-Disposition": f'attachment; filename="{file_name(deck.name, export)}"'},
+    )
 
 
 @router.put("/{deck_id}")
