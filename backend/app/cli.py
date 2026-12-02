@@ -2,6 +2,8 @@
 
 - ``python -m app.cli import-cards [--force|--file PATH]``
 - ``python -m app.cli import-scryfall [--force|--file PATH]``
+- ``python -m app.cli import-jumpstart [--force]``
+- ``python -m app.cli jumpstart [--product CODE] [--top N]``
 - ``python -m app.cli match-themes [--format F] [--colors WUBRG] KIND:VALUE ...``
 - ``python -m app.cli build-deck --format F [--colors WUBRG] KIND:VALUE ...``
 """
@@ -17,6 +19,7 @@ from app.cards.scryfall import load_scryfall_file, run_scryfall_import
 from app.config import get_settings
 from app.db import get_engine, get_sessionmaker
 from app.formats.rules import get_rules
+from app.jumpstart.importer import run_jumpstart_import
 from app.themes.catalog import load_themes
 from app.themes.index import get_card_index
 from app.themes.matching import Tag, TagKind, rank_cards
@@ -38,6 +41,44 @@ async def _import_scryfall(force: bool, file: Path | None) -> None:
             await load_scryfall_file(get_sessionmaker(), file, version=f"file:{file.name}")
         else:
             await run_scryfall_import(get_sessionmaker(), get_settings(), force=force)
+    finally:
+        await get_engine().dispose()
+
+
+async def _import_jumpstart(force: bool) -> None:
+    try:
+        await run_jumpstart_import(get_sessionmaker(), get_settings(), force=force)
+    finally:
+        await get_engine().dispose()
+
+
+async def _show_jumpstart(product: str | None, top: int) -> None:
+    from sqlalchemy import select
+
+    from app.jumpstart.models import JumpstartPack, JumpstartProduct
+    from app.jumpstart.service import describe
+
+    themes = {t.id: t for t in load_themes().themes}
+    try:
+        async with get_sessionmaker()() as session:
+            for item in await session.scalars(select(JumpstartProduct)):
+                print(f"{item.code}: {item.name} ({item.release_date})")
+            query = select(JumpstartPack).order_by(JumpstartPack.product_code, JumpstartPack.name)
+            if product:
+                query = query.where(JumpstartPack.product_code == product)
+            packs = list(await session.scalars(query))
+            print(f"{len(packs)} packs")
+            index = await get_card_index(session)
+            for pack in packs[:top]:
+                described = describe([pack], index, themes)
+                total = sum(n for _, n in described.cards)
+                unknown = [n for n, _ in described.cards if n not in index.by_name]
+                print(
+                    f"{pack.product_code} {pack.name!r} theme={pack.theme!r} colors={pack.colors}"
+                    f" cards={total} tags={[f'{t.kind}:{t.value}' for t in described.tags]}"
+                    f" archetype={described.overview.archetype} key={described.overview.key_cards}"
+                    f" unknown={unknown}"
+                )
     finally:
         await get_engine().dispose()
 
@@ -101,6 +142,7 @@ def main(argv: list[str] | None = None) -> None:
     logging.basicConfig(
         level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s"
     )
+    logging.getLogger("httpx").setLevel(logging.WARNING)
     parser = argparse.ArgumentParser(prog="python -m app.cli")
     commands = parser.add_subparsers(dest="command", required=True)
     import_cards = commands.add_parser("import-cards", help="Import card data from MTGJSON")
@@ -111,6 +153,11 @@ def main(argv: list[str] | None = None) -> None:
     scryfall = commands.add_parser("import-scryfall", help="Import images and prices")
     scryfall.add_argument("--force", action="store_true", help="Import even if up to date")
     scryfall.add_argument("--file", type=Path, help="Import a local oracle-cards JSON file")
+    jumpstart = commands.add_parser("import-jumpstart", help="Import Jumpstart pack lists")
+    jumpstart.add_argument("--force", action="store_true", help="Reload all packs")
+    show = commands.add_parser("jumpstart", help="Show imported Jumpstart packs")
+    show.add_argument("--product", help="Only packs of this product code, e.g. JMP")
+    show.add_argument("--top", type=int, default=20)
     match_themes = commands.add_parser("match-themes", help="Show the best cards for tags")
     match_themes.add_argument(
         "tags", nargs="+", type=_parse_tag, help="theme:ID, type:X, keyword:X"
@@ -127,6 +174,10 @@ def main(argv: list[str] | None = None) -> None:
         asyncio.run(_import_cards(args.force, args.file))
     elif args.command == "import-scryfall":
         asyncio.run(_import_scryfall(args.force, args.file))
+    elif args.command == "import-jumpstart":
+        asyncio.run(_import_jumpstart(args.force))
+    elif args.command == "jumpstart":
+        asyncio.run(_show_jumpstart(args.product, args.top))
     elif args.command == "match-themes":
         asyncio.run(_match_themes(args.tags, args.format_id, args.colors, args.top))
     elif args.command == "build-deck":

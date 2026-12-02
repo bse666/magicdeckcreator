@@ -24,15 +24,20 @@ async def _run_cli(command: str) -> None:
         logger.error("%s exited with code %d", command, code)
 
 
-async def _run_card_import(scryfall: bool = False) -> None:
+async def _run_card_import(scryfall: bool = False, jumpstart: bool = False) -> None:
     await _run_cli("import-cards")
     if scryfall:
         await _run_cli("import-scryfall")
+    if jumpstart:
+        await _run_cli("import-jumpstart")
 
 
 async def _safe_card_import(settings: Settings | None = None) -> None:
     try:
-        await _run_card_import(scryfall=settings is not None and settings.scryfall_import)
+        await _run_card_import(
+            scryfall=settings is not None and settings.scryfall_import,
+            jumpstart=settings is not None and settings.jumpstart_import,
+        )
     except Exception:
         logger.exception("Card import failed")
 

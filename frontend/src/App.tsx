@@ -5,6 +5,7 @@ import { type Health, getJson } from './api'
 import DeckPage from './pages/DeckPage'
 import GamePage from './pages/GamePage'
 import HomePage from './pages/HomePage'
+import JumpstartPage from './pages/JumpstartPage'
 
 export default function App() {
   const { t } = useTranslation()
@@ -31,6 +32,7 @@ export default function App() {
             <Route path="/decks/new" element={<DeckPage />} />
             <Route path="/decks/:deckId" element={<DeckPage />} />
             <Route path="/games/:code" element={<GamePage />} />
+            <Route path="/jumpstart" element={<JumpstartPage />} />
           </Routes>
           <p className="status">
             {health

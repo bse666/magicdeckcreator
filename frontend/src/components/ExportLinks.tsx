@@ -11,9 +11,10 @@ const FORMATS = [
   'csv',
 ] as const
 
-export default function ExportLinks({ deckId }: { deckId: string }) {
+/** Download links; `query` is the export URL up to its parameters, ending in "?" or "&". */
+export default function ExportLinks({ query }: { query: string }) {
   const { t } = useTranslation()
-  const base = `/api/decks/${encodeURIComponent(deckId)}/export?format=`
+  const base = `${query}format=`
   return (
     <section className="exports" aria-labelledby="export-heading">
       <h3 id="export-heading">{t('exports.heading')}</h3>

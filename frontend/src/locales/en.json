@@ -281,6 +281,37 @@
     "prices": "Approximate price: {{usd}} / {{eur}} (Scryfall, typical printing, {{missing}} cards without price)",
     "pricesComplete": "Approximate price: {{usd}} / {{eur}} (Scryfall, typical printing)"
   },
+  "jumpstart": {
+    "heading": "Jumpstart",
+    "teaser": "Shuffle two 20-card Jumpstart packs together and play. Deal random packs to your group or pick your favorites.",
+    "open": "Open Jumpstart",
+    "back": "← Back to the deck builder",
+    "intro": "Each Jumpstart pack is a 20-card half deck with a theme. Shuffle two packs together for a 40-card deck.",
+    "loading": "Loading…",
+    "noPacks": "No Jumpstart packs are imported yet. They are loaded with the next card data update.",
+    "products": "Products",
+    "productInfo_one": "{{year}} · 1 pack",
+    "productInfo_other": "{{year}} · {{count}} packs, {{themes}} themes",
+    "modes": {
+      "deal": "Random packs",
+      "choose": "Choose packs"
+    },
+    "players": "Players, one name per line",
+    "playersPlaceholder": "Leave empty to deal for yourself",
+    "defaultPlayer": "You",
+    "perPlayer": "Packs per player",
+    "deal": "Deal packs",
+    "show": "Show deck",
+    "chooseHint": "Pick up to {{count}} packs to shuffle together.",
+    "showChosen_one": "Show {{count}} pack",
+    "showChosen_other": "Show {{count}} packs together",
+    "deckSummary_one": "{{count}} card ·",
+    "deckSummary_other": "{{count}} cards ·",
+    "colorless": "colorless",
+    "errors": {
+      "no_packs": "No packs for the chosen products."
+    }
+  },
   "assistant": {
     "ideaLabel": "Or describe your idea and let Claude pick the tags",
     "ideaPlaceholder": "e.g. sneaky pirates that steal treasure",
