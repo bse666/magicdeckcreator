@@ -1,0 +1,183 @@
+"""HTTP API for building decks from themes."""
+
+from collections import Counter
+from typing import Annotated, Literal
+
+from fastapi import APIRouter, Depends, HTTPException
+from pydantic import BaseModel, Field
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.builder.build import ARCHETYPES, Archetype, BuiltDeck, bucket, build_decks
+from app.builder.roles import Function
+from app.db import get_session
+from app.decks.decklist import Entry
+from app.decks.service import load_cards
+from app.decks.validation import Validation, validate
+from app.formats.rules import FormatRules, get_rules
+from app.themes.api import Color, TagIn, TagMatchOut
+from app.themes.catalog import load_themes
+from app.themes.index import get_card_index
+from app.themes.matching import Tag
+
+router = APIRouter(prefix="/api/builder", tags=["builder"])
+
+Session = Annotated[AsyncSession, Depends(get_session)]
+
+
+class BuildRequest(BaseModel):
+    tags: list[TagIn] = Field(min_length=1, max_length=5)
+    format: str
+    colors: list[Color] | None = Field(default=None, min_length=1, max_length=3)
+    archetypes: list[Archetype] = Field(default=list(ARCHETYPES), min_length=1, max_length=3)
+
+
+class BuiltCard(BaseModel):
+    name: str
+    quantity: int
+    board: Literal["main", "side"] = "main"
+    mana_cost: str | None
+    mana_value: float
+    type_line: str
+    scryfall_oracle_id: str | None
+    functions: list[Function]
+    theme: list[TagMatchOut]
+
+
+class DeckStats(BaseModel):
+    lands: int
+    spells: int
+    creatures: int
+    average_mana_value: float
+    curve: dict[int, int]
+    functions: dict[str, int]
+    theme_cards: int
+
+
+class Variant(BaseModel):
+    archetype: Archetype
+    colors: list[str]
+    cards: list[BuiltCard]
+    stats: DeckStats
+    validation: Validation
+
+
+class BuildResult(BaseModel):
+    format: str
+    colors: list[str]
+    variants: list[Variant]
+
+
+def _cards(deck: BuiltDeck, basics: dict[str, BuiltCard]) -> list[BuiltCard]:
+    built = [
+        BuiltCard(
+            name=p.card.name,
+            quantity=p.quantity,
+            mana_cost=p.card.mana_cost,
+            mana_value=p.card.mana_value,
+            type_line=p.card.type_line,
+            scryfall_oracle_id=p.card.scryfall_oracle_id,
+            functions=sorted(p.functions),
+            theme=[
+                TagMatchOut(kind=m.tag.kind, value=m.tag.value, roles=list(m.roles), score=m.score)
+                for m in (p.theme.matches if p.theme else ())
+            ],
+        )
+        for p in deck.picks
+    ]
+    for name, quantity in deck.basics.items():
+        template = basics.get(name)
+        built.append(
+            BuiltCard(
+                name=name,
+                quantity=quantity,
+                mana_cost=None,
+                mana_value=0,
+                type_line=template.type_line if template else f"Basic Land — {name}",
+                scryfall_oracle_id=template.scryfall_oracle_id if template else None,
+                functions=[],
+                theme=[],
+            )
+        )
+    return built
+
+
+def _stats(deck: BuiltDeck) -> DeckStats:
+    spells = [p for p in deck.picks if "Land" not in p.card.types]
+    lands = deck.card_count - sum(p.quantity for p in spells)
+    curve: Counter[int] = Counter()
+    roles: Counter[str] = Counter()
+    for pick in spells:
+        curve[bucket(pick.card)] += pick.quantity
+        for role in pick.functions:
+            roles[role] += pick.quantity
+    count = sum(p.quantity for p in spells)
+    total_mv = sum(p.card.mana_value * p.quantity for p in spells)
+    return DeckStats(
+        lands=lands,
+        spells=count,
+        creatures=roles["creature"],
+        average_mana_value=round(total_mv / count, 2) if count else 0.0,
+        curve={n: curve[n] for n in range(1, 7)},
+        functions=dict(sorted(roles.items())),
+        theme_cards=sum(p.quantity for p in spells if p.theme is not None),
+    )
+
+
+async def _validate(session: AsyncSession, deck: BuiltDeck, rules: FormatRules) -> Validation:
+    entries = [Entry(p.card.name, p.quantity, "main") for p in deck.picks]
+    entries += [Entry(name, n, "main") for name, n in deck.basics.items()]
+    cards = await load_cards(session, {e.name for e in entries})
+    return validate(entries, cards, rules)
+
+
+@router.post("/decks")
+async def build(session: Session, request: BuildRequest) -> BuildResult:
+    """Build one deck per archetype for the given tags, format and colors."""
+    rules = get_rules(request.format)
+    if rules is None:
+        raise HTTPException(status_code=422, detail={"code": "unknown_format"})
+    themes = {t.id: t for t in load_themes().themes}
+    unknown = [t.value for t in request.tags if t.kind == "theme" and t.value not in themes]
+    if unknown:
+        raise HTTPException(status_code=422, detail={"code": "unknown_themes", "themes": unknown})
+    tags = list(dict.fromkeys(Tag(t.kind, t.value) for t in request.tags))
+    index = await get_card_index(session)
+    colors, decks = build_decks(
+        tags,
+        themes,
+        index.cards,
+        rules.id,
+        rules,
+        colors=request.colors,
+        archetypes=list(dict.fromkeys(request.archetypes)),
+    )
+    if not any(d.picks for d in decks):
+        raise HTTPException(status_code=422, detail={"code": "no_cards"})
+    basics = {c.name: c for c in index.cards if c.type_line.startswith("Basic Land")}
+    basic_cards = {
+        name: BuiltCard(
+            name=name,
+            quantity=0,
+            mana_cost=None,
+            mana_value=0,
+            type_line=card.type_line,
+            scryfall_oracle_id=card.scryfall_oracle_id,
+            functions=[],
+            theme=[],
+        )
+        for name, card in basics.items()
+    }
+    return BuildResult(
+        format=rules.id,
+        colors=colors,
+        variants=[
+            Variant(
+                archetype=deck.archetype,
+                colors=deck.colors,
+                cards=_cards(deck, basic_cards),
+                stats=_stats(deck),
+                validation=await _validate(session, deck, rules),
+            )
+            for deck in decks
+        ],
+    )
