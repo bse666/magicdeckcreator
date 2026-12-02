@@ -6,6 +6,13 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.5.1] - 2026-12-02
+
+### Security
+- Decklist parsing no longer uses a regular expression that could backtrack
+  polynomially on crafted input (CodeQL `py/polynomial-redos`). Lines are now
+  parsed piece by piece and limited to 200 characters.
+
 ## [0.5.0] - 2026-12-02
 
 ### Added
