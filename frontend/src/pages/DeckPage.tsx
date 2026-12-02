@@ -1,12 +1,11 @@
 import { type FormEvent, useEffect, useState } from 'react'
 import { type TFunction } from 'i18next'
 import { useTranslation } from 'react-i18next'
-import { useNavigate, useParams } from 'react-router'
+import { Link, useNavigate, useParams } from 'react-router'
 import {
   ApiError,
   type Deck,
   type DeckCard,
-  type DeckCreated,
   type DeckInput,
   type FormatList,
   type Issue,
@@ -15,6 +14,7 @@ import {
 } from '../api'
 import ExportLinks from '../components/ExportLinks'
 import GamePlan from '../components/GamePlan'
+import { createDeck } from '../createDeck'
 import { forgetDeck, rememberDeck, tokenFor, tokenFromHash } from '../myDecks'
 
 const EMPTY: DeckInput = {
@@ -129,8 +129,7 @@ function DeckEditor({ deckId }: { deckId: string | undefined }) {
     setNotice(null)
     try {
       if (isNew) {
-        const created = await sendJson<DeckCreated>('/api/decks', 'POST', form)
-        rememberDeck(created.id, created.edit_token)
+        const created = await createDeck({ ...form })
         void navigate(`/decks/${created.id}`)
       } else if (token) {
         const updated = await sendJson<Deck>(`/api/decks/${deckId}`, 'PUT', form, token)
@@ -170,6 +169,12 @@ function DeckEditor({ deckId }: { deckId: string | undefined }) {
   return (
     <article className="deck-page">
       <h2>{isNew ? t('decks.new') : (deck?.name ?? '…')}</h2>
+      {deck?.game_code && (
+        <p className="hint">
+          {t('games.deckInGame')}{' '}
+          <Link to={`/games/${deck.game_code}`}>{deck.game_name ?? deck.game_code}</Link>
+        </p>
+      )}
       {error && <p role="alert">{error}</p>}
       {notice && <p role="status">{notice}</p>}
 

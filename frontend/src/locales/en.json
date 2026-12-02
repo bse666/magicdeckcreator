@@ -245,5 +245,35 @@
       "archidekt": "Paste the text into Archidekt's Import; the sideboard is set as a category.",
       "csv": "Count, name, board, mana cost and type for spreadsheets."
     }
+  },
+  "games": {
+    "heading": "Play together",
+    "intro": "Open a game and share its code or link. Friends join with just a display name; decks you build while in a game are listed there for everyone in it.",
+    "open": "Open a game",
+    "gameName": "Game name",
+    "displayName": "Your display name",
+    "join": "Join",
+    "code": "Join code",
+    "continue": "Continue",
+    "activeHint": "Decks you save are added to your game",
+    "stopBuildingForGame": "Stop adding decks to this game",
+    "copyLink": "Copy invite link",
+    "linkCopied": "Invite link copied.",
+    "players_one": "{{count}} player",
+    "players_other": "{{count}} players",
+    "host": "host",
+    "you": "you",
+    "decks": "Decks in this game",
+    "noDecks": "No decks yet. Build one and it appears here.",
+    "buildDeck": "Build a deck for this game",
+    "leave": "Leave game",
+    "joinThis": "Join this game",
+    "deckInGame": "Deck in game",
+    "errors": {
+      "game_not_found": "This game does not exist (any more). Games expire after a while without activity.",
+      "name_taken": "Someone in this game already uses that name.",
+      "game_full": "This game is full.",
+      "generic": "Something went wrong. Please try again."
+    }
   }
 }

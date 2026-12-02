@@ -8,7 +8,8 @@ from sqlalchemy.engine import Connection
 from sqlalchemy.ext.asyncio import create_async_engine
 
 import app.cards.models
-import app.decks.models  # noqa: F401
+import app.decks.models
+import app.games.models  # noqa: F401
 from app.config import get_settings
 from app.db import Base
 

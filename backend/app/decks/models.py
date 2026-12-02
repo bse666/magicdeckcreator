@@ -24,6 +24,13 @@ class Deck(Base):
     # Tags ({"kind", "value"}) and archetype the deck was built for; used for the overview.
     tags: Mapped[list[dict[str, Any]]] = mapped_column(JSONB, default=list)
     archetype: Mapped[str | None] = mapped_column(String(20))
+    # Set when the deck was created inside an open game.
+    game_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("games.id", ondelete="SET NULL"), index=True
+    )
+    player_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("players.id", ondelete="SET NULL")
+    )
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), onupdate=func.now()

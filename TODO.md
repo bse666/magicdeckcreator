@@ -37,9 +37,9 @@
 - [x] Game plan and synergy section
 - [ ] Optional Claude API integration (`ANTHROPIC_API_KEY`) for themes and game plan text
 - [x] Exports: .txt, .dec, .cod, .dek, CSV, Moxfield/Archidekt
-- [ ] Open game: host creates game, join code and share link
-- [ ] Join game with display name (signed session cookie)
-- [ ] Store decks per game, expire inactive games
+- [x] Open game: host creates game, join code and share link
+- [x] Join game with display name (signed session cookie)
+- [x] Store decks per game, expire inactive games
 - [x] Attribution footer in the app
 
 ## Version 2

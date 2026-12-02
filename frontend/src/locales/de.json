@@ -231,5 +231,35 @@
       "archidekt": "Text in Archidekt beim Import einfügen; das Sideboard wird als Kategorie gesetzt.",
       "csv": "Anzahl, Name, Bereich, Manakosten und Typ für Tabellenprogramme."
     }
+  },
+  "games": {
+    "heading": "Gemeinsam spielen",
+    "intro": "Eröffne ein Spiel und teile Code oder Link. Freunde treten nur mit einem Anzeigenamen bei; Decks, die du in einem Spiel baust, sehen dort alle Mitspieler.",
+    "open": "Spiel eröffnen",
+    "gameName": "Name des Spiels",
+    "displayName": "Dein Anzeigename",
+    "join": "Beitreten",
+    "code": "Beitrittscode",
+    "continue": "Weiter",
+    "activeHint": "Gespeicherte Decks landen in deinem Spiel",
+    "stopBuildingForGame": "Keine Decks mehr zu diesem Spiel hinzufügen",
+    "copyLink": "Einladungslink kopieren",
+    "linkCopied": "Einladungslink kopiert.",
+    "players_one": "{{count}} Spieler",
+    "players_other": "{{count}} Spieler",
+    "host": "Gastgeber",
+    "you": "du",
+    "decks": "Decks in diesem Spiel",
+    "noDecks": "Noch keine Decks. Bau eins, dann erscheint es hier.",
+    "buildDeck": "Deck für dieses Spiel bauen",
+    "leave": "Spiel verlassen",
+    "joinThis": "Diesem Spiel beitreten",
+    "deckInGame": "Deck im Spiel",
+    "errors": {
+      "game_not_found": "Dieses Spiel gibt es nicht (mehr). Spiele verfallen nach einiger Zeit ohne Aktivität.",
+      "name_taken": "Diesen Namen nutzt schon jemand in diesem Spiel.",
+      "game_full": "Dieses Spiel ist voll.",
+      "generic": "Etwas ist schiefgelaufen. Bitte versuche es erneut."
+    }
   }
 }

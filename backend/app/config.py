@@ -10,10 +10,12 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
     app_name: str = "MagicDeckCreator"
-    app_version: str = "0.8.0"
+    app_version: str = "0.9.0"
     project_url: str = "https://github.com/bse666/magicdeckcreator"
     database_url: str = "postgresql+asyncpg://mdc:mdc@localhost:5432/mdc"
     secret_key: str = "change-me"
+    # Open games without activity for this many days are deleted (decks stay).
+    game_expiry_days: float = 30
     anthropic_api_key: str | None = None
     mcp_token: str | None = None
     static_dir: Path = Path(__file__).resolve().parent.parent / "static"

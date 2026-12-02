@@ -11,6 +11,7 @@ import pytest
 
 os.environ.setdefault("CARD_IMPORT_ON_START", "false")
 os.environ.setdefault("CARD_REFRESH_DAYS", "0")
+os.environ.setdefault("GAME_EXPIRY_DAYS", "0")
 TEST_DATABASE_URL = os.environ.get("TEST_DATABASE_URL")
 if TEST_DATABASE_URL:
     os.environ["DATABASE_URL"] = TEST_DATABASE_URL
@@ -47,7 +48,7 @@ async def sessionmaker(migrated_db: str) -> AsyncIterator[async_sessionmaker[Asy
     engine = create_async_engine(migrated_db, poolclass=NullPool)
     async with engine.begin() as connection:
         await connection.execute(
-            text("TRUNCATE cards, data_imports, decks, deck_cards RESTART IDENTITY")
+            text("TRUNCATE cards, data_imports, decks, deck_cards, games, players RESTART IDENTITY")
         )
     from app.themes.index import reset_card_index
 

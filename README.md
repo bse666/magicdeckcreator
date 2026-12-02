@@ -21,6 +21,9 @@ docker compose up -d
 The app is then available at http://localhost:8000. On first start it
 applies the database migrations and imports the card data from MTGJSON
 (a few minutes); afterwards it checks for new card data every 30 days (`CARD_REFRESH_DAYS`).
+Open games (join by code or link, no accounts) are deleted after 30 days without activity
+(`GAME_EXPIRY_DAYS`); decks built in them stay available through their links. Player
+cookies are signed with `SECRET_KEY`, so keep it secret and stable.
 Unchanged data is never downloaded twice.
 
 ## Update

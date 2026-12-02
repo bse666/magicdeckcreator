@@ -42,15 +42,32 @@ async def card_refresh_loop(settings: Settings) -> None:
         await _safe_card_import()
 
 
+GAME_CLEANUP_INTERVAL = 6 * 3600
+
+
+async def game_cleanup_loop(settings: Settings) -> None:
+    from app.db import get_sessionmaker
+    from app.games.service import expire_games
+
+    while True:
+        try:
+            await expire_games(get_sessionmaker(), settings.game_expiry_days)
+        except Exception:
+            logger.exception("Game cleanup failed")
+        await _sleep(GAME_CLEANUP_INTERVAL)
+
+
 @contextlib.asynccontextmanager
 async def background_jobs(settings: Settings) -> AsyncIterator[None]:
-    task = None
+    tasks = []
     if settings.card_import_on_start or settings.card_refresh_days > 0:
-        task = asyncio.create_task(card_refresh_loop(settings))
+        tasks.append(asyncio.create_task(card_refresh_loop(settings)))
+    if settings.game_expiry_days > 0:
+        tasks.append(asyncio.create_task(game_cleanup_loop(settings)))
     try:
         yield
     finally:
-        if task is not None:
+        for task in tasks:
             task.cancel()
             with contextlib.suppress(asyncio.CancelledError):
                 await task
