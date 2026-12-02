@@ -10,6 +10,7 @@ services:
       SECRET_KEY: ${SECRET_KEY:?set SECRET_KEY in .env}
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
       MCP_TOKEN: ${MCP_TOKEN:-}
+      CARD_REFRESH_HOURS: ${CARD_REFRESH_HOURS:-24}
     depends_on:
       db:
         condition: service_healthy

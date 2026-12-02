@@ -22,11 +22,12 @@
 - [x] Security workflow: dependency audits, Trivy, CodeQL, issue on failure
 
 ## MVP
-- [ ] Card data import (MTGJSON) with daily refresh
+- [x] Card data import (MTGJSON) with daily refresh
 - [ ] Scryfall bulk data import (images, prices)
 - [ ] Format rules data (current legalities, banned lists, rule summaries)
 - [ ] Format selection UI with rules on hover
-- [ ] Fuzzy search for themes, tags and card names
+- [x] Fuzzy search for card names (API)
+- [ ] Fuzzy search for themes and tags
 - [ ] Theme matching and card scoring
 - [ ] Deck building rules engine (60-card formats)
 - [ ] Deck variants (2 to 3 per request)
