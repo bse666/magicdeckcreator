@@ -2,7 +2,6 @@
   "app": {
     "title": "MagicDeckCreator",
     "tagline": "Build a Magic: The Gathering deck from a theme or a few tags.",
-    "openGame": "Open game",
     "status": "Server status: {{status}} (version {{version}})",
     "statusUnknown": "Server not reachable"
   },
@@ -44,5 +43,50 @@
   "footer": {
     "fanContent": "MagicDeckCreator is unofficial Fan Content permitted under the Fan Content Policy. Not approved/endorsed by Wizards. Portions of the materials used are property of Wizards of the Coast. ©Wizards of the Coast LLC.",
     "sources": "Card data by MTGJSON. Card images and prices by Scryfall."
+  },
+  "decks": {
+    "myDecks": "My decks",
+    "new": "New deck",
+    "noDecks": "No decks yet. Decks you create in this browser appear here.",
+    "counts": "{{main}} main deck / {{side}} sideboard cards",
+    "contents": "Deck contents",
+    "main": "Main deck",
+    "sideboard": "Sideboard",
+    "legal": "Legal in {{format}}.",
+    "notLegal": "Not legal in {{format}}:",
+    "create": "Create deck",
+    "edit": "Edit deck",
+    "name": "Name",
+    "decklist": "Decklist",
+    "notes": "Notes",
+    "decklistPlaceholder": "4 Lightning Bolt\n4 Monastery Swiftspear\n...\n\nSideboard\n2 Smash to Smithereens",
+    "save": "Save",
+    "delete": "Delete",
+    "saved": "Saved.",
+    "confirmDelete": "Delete this deck for everyone with the link?",
+    "copyViewLink": "Copy view link",
+    "copyEditLink": "Copy edit link",
+    "viewLinkCopied": "View link copied.",
+    "editLinkCopied": "Edit link copied.",
+    "editLinkHint": "Anyone with the edit link can change or delete this deck. Keep it to yourself; share the view link instead.",
+    "readOnly": "You are viewing this deck. Open it with its edit link to change it.",
+    "issues": {
+      "main_too_small": "Main deck has {{count}} cards; at least {{limit}} are required.",
+      "side_too_large": "Sideboard has {{count}} cards; at most {{limit}} are allowed.",
+      "unknown_card": "{{card}} is not in the card database.",
+      "banned": "{{card}} is banned.",
+      "restricted": "{{card}} is restricted to {{limit}} copy ({{count}} in deck).",
+      "not_legal": "{{card}} is not legal in this format.",
+      "too_many_copies": "{{card}}: {{count}} copies, at most {{limit}} allowed."
+    },
+    "errors": {
+      "unknown_cards": "Unknown cards: {{cards}}",
+      "decklist_line": "Line {{line}} could not be read: {{text}}",
+      "unknown_format": "Unknown format.",
+      "too_many_entries": "The decklist has too many different cards.",
+      "deck_not_found": "This deck does not exist (any more).",
+      "edit_token_invalid": "The edit link is not valid for this deck.",
+      "generic": "Something went wrong. Please try again."
+    }
   }
 }

@@ -1,0 +1,222 @@
+"""HTTP API for saved decks.
+
+Viewing a deck needs only its id. Changing or deleting it needs the secret
+edit token returned on creation, sent in the ``X-Edit-Token`` header.
+"""
+
+import uuid
+from datetime import datetime
+from typing import Annotated, Literal
+
+from fastapi import APIRouter, Depends, Header, HTTPException, Query, Response
+from pydantic import BaseModel, Field, model_validator
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.cards.models import Card
+from app.db import get_session
+from app.decks.decklist import DecklistError, Entry, format_decklist, parse_decklist
+from app.decks.models import Deck
+from app.decks.service import (
+    entries_of,
+    get_deck,
+    load_cards,
+    new_edit_token,
+    resolve_entries,
+    set_cards,
+    token_matches,
+)
+from app.decks.validation import Validation, validate
+from app.formats.rules import get_rules
+
+router = APIRouter(prefix="/api/decks", tags=["decks"])
+
+Session = Annotated[AsyncSession, Depends(get_session)]
+EditToken = Annotated[str | None, Header(alias="X-Edit-Token")]
+
+MAX_ENTRIES = 250
+
+
+class CardEntry(BaseModel):
+    name: str = Field(min_length=1, max_length=200)
+    quantity: int = Field(ge=1, le=250)
+    board: Literal["main", "side"] = "main"
+
+
+class DeckInput(BaseModel):
+    name: str = Field(min_length=1, max_length=200)
+    format: str
+    notes: str = Field(default="", max_length=10_000)
+    cards: list[CardEntry] | None = Field(default=None, max_length=MAX_ENTRIES)
+    decklist: str | None = Field(default=None, max_length=50_000)
+
+    @model_validator(mode="after")
+    def one_card_source(self) -> DeckInput:
+        if (self.cards is None) == (self.decklist is None):
+            raise ValueError("Send either cards or decklist")
+        return self
+
+
+class DeckCardOut(BaseModel):
+    name: str
+    quantity: int
+    board: str
+    mana_cost: str | None
+    mana_value: float | None
+    type_line: str | None
+    scryfall_oracle_id: str | None
+
+
+class DeckOut(BaseModel):
+    id: uuid.UUID
+    name: str
+    format: str
+    notes: str
+    created_at: datetime
+    updated_at: datetime
+    cards: list[DeckCardOut]
+    decklist: str
+    validation: Validation | None
+
+
+class DeckCreated(DeckOut):
+    edit_token: str
+
+
+class DeckSummary(BaseModel):
+    id: uuid.UUID
+    name: str
+    format: str
+    updated_at: datetime
+    main_count: int
+    side_count: int
+
+
+async def _entries_from_input(session: AsyncSession, data: DeckInput) -> list[Entry]:
+    if get_rules(data.format) is None:
+        raise HTTPException(status_code=422, detail={"code": "unknown_format"})
+    if data.decklist is not None:
+        try:
+            raw = parse_decklist(data.decklist)
+        except DecklistError as error:
+            raise HTTPException(
+                status_code=422,
+                detail={"code": "decklist_line", "line": error.line_number, "text": error.line},
+            ) from error
+    else:
+        raw = [Entry(c.name.strip(), c.quantity, c.board) for c in data.cards or []]
+    if len(raw) > MAX_ENTRIES:
+        raise HTTPException(status_code=422, detail={"code": "too_many_entries"})
+    resolved = await resolve_entries(session, raw)
+    if resolved.unknown:
+        raise HTTPException(
+            status_code=422, detail={"code": "unknown_cards", "cards": resolved.unknown}
+        )
+    return resolved.entries
+
+
+async def _deck_out(session: AsyncSession, deck: Deck) -> DeckOut:
+    entries = entries_of(deck)
+    cards = await load_cards(session, {e.name for e in entries})
+    rules = get_rules(deck.format)
+    validation = validate(entries, cards, rules) if rules else None
+
+    def card_out(entry: Entry) -> DeckCardOut:
+        card: Card | None = cards.get(entry.name)
+        return DeckCardOut(
+            name=entry.name,
+            quantity=entry.quantity,
+            board=entry.board,
+            mana_cost=card.mana_cost if card else None,
+            mana_value=card.mana_value if card else None,
+            type_line=card.type_line if card else None,
+            scryfall_oracle_id=card.scryfall_oracle_id if card else None,
+        )
+
+    return DeckOut(
+        id=deck.id,
+        name=deck.name,
+        format=deck.format,
+        notes=deck.notes,
+        created_at=deck.created_at,
+        updated_at=deck.updated_at,
+        cards=[card_out(e) for e in entries],
+        decklist=format_decklist(entries),
+        validation=validation,
+    )
+
+
+async def _editable(session: AsyncSession, deck_id: uuid.UUID, token: str | None) -> Deck:
+    deck = await get_deck(session, deck_id)
+    if deck is None:
+        raise HTTPException(status_code=404, detail={"code": "deck_not_found"})
+    if not token_matches(deck, token):
+        raise HTTPException(status_code=403, detail={"code": "edit_token_invalid"})
+    return deck
+
+
+@router.post("", status_code=201)
+async def create_deck(data: DeckInput, session: Session) -> DeckCreated:
+    entries = await _entries_from_input(session, data)
+    token, token_hash = new_edit_token()
+    deck = Deck(name=data.name, format=data.format, notes=data.notes, edit_token_hash=token_hash)
+    set_cards(deck, entries)
+    session.add(deck)
+    await session.commit()
+    await session.refresh(deck)
+    out = await _deck_out(session, deck)
+    return DeckCreated(**out.model_dump(), edit_token=token)
+
+
+@router.get("")
+async def list_decks(
+    session: Session, ids: Annotated[list[uuid.UUID], Query(max_length=100)]
+) -> list[DeckSummary]:
+    """Summaries for the given deck ids (the browser's "My decks" list)."""
+    summaries = []
+    for deck_id in dict.fromkeys(ids):
+        deck = await get_deck(session, deck_id)
+        if deck is None:
+            continue
+        summaries.append(
+            DeckSummary(
+                id=deck.id,
+                name=deck.name,
+                format=deck.format,
+                updated_at=deck.updated_at,
+                main_count=sum(c.quantity for c in deck.cards if c.board == "main"),
+                side_count=sum(c.quantity for c in deck.cards if c.board == "side"),
+            )
+        )
+    summaries.sort(key=lambda s: s.updated_at, reverse=True)
+    return summaries
+
+
+@router.get("/{deck_id}")
+async def read_deck(deck_id: uuid.UUID, session: Session) -> DeckOut:
+    deck = await get_deck(session, deck_id)
+    if deck is None:
+        raise HTTPException(status_code=404, detail={"code": "deck_not_found"})
+    return await _deck_out(session, deck)
+
+
+@router.put("/{deck_id}")
+async def update_deck(
+    deck_id: uuid.UUID, data: DeckInput, session: Session, edit_token: EditToken = None
+) -> DeckOut:
+    deck = await _editable(session, deck_id, edit_token)
+    entries = await _entries_from_input(session, data)
+    deck.name, deck.format, deck.notes = data.name, data.format, data.notes
+    set_cards(deck, entries)
+    await session.commit()
+    await session.refresh(deck)
+    return await _deck_out(session, deck)
+
+
+@router.delete("/{deck_id}", status_code=204)
+async def delete_deck(
+    deck_id: uuid.UUID, session: Session, edit_token: EditToken = None
+) -> Response:
+    deck = await _editable(session, deck_id, edit_token)
+    await session.delete(deck)
+    await session.commit()
+    return Response(status_code=204)

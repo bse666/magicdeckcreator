@@ -1,0 +1,59 @@
+import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { Link } from 'react-router'
+import { type DeckSummary, getJson } from '../api'
+import FormatPicker from '../components/FormatPicker'
+import { loadMyDecks } from '../myDecks'
+
+function MyDecks() {
+  const { t, i18n } = useTranslation()
+  const [ids] = useState(() => loadMyDecks().map((d) => d.id))
+  const [decks, setDecks] = useState<DeckSummary[] | null>(ids.length === 0 ? [] : null)
+
+  useEffect(() => {
+    if (ids.length === 0) return
+    const query = ids.map((id) => `ids=${encodeURIComponent(id)}`).join('&')
+    getJson<DeckSummary[]>(`/api/decks?${query}`)
+      .then(setDecks)
+      .catch(() => setDecks([]))
+  }, [ids])
+
+  return (
+    <section aria-labelledby="my-decks-heading">
+      <h2 id="my-decks-heading">{t('decks.myDecks')}</h2>
+      <p>
+        <Link className="button" to="/decks/new">
+          {t('decks.new')}
+        </Link>
+      </p>
+      {decks === null ? null : decks.length === 0 ? (
+        <p className="hint">{t('decks.noDecks')}</p>
+      ) : (
+        <ul className="deck-list">
+          {decks.map((deck) => (
+            <li key={deck.id}>
+              <Link to={`/decks/${deck.id}`}>{deck.name}</Link>{' '}
+              <span className="hint">
+                {t(`formats.names.${deck.format}`)} ·{' '}
+                {t('decks.counts', { main: deck.main_count, side: deck.side_count })} ·{' '}
+                {new Date(deck.updated_at).toLocaleDateString(i18n.language)}
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  )
+}
+
+export default function HomePage() {
+  const { t } = useTranslation()
+  const [format, setFormat] = useState<string | null>(null)
+  return (
+    <>
+      <p>{t('app.tagline')}</p>
+      <FormatPicker value={format} onChange={setFormat} />
+      <MyDecks />
+    </>
+  )
+}

@@ -28,3 +28,88 @@ export async function getJson<T>(url: string): Promise<T> {
   if (!response.ok) throw new Error(`${response.status} ${response.statusText}`)
   return (await response.json()) as T
 }
+
+export interface DeckCard {
+  name: string
+  quantity: number
+  board: 'main' | 'side'
+  mana_cost: string | null
+  mana_value: number | null
+  type_line: string | null
+  scryfall_oracle_id: string | null
+}
+
+export interface Issue {
+  code: string
+  card: string | null
+  count: number | null
+  limit: number | null
+}
+
+export interface Deck {
+  id: string
+  name: string
+  format: string
+  notes: string
+  created_at: string
+  updated_at: string
+  cards: DeckCard[]
+  decklist: string
+  validation: { legal: boolean; main_count: number; side_count: number; issues: Issue[] } | null
+}
+
+export interface DeckCreated extends Deck {
+  edit_token: string
+}
+
+export interface DeckSummary {
+  id: string
+  name: string
+  format: string
+  updated_at: string
+  main_count: number
+  side_count: number
+}
+
+export interface DeckInput {
+  name: string
+  format: string
+  notes: string
+  decklist: string
+}
+
+export class ApiError extends Error {
+  status: number
+  detail: unknown
+
+  constructor(status: number, detail: unknown) {
+    super(`API error ${status}`)
+    this.status = status
+    this.detail = detail
+  }
+}
+
+export async function sendJson<T>(
+  url: string,
+  method: 'POST' | 'PUT' | 'DELETE',
+  body?: unknown,
+  editToken?: string,
+): Promise<T> {
+  const headers: Record<string, string> = { 'Content-Type': 'application/json' }
+  if (editToken) headers['X-Edit-Token'] = editToken
+  const response = await fetch(url, {
+    method,
+    headers,
+    body: body === undefined ? undefined : JSON.stringify(body),
+  })
+  if (!response.ok) {
+    let detail: unknown = null
+    try {
+      detail = ((await response.json()) as { detail?: unknown }).detail
+    } catch {
+      // no JSON body
+    }
+    throw new ApiError(response.status, detail)
+  }
+  return response.status === 204 ? (undefined as T) : ((await response.json()) as T)
+}

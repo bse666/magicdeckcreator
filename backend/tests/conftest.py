@@ -46,6 +46,8 @@ def migrated_db() -> Iterator[str]:
 async def sessionmaker(migrated_db: str) -> AsyncIterator[async_sessionmaker[AsyncSession]]:
     engine = create_async_engine(migrated_db, poolclass=NullPool)
     async with engine.begin() as connection:
-        await connection.execute(text("TRUNCATE cards, data_imports RESTART IDENTITY"))
+        await connection.execute(
+            text("TRUNCATE cards, data_imports, decks, deck_cards RESTART IDENTITY")
+        )
     yield async_sessionmaker(engine, expire_on_commit=False)
     await engine.dispose()

@@ -1,7 +1,6 @@
 {
   "app": {
     "tagline": "Baue ein Magic: The Gathering-Deck aus einem Thema oder ein paar Tags.",
-    "openGame": "Spiel eröffnen",
     "status": "Serverstatus: {{status}} (Version {{version}})",
     "statusUnknown": "Server nicht erreichbar"
   },
@@ -30,6 +29,50 @@
       "legacy": "Karten aus der gesamten Geschichte von Magic, mit Bannliste.",
       "vintage": "Karten aus der gesamten Geschichte von Magic; die stärksten Karten sind auf ein Exemplar beschränkt.",
       "pauper": "Karten aus der gesamten Geschichte von Magic, die als Common gedruckt wurden."
+    }
+  },
+  "decks": {
+    "myDecks": "Meine Decks",
+    "new": "Neues Deck",
+    "noDecks": "Noch keine Decks. Decks, die du in diesem Browser erstellst, erscheinen hier.",
+    "counts": "{{main}} Karten im Hauptdeck / {{side}} im Sideboard",
+    "contents": "Deckinhalt",
+    "main": "Hauptdeck",
+    "sideboard": "Sideboard",
+    "legal": "Legal in {{format}}.",
+    "notLegal": "Nicht legal in {{format}}:",
+    "create": "Deck erstellen",
+    "edit": "Deck bearbeiten",
+    "name": "Name",
+    "decklist": "Deckliste",
+    "notes": "Notizen",
+    "save": "Speichern",
+    "delete": "Löschen",
+    "saved": "Gespeichert.",
+    "confirmDelete": "Dieses Deck für alle mit dem Link löschen?",
+    "copyViewLink": "Ansichtslink kopieren",
+    "copyEditLink": "Bearbeitungslink kopieren",
+    "viewLinkCopied": "Ansichtslink kopiert.",
+    "editLinkCopied": "Bearbeitungslink kopiert.",
+    "editLinkHint": "Wer den Bearbeitungslink hat, kann das Deck ändern oder löschen. Behalte ihn für dich und teile den Ansichtslink.",
+    "readOnly": "Du siehst dir dieses Deck an. Öffne es über den Bearbeitungslink, um es zu ändern.",
+    "issues": {
+      "main_too_small": "Das Hauptdeck hat {{count}} Karten; mindestens {{limit}} sind nötig.",
+      "side_too_large": "Das Sideboard hat {{count}} Karten; höchstens {{limit}} sind erlaubt.",
+      "unknown_card": "{{card}} ist nicht in der Kartendatenbank.",
+      "banned": "{{card}} ist gebannt.",
+      "restricted": "{{card}} ist auf {{limit}} Exemplar beschränkt ({{count}} im Deck).",
+      "not_legal": "{{card}} ist in diesem Format nicht legal.",
+      "too_many_copies": "{{card}}: {{count}} Exemplare, höchstens {{limit}} erlaubt."
+    },
+    "errors": {
+      "unknown_cards": "Unbekannte Karten: {{cards}}",
+      "decklist_line": "Zeile {{line}} konnte nicht gelesen werden: {{text}}",
+      "unknown_format": "Unbekanntes Format.",
+      "too_many_entries": "Die Deckliste hat zu viele verschiedene Karten.",
+      "deck_not_found": "Dieses Deck gibt es nicht (mehr).",
+      "edit_token_invalid": "Der Bearbeitungslink passt nicht zu diesem Deck.",
+      "generic": "Etwas ist schiefgelaufen. Bitte versuche es noch einmal."
     }
   }
 }

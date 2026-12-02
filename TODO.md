@@ -25,8 +25,8 @@
 - [x] Card data import (MTGJSON) with daily refresh
 - [ ] Scryfall bulk data import (images, prices)
 - [x] Format rules data (current legalities, banned lists, rule summaries)
-- [ ] Deck storage: decks table, save/load/edit/delete API, view and edit links
-- [ ] "My decks" list in the browser and deck editor page
+- [x] Deck storage: decks table, save/load/edit/delete API, view and edit links
+- [x] "My decks" list in the browser and deck editor page
 - [x] Format selection UI with rules on hover
 - [x] Fuzzy search for card names (API)
 - [ ] Fuzzy search for themes and tags

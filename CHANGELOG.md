@@ -6,6 +6,24 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-02
+
+### Added
+- Deck storage in PostgreSQL (`decks`, `deck_cards`; migration `0002`).
+- Deck API: create, read, list by ids, update and delete. Viewing needs only
+  the deck id; changing or deleting needs the secret edit token
+  (`X-Edit-Token`), which is stored only as a hash.
+- Plain-text decklist parsing (MTGA/MTGO style, `SB:` lines, sideboard
+  section) with case-insensitive and front-face name matching.
+- Deck validation against the format: deck and sideboard size, copy limit,
+  banned, restricted and not-legal cards.
+- Web app: "My decks" on the start page, deck page with view link and edit
+  link, editor with decklist text, notes and format.
+- Client-side routes are served by the backend (single-page app fallback).
+
+### Removed
+- The placeholder "Open game" button (comes back with the game feature).
+
 ## [0.3.0] - 2026-12-02
 
 ### Added
