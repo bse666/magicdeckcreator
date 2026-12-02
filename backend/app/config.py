@@ -10,7 +10,7 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
     app_name: str = "MagicDeckCreator"
-    app_version: str = "0.2.0"
+    app_version: str = "0.2.1"
     project_url: str = "https://github.com/bse666/magicdeckcreator"
     database_url: str = "postgresql+asyncpg://mdc:mdc@localhost:5432/mdc"
     secret_key: str = "change-me"
@@ -19,8 +19,10 @@ class Settings(BaseSettings):
     static_dir: Path = Path(__file__).resolve().parent.parent / "static"
 
     mtgjson_base_url: str = "https://mtgjson.com/api/v5"
-    # Check for new card data this often; 0 disables automatic imports.
-    card_refresh_hours: float = 24
+    # Import card data when the app starts (skipped if the stored version is current).
+    card_import_on_start: bool = True
+    # Then check for new card data every this many days; 0 disables periodic checks.
+    card_refresh_days: float = 30
 
 
 @lru_cache

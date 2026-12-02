@@ -20,7 +20,8 @@ docker compose up -d
 
 The app is then available at http://localhost:8000. On first start it
 applies the database migrations and imports the card data from MTGJSON
-(a few minutes); afterwards it checks for new card data every 24 hours.
+(a few minutes); afterwards it checks for new card data every 30 days (`CARD_REFRESH_DAYS`).
+Unchanged data is never downloaded twice.
 
 ## Update
 
