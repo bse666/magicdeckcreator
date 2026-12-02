@@ -6,6 +6,18 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.10.0] - 2026-12-02
+
+### Added
+- Scryfall oracle card bulk import (`python -m app.cli import-scryfall`):
+  image links and daily prices per card (migration `0005`), run after each
+  card data check unless `SCRYFALL_IMPORT=false`; unchanged bulk files are
+  skipped.
+- `GET /api/cards/images?names=...` for image links and prices.
+- Card names in deck lists, built variants and theme results show the card
+  image (both faces for double-faced cards) on hover or keyboard focus.
+- Approximate deck price in USD and EUR on the deck page.
+
 ## [0.9.0] - 2026-12-02
 
 ### Added

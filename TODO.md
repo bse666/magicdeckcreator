@@ -23,7 +23,7 @@
 
 ## MVP
 - [x] Card data import (MTGJSON) with daily refresh
-- [ ] Scryfall bulk data import (images, prices)
+- [x] Scryfall bulk data import (images, prices)
 - [x] Format rules data (current legalities, banned lists, rule summaries)
 - [x] Deck storage: decks table, save/load/edit/delete API, view and edit links
 - [x] "My decks" list in the browser and deck editor page

@@ -42,6 +42,7 @@ jobs:
       - run: uv sync --frozen --no-dev
       - run: uv run alembic upgrade head
       - run: uv run python -m app.cli import-cards
+      - run: uv run python -m app.cli import-scryfall
       - name: Check the imported data
         run: |
           psql "postgresql://mdc:mdc@localhost:5432/mdc" -v ON_ERROR_STOP=1 <<'SQL'
@@ -53,6 +54,18 @@ jobs:
             END IF;
           END $$;
           SELECT name FROM cards ORDER BY similarity(name, 'lightnig blot') DESC LIMIT 3;
+          SELECT count(*) AS scryfall_cards,
+                 count(*) FILTER (WHERE image_normal IS NOT NULL) AS with_image
+          FROM scryfall_cards;
+          DO $$ BEGIN
+            IF (SELECT count(*) FROM cards c JOIN scryfall_cards s
+                ON s.oracle_id = c.scryfall_oracle_id) < 25000 THEN
+              RAISE EXCEPTION 'too few cards with Scryfall data';
+            END IF;
+          END $$;
+          SELECT c.name, s.image_normal, s.price_usd, s.price_eur FROM cards c
+          JOIN scryfall_cards s ON s.oracle_id = c.scryfall_oracle_id
+          WHERE c.name IN ('Lightning Bolt', 'Delver of Secrets // Insectile Aberration');
           SQL
       - name: Match themes on real data
         run: |

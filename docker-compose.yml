@@ -12,6 +12,7 @@ services:
       MCP_TOKEN: ${MCP_TOKEN:-}
       CARD_IMPORT_ON_START: ${CARD_IMPORT_ON_START:-true}
       CARD_REFRESH_DAYS: ${CARD_REFRESH_DAYS:-30}
+      SCRYFALL_IMPORT: ${SCRYFALL_IMPORT:-true}
       GAME_EXPIRY_DAYS: ${GAME_EXPIRY_DAYS:-30}
     depends_on:
       db:

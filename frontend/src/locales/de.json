@@ -261,5 +261,10 @@
       "game_full": "Dieses Spiel ist voll.",
       "generic": "Etwas ist schiefgelaufen. Bitte versuche es erneut."
     }
+  },
+  "cards": {
+    "backFace": "{{name}} (Rückseite)",
+    "prices": "Ungefährer Preis: {{usd}} / {{eur}} (Scryfall, gängige Auflage, {{missing}} Karten ohne Preis)",
+    "pricesComplete": "Ungefährer Preis: {{usd}} / {{eur}} (Scryfall, gängige Auflage)"
   }
 }
