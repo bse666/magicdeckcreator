@@ -89,8 +89,8 @@ the app, draft together, and play Jumpstart.
 
 | Area | Choice | Why |
 | --- | --- | --- |
-| Backend | Python 3.13, FastAPI, SQLAlchemy 2, Alembic | Best fit for data import, scoring logic and optional LLM use; native WebSockets for the draft |
-| Database | PostgreSQL 17 with `pg_trgm` | Fuzzy search in the database, solid multi-user support |
+| Backend | Python 3.15, FastAPI, SQLAlchemy 2, Alembic | Best fit for data import, scoring logic and optional LLM use; native WebSockets for the draft |
+| Database | PostgreSQL 19 with `pg_trgm` | Fuzzy search in the database, solid multi-user support |
 | Frontend | TypeScript, React, Vite, TanStack Query, react-i18next | Large ecosystem, typed UI, localization files with English fallback |
 | Identity | Open-game sessions: join code/link, display name, signed session cookie | No passwords to manage; fits game nights |
 | MCP | Official Python MCP SDK, mounted in FastAPI | Reuses the same services as the web API; no extra container |

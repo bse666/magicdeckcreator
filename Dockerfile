@@ -1,21 +1,22 @@
 # syntax=docker/dockerfile:1
 
-FROM node:22-alpine AS frontend
+FROM node:26-alpine AS frontend
 WORKDIR /frontend
-RUN corepack enable
 COPY frontend/package.json frontend/pnpm-lock.yaml ./
+# Node 25+ no longer ships corepack; install the pnpm version pinned in package.json.
+RUN npm install -g "pnpm@$(node -p "require('./package.json').packageManager.split('@')[1]")"
 RUN pnpm install --frozen-lockfile
 COPY frontend/ ./
 RUN pnpm build
 
-FROM python:3.13-slim AS backend
-RUN pip install --no-cache-dir "uv==0.11.*"
+FROM python:3.15-slim AS backend
+RUN pip install --no-cache-dir "uv==0.13.*"
 ENV UV_COMPILE_BYTECODE=1 UV_LINK_MODE=copy UV_PROJECT_ENVIRONMENT=/opt/venv
 WORKDIR /app
 COPY backend/pyproject.toml backend/uv.lock ./
 RUN uv sync --frozen --no-dev --no-install-project
 
-FROM python:3.13-slim AS runtime
+FROM python:3.15-slim AS runtime
 # Apply Debian security updates and drop pip, which the app does not need at runtime.
 RUN apt-get update \
     && apt-get upgrade -y --no-install-recommends \

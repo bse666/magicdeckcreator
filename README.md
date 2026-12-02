@@ -33,7 +33,7 @@ Releases are listed on the
 
 ## Development
 
-Backend (Python 3.13, [uv](https://docs.astral.sh/uv/)):
+Backend (Python 3.15, [uv](https://docs.astral.sh/uv/)):
 
 ```sh
 cd backend
@@ -42,7 +42,7 @@ uv run fastapi dev app/main.py
 uv run pytest
 ```
 
-Frontend (Node 22, pnpm):
+Frontend (Node 26 LTS, pnpm):
 
 ```sh
 cd frontend
