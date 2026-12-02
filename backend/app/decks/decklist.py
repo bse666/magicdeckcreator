@@ -10,11 +10,20 @@ and ``//`` or ``#`` comments are skipped.
 import re
 from dataclasses import dataclass
 
-LINE = re.compile(
-    r"^(?:(?P<sb>SB:)\s*)?(?P<qty>\d+)\s*[xX]?\s+(?P<name>.+?)(?:\s+\([A-Za-z0-9]+\)(?:\s+\S+)?)?\s*$"
-)
+# Each piece is matched separately with simple, non-overlapping patterns so
+# parsing stays linear in the line length (no catastrophic backtracking).
+QUANTITY = re.compile(r"(\d{1,4})(?:[xX])?(?=\s)")
+SET_CODE = re.compile(r"\([A-Za-z0-9]{1,10}\)")
+MAX_LINE_LENGTH = 200
 MAIN_HEADERS = {"deck", "main", "maindeck", "main deck", "companion", "commander"}
 SIDE_HEADERS = {"sideboard", "side", "sb"}
+
+
+@dataclass(frozen=True)
+class Line:
+    name: str
+    quantity: int
+    sideboard: bool
 
 
 @dataclass(frozen=True)
@@ -29,6 +38,28 @@ class DecklistError(ValueError):
         super().__init__(f"Line {line_number}: cannot read {line!r}")
         self.line_number = line_number
         self.line = line
+
+
+def parse_line(line: str) -> Line | None:
+    """Read one card line, or return None if it is not one."""
+    if len(line) > MAX_LINE_LENGTH:
+        return None
+    sideboard = line[:3].upper() == "SB:"
+    rest = line[3:].lstrip() if sideboard else line
+    match = QUANTITY.match(rest)
+    if match is None:
+        return None
+    words = rest[match.end() :].split()
+    if words and words[0] in ("x", "X"):
+        words = words[1:]
+    # Drop a trailing set code and collector number: "(2XM)" or "(2XM) 117".
+    if len(words) >= 2 and SET_CODE.fullmatch(words[-1]):
+        words = words[:-1]
+    elif len(words) >= 3 and SET_CODE.fullmatch(words[-2]):
+        words = words[:-2]
+    if not words:
+        return None
+    return Line(name=" ".join(words), quantity=int(match[1]), sideboard=sideboard)
 
 
 def parse_decklist(text: str) -> list[Entry]:
@@ -47,12 +78,12 @@ def parse_decklist(text: str) -> list[Entry]:
         if lowered in SIDE_HEADERS:
             board = "side"
             continue
-        match = LINE.match(line)
-        if match is None:
+        parsed = parse_line(line)
+        if parsed is None:
             raise DecklistError(number, raw)
-        entry_board = "side" if match["sb"] else board
-        key = (match["name"].strip(), entry_board)
-        entries[key] = entries.get(key, 0) + int(match["qty"])
+        entry_board = "side" if parsed.sideboard else board
+        key = (parsed.name, entry_board)
+        entries[key] = entries.get(key, 0) + parsed.quantity
         if entry_board == "main":
             seen_main_card = True
     return [Entry(name, qty, b) for (name, b), qty in entries.items() if qty > 0]
