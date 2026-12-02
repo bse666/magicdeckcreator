@@ -5,7 +5,7 @@
 - [x] Collect required attributions (NOTICE.md)
 - [x] Decide formats for v1 (60-card constructed)
 - [ ] Decide on LLM usage
-- [x] Decide single user vs. accounts (multi-user)
+- [x] Decide identity model (open game with join code/link, no passwords)
 - [x] Decide hosting (Docker Compose, images on GHCR)
 - [x] Finalize tech stack
 
@@ -32,7 +32,9 @@
 - [ ] Deck overview page
 - [ ] Game plan and synergy section
 - [ ] Exports: .txt, .dec, .cod, .dek, CSV, Moxfield/Archidekt
-- [ ] Accounts: registration, login, saved decks
+- [ ] Open game: host creates game, join code and share link
+- [ ] Join game with display name (signed session cookie)
+- [ ] Store decks per game, expire inactive games
 - [ ] Attribution footer in the app
 
 ## Version 2
@@ -43,7 +45,7 @@
 - [ ] Jumpstart: random packs per player with description and download
 - [ ] Jumpstart: choose packs by product/booster theme
 - [ ] MCP server: card search, formats, deck building, synergies, export
-- [ ] MCP server: per-user API tokens and setup docs for AI clients
+- [ ] MCP server: `MCP_TOKEN` auth and setup docs for AI clients
 
 ## Later
 - [ ] Commander and tournament rules

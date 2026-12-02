@@ -14,7 +14,9 @@ the app, draft together, and play Jumpstart.
   builds pushed to GHCR. Claude may cut versioned releases.
 - **Formats in v1** (2026-12-02): 60-card constructed formats with a focus on
   synergies. Commander and tournament-level rules come later.
-- **Users** (2026-12-02): multi-user with accounts.
+- **Users** (2026-12-02): multi-user without password accounts. A host
+  clicks "Open game" and shares a join code or link; players join with a
+  display name. Identity is a signed session cookie per game.
 - **Format rules** (2026-12-02): always use the current official rules
   (deck size, copy limit, sideboard, legal sets, banned/restricted lists) and
   show them in the format selection (summary on hover, details on click).
@@ -46,7 +48,10 @@ the app, draft together, and play Jumpstart.
    and why.
 9. **Exports**: .txt (MTGA/MTGO), .dec, Cockatrice .cod, MTGO .dek, CSV,
    Moxfield/Archidekt import text.
-10. **Accounts**: registration, login, saved decks per user.
+10. **Open game**: a host opens a game and gets a short join code and a
+    shareable link. Players join with a display name, no password. Decks
+    built in a game are stored with it and can be downloaded at any time.
+    Games expire after a configurable period of inactivity.
 
 ## Version 2 features
 
@@ -62,7 +67,8 @@ the app, draft together, and play Jumpstart.
    and others) via the Model Context Protocol. Tools such as `search_cards`,
    `list_formats`, `build_deck`, `explain_synergies` and `export_deck`,
    served over streamable HTTP from the same FastAPI app with the official
-   Python MCP SDK, authenticated with per-user API tokens.
+   Python MCP SDK. Access is protected by a token set in the Docker Compose
+   environment (`MCP_TOKEN`); no user accounts needed.
 
 ## Later
 
@@ -82,7 +88,7 @@ the app, draft together, and play Jumpstart.
 | Backend | Python 3.13, FastAPI, SQLAlchemy 2, Alembic | Best fit for data import, scoring logic and optional LLM use; native WebSockets for the draft |
 | Database | PostgreSQL 17 with `pg_trgm` | Fuzzy search in the database, solid multi-user support |
 | Frontend | TypeScript, React, Vite, TanStack Query, react-i18next | Large ecosystem, typed UI, localization files with English fallback |
-| Auth | Session cookies, Argon2 password hashing | Simple and safe for self-hosting |
+| Identity | Open-game sessions: join code/link, display name, signed session cookie | No passwords to manage; fits game nights |
 | MCP | Official Python MCP SDK, mounted in FastAPI | Reuses the same services as the web API; no extra container |
 | Realtime | FastAPI WebSockets (single instance) | Enough for drafts; Redis only if we ever scale out |
 | Tooling | uv, ruff, mypy, pytest; pnpm, ESLint, Vitest | Standard, fast, pinned via lock files |
