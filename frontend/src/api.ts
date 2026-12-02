@@ -113,3 +113,38 @@ export async function sendJson<T>(
   }
   return response.status === 204 ? (undefined as T) : ((await response.json()) as T)
 }
+
+export type TagKind = 'theme' | 'type' | 'keyword'
+export type Role = 'member' | 'enabler' | 'payoff'
+
+export interface Tag {
+  kind: TagKind
+  value: string
+}
+
+export interface Suggestion extends Tag {
+  label: string
+  matched: string
+  card_count: number | null
+}
+
+export interface TagMatch extends Tag {
+  roles: Role[]
+  score: number
+}
+
+export interface MatchedCard {
+  name: string
+  mana_cost: string | null
+  mana_value: number
+  type_line: string
+  color_identity: string[]
+  scryfall_oracle_id: string | null
+  score: number
+  matches: TagMatch[]
+}
+
+export interface MatchResult {
+  total: number
+  cards: MatchedCard[]
+}

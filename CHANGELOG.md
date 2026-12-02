@@ -6,6 +6,23 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-02
+
+### Added
+- Theme catalog (`backend/app/themes/themes.json`) with 17 curated deck themes
+  such as tokens, lifegain, sacrifice, graveyard and blink, including German
+  search aliases.
+- `GET /api/themes` and `GET /api/themes/suggest`: typo-tolerant suggestions
+  across curated themes, card subtypes (e.g. creature types) and keywords.
+- `POST /api/themes/match`: scores cards by how well they fit up to five tags,
+  with a role per tag (part of it, enables it, rewards it), filtered by format
+  and colors. Cards fitting several tags get a synergy bonus.
+- In-memory card index for matching, reloaded after each card data import.
+- `python -m app.cli match-themes` and a real-data theme check in the card
+  data workflow.
+- Theme finder on the home page with suggestions, tag chips, color filter and
+  ranked results (English and German).
+
 ## [0.4.0] - 2026-12-02
 
 ### Added

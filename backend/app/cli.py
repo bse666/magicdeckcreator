@@ -1,4 +1,8 @@
-"""Command line entry points: ``python -m app.cli import-cards [--force|--file PATH]``."""
+"""Command line entry points.
+
+- ``python -m app.cli import-cards [--force|--file PATH]``
+- ``python -m app.cli match-themes [--format F] [--colors WUBRG] KIND:VALUE ...``
+"""
 
 import argparse
 import asyncio
@@ -8,6 +12,9 @@ from pathlib import Path
 from app.cards.importer import load_file, run_import
 from app.config import get_settings
 from app.db import get_engine, get_sessionmaker
+from app.themes.catalog import load_themes
+from app.themes.index import get_card_index
+from app.themes.matching import Tag, TagKind, rank_cards
 
 
 async def _import_cards(force: bool, file: Path | None) -> None:
@@ -16,6 +23,37 @@ async def _import_cards(force: bool, file: Path | None) -> None:
             await load_file(get_sessionmaker(), file)
         else:
             await run_import(get_sessionmaker(), get_settings(), force=force)
+    finally:
+        await get_engine().dispose()
+
+
+def _parse_tag(raw: str) -> Tag:
+    kind, _, value = raw.partition(":")
+    if kind not in ("theme", "type", "keyword") or not value:
+        raise argparse.ArgumentTypeError("expected theme:ID, type:NAME or keyword:NAME")
+    tag_kind: TagKind = kind  # type: ignore[assignment]
+    return Tag(tag_kind, value)
+
+
+async def _match_themes(
+    tags: list[Tag], format_id: str | None, colors: str | None, top: int
+) -> None:
+    themes = {t.id: t for t in load_themes().themes}
+    try:
+        async with get_sessionmaker()() as session:
+            index = await get_card_index(session)
+        allowed = set(colors.upper()) if colors else None
+        cards = [
+            c
+            for c in index.cards
+            if (format_id is None or c.legalities.get(format_id) in ("Legal", "Restricted"))
+            and (allowed is None or set(c.color_identity) <= allowed)
+        ]
+        ranked = rank_cards(cards, tags, themes)
+        print(f"{len(ranked)} matching cards for {', '.join(f'{t.kind}:{t.value}' for t in tags)}")
+        for scored in ranked[:top]:
+            why = "; ".join(f"{m.tag.value}={'/'.join(m.roles)}" for m in scored.matches)
+            print(f"{scored.score:6.2f}  {scored.card.name}  [{why}]")
     finally:
         await get_engine().dispose()
 
@@ -31,9 +69,18 @@ def main(argv: list[str] | None = None) -> None:
     import_cards.add_argument(
         "--file", type=Path, help="Import a local AtomicCards(.json|.json.gz)"
     )
+    match_themes = commands.add_parser("match-themes", help="Show the best cards for tags")
+    match_themes.add_argument(
+        "tags", nargs="+", type=_parse_tag, help="theme:ID, type:X, keyword:X"
+    )
+    match_themes.add_argument("--format", dest="format_id", help="Only cards legal in this format")
+    match_themes.add_argument("--colors", help="Allowed colors, e.g. RG")
+    match_themes.add_argument("--top", type=int, default=15)
     args = parser.parse_args(argv)
     if args.command == "import-cards":
         asyncio.run(_import_cards(args.force, args.file))
+    elif args.command == "match-themes":
+        asyncio.run(_match_themes(args.tags, args.format_id, args.colors, args.top))
 
 
 if __name__ == "__main__":

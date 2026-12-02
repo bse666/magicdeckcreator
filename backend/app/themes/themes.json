@@ -1,0 +1,173 @@
+{
+  "notes": "Curated deck themes. Text patterns are Python regular expressions matched case-insensitively against oracle text with reminder text removed and the card's own name replaced by CARDNAME. Roles: member (is part of the theme), enabler (makes the theme happen), payoff (rewards the theme). Aliases include German search terms.",
+  "themes": [
+    {
+      "id": "tokens",
+      "name": "Tokens",
+      "aliases": ["go wide", "token", "swarm", "spielsteine", "spielstein", "breit gehen"],
+      "rules": [
+        {"role": "enabler", "weight": 3, "text": "\\bcreates? (?:a|an|one|two|three|four|five|x|that many|[\\w-]+) [^.]*?\\btokens?\\b"},
+        {"role": "payoff", "weight": 3, "text": "\\b(?:creature )?tokens? you control\\b|\\bwhenever (?:a|one or more|another) (?:creature )?tokens?\\b|\\bfor each (?:creature )?token\\b"},
+        {"role": "payoff", "weight": 2, "text": "\\b(?:other )?creatures you control get \\+\\d+/\\+\\d+"},
+        {"role": "enabler", "weight": 2, "keywords": ["Populate", "Amass", "Fabricate", "Afterlife", "Incubate"]}
+      ]
+    },
+    {
+      "id": "counters",
+      "name": "+1/+1 counters",
+      "aliases": ["counters", "+1/+1", "plus one counters", "marken", "+1/+1-marken"],
+      "rules": [
+        {"role": "enabler", "weight": 3, "text": "\\bput (?:a|an|one|two|three|four|x|that many|[\\w-]+) \\+1/\\+1 counters?\\b|\\benters? with (?:a|an|one|two|three|x|[\\w-]+) (?:additional )?\\+1/\\+1 counters?\\b"},
+        {"role": "enabler", "weight": 2, "keywords": ["Adapt", "Bolster", "Outlast", "Evolve", "Modular", "Graft", "Mentor", "Training", "Backup", "Proliferate", "Riot", "Support"]},
+        {"role": "payoff", "weight": 3, "text": "\\bwith (?:a|one or more) \\+1/\\+1 counters? on (?:it|them)\\b|\\bwhenever one or more \\+1/\\+1 counters\\b|\\bfor each \\+1/\\+1 counter\\b"}
+      ]
+    },
+    {
+      "id": "lifegain",
+      "name": "Lifegain",
+      "aliases": ["life gain", "gain life", "lifelink", "lebenspunkte", "lebensgewinn", "leben gewinnen"],
+      "rules": [
+        {"role": "enabler", "weight": 2, "text": "\\byou gain (?:\\d+|x|that much) life\\b|\\bgain (?:\\d+|x) life\\b"},
+        {"role": "enabler", "weight": 2, "keywords": ["Lifelink"]},
+        {"role": "payoff", "weight": 4, "text": "\\bwhenever you gain life\\b|\\bif you(?:'ve)? gained (?:\\d+ or more )?life\\b|\\bfor each 1 life you gained\\b|\\bwhenever you gain (?:\\d+ or more )?life\\b"}
+      ]
+    },
+    {
+      "id": "sacrifice",
+      "name": "Sacrifice",
+      "aliases": ["aristocrats", "dies", "death triggers", "opfern", "aristokraten", "sterben"],
+      "rules": [
+        {"role": "enabler", "weight": 3, "text": "\\bsacrifice (?:a|an|another|one or more) (?:other )?(?:creature|artifact|permanent|nonland permanent)s?\\b"},
+        {"role": "enabler", "weight": 2, "keywords": ["Exploit", "Casualty", "Emerge"]},
+        {"role": "payoff", "weight": 3, "text": "\\bwhenever (?:a|another|one or more|one or more other) (?:nontoken )?creatures?(?: you control)? (?:dies|die)\\b|\\bwhenever you sacrifice\\b"},
+        {"role": "member", "weight": 1, "keywords": ["Afterlife", "Persist", "Undying"]}
+      ]
+    },
+    {
+      "id": "graveyard",
+      "name": "Graveyard",
+      "aliases": ["reanimator", "self-mill", "recursion", "friedhof", "wiederbelebung", "zurückholen"],
+      "rules": [
+        {"role": "enabler", "weight": 2, "text": "\\bmill (?:a|one|two|three|four|five|x|[\\w-]+) cards?\\b|\\bdiscard (?:a|two|three|x) cards?\\b"},
+        {"role": "enabler", "weight": 2, "keywords": ["Surveil", "Mill", "Dredge"]},
+        {"role": "payoff", "weight": 3, "text": "\\bfrom (?:your|a) graveyard (?:to|onto) the battlefield\\b|\\bcards? in your graveyard\\b|\\bwhenever one or more (?:creature )?cards? (?:are put into|leave) your graveyard\\b"},
+        {"role": "member", "weight": 2, "keywords": ["Flashback", "Unearth", "Escape", "Delve", "Embalm", "Eternalize", "Disturb", "Jump-start", "Retrace", "Scavenge", "Threshold", "Aftermath", "Encore"]}
+      ]
+    },
+    {
+      "id": "spells",
+      "name": "Instants and sorceries",
+      "aliases": ["spellslinger", "spells", "prowess", "instants", "sorceries", "spontanzauber", "hexereien", "zaubersprüche"],
+      "rules": [
+        {"role": "member", "weight": 1, "types": ["Instant", "Sorcery"]},
+        {"role": "payoff", "weight": 4, "text": "\\bwhenever you cast (?:an|a|your (?:first|second)) (?:instant|sorcery|noncreature)\\b|\\binstant (?:or|and) sorcery spells you cast\\b|\\binstant (?:and|or) sorcery cards? in your graveyard\\b"},
+        {"role": "payoff", "weight": 3, "keywords": ["Prowess", "Magecraft"]}
+      ]
+    },
+    {
+      "id": "artifacts",
+      "name": "Artifacts",
+      "aliases": ["artifact", "affinity", "treasure", "artefakte", "artefakt"],
+      "rules": [
+        {"role": "member", "weight": 1, "types": ["Artifact"]},
+        {"role": "payoff", "weight": 3, "text": "\\bartifacts? you control\\b|\\bwhenever (?:an|another|one or more) (?:other )?(?:nontoken )?artifacts?\\b|\\bfor each artifact\\b"},
+        {"role": "payoff", "weight": 3, "keywords": ["Affinity", "Improvise", "Metalcraft"]},
+        {"role": "enabler", "weight": 2, "text": "\\bcreates? [^.]*?\\b(?:treasure|clue|food|blood|map|powerstone|artifact) tokens?\\b"}
+      ]
+    },
+    {
+      "id": "enchantments",
+      "name": "Enchantments",
+      "aliases": ["enchantress", "constellation", "verzauberungen", "verzauberung"],
+      "rules": [
+        {"role": "member", "weight": 1, "types": ["Enchantment"]},
+        {"role": "payoff", "weight": 3, "text": "\\benchantments? you control\\b|\\bwhenever (?:an|another) (?:nontoken )?enchantment\\b|\\bfor each enchantment\\b|\\bwhenever you cast an enchantment\\b"},
+        {"role": "payoff", "weight": 3, "keywords": ["Constellation"]}
+      ]
+    },
+    {
+      "id": "burn",
+      "name": "Burn",
+      "aliases": ["direct damage", "face damage", "red deck wins", "direktschaden", "schaden", "verbrennen"],
+      "rules": [
+        {"role": "enabler", "weight": 3, "text": "\\bdeals? (?:\\d+|x) damage to (?:any target|each opponent|target player|target opponent|target player or planeswalker|each player|that player)\\b"},
+        {"role": "payoff", "weight": 3, "text": "\\bwhenever a source you control deals (?:non)?combat damage\\b|\\bif a source you control would deal (?:non)?(?:combat )?damage\\b|\\bwhenever an opponent is dealt (?:non)?combat damage\\b"}
+      ]
+    },
+    {
+      "id": "mill",
+      "name": "Mill (opponent)",
+      "aliases": ["milling", "decking", "mahlen", "bibliothek leeren"],
+      "rules": [
+        {"role": "enabler", "weight": 3, "text": "\\b(?:target|each) (?:player|opponent)s? mills?\\b|\\btarget player puts the top\\b"},
+        {"role": "payoff", "weight": 3, "text": "\\bcards? in (?:target|an?|each) opponents?'?s? graveyards?\\b|\\bcards? in their graveyards?\\b"}
+      ]
+    },
+    {
+      "id": "flyers",
+      "name": "Flyers",
+      "aliases": ["flying", "evasion", "skies", "flieger", "fliegend", "luft"],
+      "rules": [
+        {"role": "member", "weight": 2, "keywords": ["Flying"]},
+        {"role": "payoff", "weight": 3, "text": "\\b(?:other )?creatures? (?:you control )?with flying (?:you control )?(?:get|have|gain)\\b|\\bflying creatures you control\\b"}
+      ]
+    },
+    {
+      "id": "control",
+      "name": "Control",
+      "aliases": ["counterspells", "removal", "draw-go", "kontrolle", "neutralisieren", "entfernung"],
+      "rules": [
+        {"role": "enabler", "weight": 3, "text": "\\bcounter target (?:spell|creature spell|noncreature spell|instant|activated)\\b"},
+        {"role": "enabler", "weight": 2, "text": "\\b(?:destroy|exile) all (?:creatures|nonland permanents)\\b|\\b(?:destroy|exile) target (?:creature|nonland permanent)\\b"},
+        {"role": "payoff", "weight": 2, "text": "\\bdraw (?:two|three|four|x) cards\\b"},
+        {"role": "member", "weight": 1, "keywords": ["Flash"]}
+      ]
+    },
+    {
+      "id": "ramp",
+      "name": "Ramp",
+      "aliases": ["mana", "big mana", "mana acceleration", "rampe", "beschleunigung"],
+      "rules": [
+        {"role": "enabler", "weight": 3, "text": "\\{t\\}: add (?:\\{|one mana|two mana|three mana|x mana)|\\bsearch your library for (?:a|up to two|two) basic lands?\\b"},
+        {"role": "payoff", "weight": 2, "text": "\\bif you control (?:seven|eight|ten) or more lands\\b|\\bx is the (?:amount|number) of mana\\b"}
+      ]
+    },
+    {
+      "id": "landfall",
+      "name": "Landfall",
+      "aliases": ["lands", "länder", "land", "landung"],
+      "rules": [
+        {"role": "payoff", "weight": 3, "keywords": ["Landfall"]},
+        {"role": "payoff", "weight": 3, "text": "\\bwhenever (?:a|one or more) lands? (?:you control )?enters?\\b"},
+        {"role": "enabler", "weight": 2, "text": "\\bplay an additional land\\b|\\bsacrifice [^:]*: search your library for an? [^.]*\\bland\\b|\\bput (?:a|up to one|that) land card[^.]* onto the battlefield\\b"}
+      ]
+    },
+    {
+      "id": "discard",
+      "name": "Discard (opponent)",
+      "aliases": ["hand disruption", "hellbent", "abwerfen", "handkarten"],
+      "rules": [
+        {"role": "enabler", "weight": 3, "text": "\\b(?:target|each) (?:player|opponent)s? discards?\\b|\\btarget (?:player|opponent) reveals (?:their|his or her) hand\\b"},
+        {"role": "payoff", "weight": 3, "text": "\\bwhenever an opponent discards\\b|\\bfor each card in (?:target|that|an) (?:opponent|player)'s hand\\b|\\bopponents? with no cards in hand\\b"}
+      ]
+    },
+    {
+      "id": "equipment",
+      "name": "Equipment and auras",
+      "aliases": ["voltron", "auras", "equip", "ausrüstung", "auren"],
+      "rules": [
+        {"role": "member", "weight": 2, "subtypes": ["Equipment", "Aura"]},
+        {"role": "payoff", "weight": 3, "text": "\\b(?:auras?|equipment) (?:attached to|you control)\\b|\\bwhenever [^.]* becomes (?:equipped|enchanted)\\b|\\bequip abilities\\b|\\bfor each (?:aura|equipment)\\b|\\bequipped or enchanted\\b"}
+      ]
+    },
+    {
+      "id": "blink",
+      "name": "Blink",
+      "aliases": ["flicker", "enters the battlefield", "etb", "flackern"],
+      "rules": [
+        {"role": "enabler", "weight": 4, "text": "\\bexile (?:another |up to one )?(?:other )?target (?:creature|nonland permanent|permanent|artifact or creature)s? you (?:control|own)\\b[^.]*\\.(?: [^.]*)?\\breturn\\b|\\bexile [^.]*, then return (?:it|that card|them) to the battlefield\\b"},
+        {"role": "payoff", "weight": 1, "text": "^when CARDNAME enters\\b"}
+      ]
+    }
+  ]
+}
