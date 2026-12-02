@@ -3,19 +3,19 @@
 ## Planning
 - [x] Draft MVP and later feature list
 - [x] Collect required attributions (NOTICE.md)
-- [ ] Decide formats for v1
+- [x] Decide formats for v1 (60-card constructed)
 - [ ] Decide on LLM usage
-- [ ] Decide single user vs. accounts
+- [x] Decide single user vs. accounts (multi-user)
 - [x] Decide hosting (Docker Compose, images on GHCR)
-- [ ] Finalize tech stack
+- [x] Finalize tech stack
 
 ## Repository setup
 - [ ] Choose a license
-- [ ] Project skeleton (backend, frontend, Docker Compose)
-- [ ] CI with GitHub Actions (lint, type check, tests)
-- [ ] Dependabot for all ecosystems
-- [ ] CHANGELOG and release workflow (semantic versioning)
+- [ ] Project skeleton (FastAPI backend, React frontend)
 - [ ] `docker-compose.yml` for app + PostgreSQL
+- [ ] CI with GitHub Actions (lint, type check, tests)
+- [ ] Dependabot for pip, npm, Docker and Actions
+- [ ] CHANGELOG and release workflow (semantic versioning)
 - [ ] GitHub Actions: build and push Docker images to GHCR on release
 - [ ] Update instructions in README (`docker compose pull && docker compose up -d`)
 - [ ] Localization files (English default)
@@ -23,19 +23,31 @@
 ## MVP
 - [ ] Card data import (MTGJSON) with daily refresh
 - [ ] Scryfall bulk data import (images, prices)
+- [ ] Format rules data (current legalities, banned lists, rule summaries)
+- [ ] Format selection UI with rules on hover
 - [ ] Fuzzy search for themes, tags and card names
 - [ ] Theme matching and card scoring
-- [ ] Deck building rules engine
+- [ ] Deck building rules engine (60-card formats)
 - [ ] Deck variants (2 to 3 per request)
 - [ ] Deck overview page
 - [ ] Game plan and synergy section
 - [ ] Exports: .txt, .dec, .cod, .dek, CSV, Moxfield/Archidekt
+- [ ] Accounts: registration, login, saved decks
 - [ ] Attribution footer in the app
 
+## Version 2
+- [ ] Draft: lobby, set selection, real-time picks via WebSockets
+- [ ] Draft: bots for empty seats
+- [ ] Draft: deck building from pool and export
+- [ ] Jumpstart: import pack lists from MTGJSON
+- [ ] Jumpstart: random packs per player with description and download
+- [ ] Jumpstart: choose packs by product/booster theme
+
 ## Later
+- [ ] Commander and tournament rules
 - [ ] Swap or reroll single cards
 - [ ] Collection import
 - [ ] Sample hand and goldfish simulation
 - [ ] EDHREC / MTGGoldfish data
-- [ ] Accounts, saved decks, share links
+- [ ] Share links
 - [ ] Localized card names and UI translations
