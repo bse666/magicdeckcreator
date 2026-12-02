@@ -9,7 +9,7 @@ COPY frontend/ ./
 RUN pnpm build
 
 FROM python:3.13-slim AS runtime
-COPY --from=ghcr.io/astral-sh/uv:0.11 /uv /usr/local/bin/uv
+RUN pip install --no-cache-dir "uv==0.11.*"
 ENV UV_COMPILE_BYTECODE=1 UV_LINK_MODE=copy UV_PROJECT_ENVIRONMENT=/opt/venv PATH="/opt/venv/bin:$PATH"
 WORKDIR /app
 COPY backend/pyproject.toml backend/uv.lock ./
