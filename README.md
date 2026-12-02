@@ -18,7 +18,9 @@ curl -o .env https://raw.githubusercontent.com/bse666/magicdeckcreator/main/.env
 docker compose up -d
 ```
 
-The app is then available at http://localhost:8000.
+The app is then available at http://localhost:8000. On first start it
+applies the database migrations and imports the card data from MTGJSON
+(a few minutes); afterwards it checks for new card data every 24 hours.
 
 ## Update
 
@@ -38,8 +40,11 @@ Backend (Python 3.15, [uv](https://docs.astral.sh/uv/)):
 ```sh
 cd backend
 uv sync
+export DATABASE_URL=postgresql+asyncpg://mdc:mdc@localhost:5432/mdc
+uv run alembic upgrade head
+uv run python -m app.cli import-cards   # or --file AtomicCards.json.gz
 uv run fastapi dev app/main.py
-uv run pytest
+TEST_DATABASE_URL=postgresql+asyncpg://mdc:mdc@localhost:5432/mdc_test uv run pytest
 ```
 
 Frontend (Node 26 LTS, pnpm):

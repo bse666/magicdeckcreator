@@ -1,0 +1,54 @@
+name: Card data import
+
+# Imports the real MTGJSON data into a throwaway database to catch schema
+# changes on MTGJSON's side early.
+
+on:
+  schedule:
+    - cron: "43 4 * * 1" # weekly
+  pull_request:
+    paths:
+      - "backend/app/cards/**"
+      - "backend/migrations/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:19-alpine
+        env:
+          POSTGRES_USER: mdc
+          POSTGRES_PASSWORD: mdc
+          POSTGRES_DB: mdc
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U mdc -d mdc"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL: postgresql+asyncpg://mdc:mdc@localhost:5432/mdc
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+      - run: uv sync --frozen --no-dev
+      - run: uv run alembic upgrade head
+      - run: uv run python -m app.cli import-cards
+      - name: Check the imported data
+        run: |
+          psql "postgresql://mdc:mdc@localhost:5432/mdc" -v ON_ERROR_STOP=1 <<'SQL'
+          SELECT count(*) AS cards FROM cards;
+          DO $$ BEGIN
+            IF (SELECT count(*) FROM cards) < 25000 THEN RAISE EXCEPTION 'too few cards'; END IF;
+            IF NOT EXISTS (SELECT 1 FROM cards WHERE name = 'Lightning Bolt') THEN
+              RAISE EXCEPTION 'Lightning Bolt missing';
+            END IF;
+          END $$;
+          SELECT name FROM cards ORDER BY similarity(name, 'lightnig blot') DESC LIMIT 3;
+          SQL

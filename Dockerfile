@@ -25,10 +25,12 @@ RUN apt-get update \
 ENV PATH="/opt/venv/bin:$PATH"
 WORKDIR /app
 COPY --from=backend /opt/venv /opt/venv
+COPY backend/alembic.ini ./
+COPY backend/migrations ./migrations
 COPY backend/app ./app
 COPY --from=frontend /frontend/dist ./static
 
-ARG APP_VERSION=0.1.0
+ARG APP_VERSION=0.2.0
 ENV APP_VERSION=${APP_VERSION}
 LABEL org.opencontainers.image.source="https://github.com/bse666/magicdeckcreator" \
       org.opencontainers.image.version="${APP_VERSION}"
@@ -36,4 +38,5 @@ LABEL org.opencontainers.image.source="https://github.com/bse666/magicdeckcreato
 RUN useradd --system --uid 1000 app
 USER app
 EXPOSE 8000
-CMD ["fastapi", "run", "app/main.py", "--host", "0.0.0.0", "--port", "8000"]
+# Apply database migrations, then start the server.
+CMD ["sh", "-c", "alembic upgrade head && exec fastapi run app/main.py --host 0.0.0.0 --port 8000"]

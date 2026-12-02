@@ -6,6 +6,18 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-02
+
+### Added
+- Card database with PostgreSQL migrations (Alembic) and `pg_trgm` indexes.
+- MTGJSON AtomicCards import: streamed download and parse, upsert of all
+  cards, removal of cards no longer listed, version tracking. Runs on start
+  and every `CARD_REFRESH_HOURS` (default 24) and skips unchanged versions.
+- `python -m app.cli import-cards [--force] [--file PATH]` for manual imports.
+- `GET /api/cards/search?q=` typo-tolerant card name search and
+  `GET /api/cards/status` for the last import.
+- Database migrations run automatically when the container starts.
+
 ## [0.1.0] - 2026-12-02
 
 ### Added
