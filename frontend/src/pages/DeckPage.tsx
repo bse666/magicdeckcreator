@@ -234,7 +234,7 @@ function DeckEditor({ deckId }: { deckId: string | undefined }) {
             </div>
           )}
           {deck.overview && <GamePlan overview={deck.overview} />}
-          <ExportLinks deckId={deck.id} />
+          <ExportLinks query={`/api/decks/${encodeURIComponent(deck.id)}/export?`} />
           <h3>{t('decks.main')}</h3>
           <CardTable cards={main} images={images} />
           <Prices cards={deck.cards} images={images} />

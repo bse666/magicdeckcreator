@@ -12,7 +12,7 @@ async def test_imports_on_start_then_periodically(monkeypatch: pytest.MonkeyPatc
     calls: list[str] = []
     sleeps: list[float] = []
 
-    async def fake_import(scryfall: bool = False) -> None:
+    async def fake_import(scryfall: bool = False, jumpstart: bool = False) -> None:
         calls.append("import+scryfall" if scryfall else "import")
 
     async def fake_sleep(seconds: float) -> None:
@@ -31,7 +31,7 @@ async def test_imports_on_start_then_periodically(monkeypatch: pytest.MonkeyPatc
 async def test_start_only_when_refresh_disabled(monkeypatch: pytest.MonkeyPatch) -> None:
     calls: list[str] = []
 
-    async def fake_import(scryfall: bool = False) -> None:
+    async def fake_import(scryfall: bool = False, jumpstart: bool = False) -> None:
         calls.append("import+scryfall" if scryfall else "import")
 
     monkeypatch.setattr(scheduler, "_run_card_import", fake_import)

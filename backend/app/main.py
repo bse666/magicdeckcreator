@@ -17,6 +17,7 @@ from app.db import get_sessionmaker
 from app.decks.api import router as decks_router
 from app.formats.api import router as formats_router
 from app.games.api import router as games_router
+from app.jumpstart.api import router as jumpstart_router
 from app.llm.api import router as assistant_router
 from app.mcp_server.server import TokenGate, create_mcp_server, mcp_asgi
 from app.scheduler import background_jobs
@@ -72,6 +73,7 @@ def create_app() -> FastAPI:
     app.include_router(themes_router)
     app.include_router(builder_router)
     app.include_router(games_router)
+    app.include_router(jumpstart_router)
     app.include_router(assistant_router)
 
     if mcp is not None and settings.mcp_token:

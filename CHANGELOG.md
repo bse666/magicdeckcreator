@@ -14,6 +14,20 @@ and the project uses [Semantic Versioning](https://semver.org/).
   Desktop and other clients in the README.
 - `/api/health` reports `mcp_enabled`.
 
+## [0.12.0] - 2026-12-02
+
+### Added
+- Jumpstart: pack lists of all Jumpstart products (Jumpstart, Jumpstart 2022,
+  Foundations Jumpstart and the Jumpstart boosters of other sets) are imported
+  from MTGJSON deck data after each card data check (`import-jumpstart`,
+  migration `0006`; set `JUMPSTART_IMPORT=false` to skip).
+- Jumpstart page (`/jumpstart`): deal random packs to a list of players or
+  choose packs by product and theme, then see the shuffled deck with its game
+  plan, synergies and card list and download it in every export format.
+  Shuffled decks have shareable links (`/jumpstart?packs=1&packs=2`).
+- `GET /api/jumpstart/products`, `/packs`, `/combined`, `/export` and
+  `POST /api/jumpstart/deal`.
+
 ## [0.11.0] - 2026-12-02
 
 ### Added
