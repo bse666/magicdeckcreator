@@ -58,6 +58,11 @@ the app, draft together, and play Jumpstart.
      description and download.
    - Choose mode: browse packs by product/booster theme and pick.
    - Pack lists come from MTGJSON deck data.
+3. **MCP server**: expose the app to AI clients (Claude Desktop, Claude Code
+   and others) via the Model Context Protocol. Tools such as `search_cards`,
+   `list_formats`, `build_deck`, `explain_synergies` and `export_deck`,
+   served over streamable HTTP from the same FastAPI app with the official
+   Python MCP SDK, authenticated with per-user API tokens.
 
 ## Later
 
@@ -78,6 +83,7 @@ the app, draft together, and play Jumpstart.
 | Database | PostgreSQL 17 with `pg_trgm` | Fuzzy search in the database, solid multi-user support |
 | Frontend | TypeScript, React, Vite, TanStack Query, react-i18next | Large ecosystem, typed UI, localization files with English fallback |
 | Auth | Session cookies, Argon2 password hashing | Simple and safe for self-hosting |
+| MCP | Official Python MCP SDK, mounted in FastAPI | Reuses the same services as the web API; no extra container |
 | Realtime | FastAPI WebSockets (single instance) | Enough for drafts; Redis only if we ever scale out |
 | Tooling | uv, ruff, mypy, pytest; pnpm, ESLint, Vitest | Standard, fast, pinned via lock files |
 | Packaging | One app image (API serves the built frontend) + PostgreSQL in Docker Compose | Minimal setup for users |
