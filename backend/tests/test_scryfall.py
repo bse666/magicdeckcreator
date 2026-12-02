@@ -58,7 +58,7 @@ def transport(version: str, calls: list[str]) -> httpx.MockTransport:
         import gzip
 
         lines = "\n".join(json.dumps(c) for c in json.loads(SAMPLE.read_text()))
-        return httpx.Response(200, content=gzip.compress(lines.encode()))
+        return httpx.Response(200, stream=httpx.ByteStream(gzip.compress(lines.encode())))
 
     return httpx.MockTransport(handler)
 
