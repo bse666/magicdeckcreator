@@ -55,8 +55,10 @@ pnpm test
 
 1. Bump the version in `backend/pyproject.toml` and `frontend/package.json`.
 2. Move the `Unreleased` entries in `CHANGELOG.md` to a new version section.
-3. Tag `vX.Y.Z` on `main` and push the tag. The release workflow builds and
-   pushes `ghcr.io/bse666/magicdeckcreator` and creates the GitHub release.
+3. Merge to `main`, then either run the **Release** workflow manually
+   (Actions → Release → Run workflow) or push a tag `vX.Y.Z`. The workflow
+   builds and pushes `ghcr.io/bse666/magicdeckcreator` and creates the tag
+   and GitHub release from the changelog.
 
 ## Security
 
