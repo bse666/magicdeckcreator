@@ -23,6 +23,7 @@ the app, draft together, and play Jumpstart.
 - **LLM usage** (2026-12-02): rule-based core that works without any API
   key. If `ANTHROPIC_API_KEY` is set in the Compose environment, the Claude
   API improves theme interpretation and writes the game plan text.
+- **License** (2026-12-02): MIT.
 - **Tech stack** (2026-12-02): see below.
 
 ## MVP features
@@ -94,13 +95,14 @@ the app, draft together, and play Jumpstart.
 | Identity | Open-game sessions: join code/link, display name, signed session cookie | No passwords to manage; fits game nights |
 | MCP | Official Python MCP SDK, mounted in FastAPI | Reuses the same services as the web API; no extra container |
 | Realtime | FastAPI WebSockets (single instance) | Enough for drafts; Redis only if we ever scale out |
-| Tooling | uv, ruff, mypy, pytest; pnpm, ESLint, Vitest | Standard, fast, pinned via lock files |
+| Tooling | uv, ruff, mypy, pytest; pnpm, oxlint, Vitest | Standard, fast, pinned via lock files |
 | Packaging | One app image (API serves the built frontend) + PostgreSQL in Docker Compose | Minimal setup for users |
-| Maintenance | Semantic versioning, CHANGELOG, Dependabot (pip, npm, Docker, Actions), GitHub Actions CI, releases build images to GHCR | Updates via GitHub + Docker |
+| Maintenance | Semantic versioning, CHANGELOG, Dependabot (uv, npm, Docker, Compose, Actions), GitHub Actions CI, releases build images to GHCR | Updates via GitHub + Docker |
 
-## Open decisions
+## License
 
-1. License for the repository.
+MIT (decided 2026-12-02). Card data, images and game content remain the
+property of their owners; see [NOTICE.md](../NOTICE.md).
 
 ## Attribution
 

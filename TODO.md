@@ -10,15 +10,15 @@
 - [x] Finalize tech stack
 
 ## Repository setup
-- [ ] Choose a license
-- [ ] Project skeleton (FastAPI backend, React frontend)
-- [ ] `docker-compose.yml` for app + PostgreSQL
-- [ ] CI with GitHub Actions (lint, type check, tests)
-- [ ] Dependabot for pip, npm, Docker and Actions
-- [ ] CHANGELOG and release workflow (semantic versioning)
-- [ ] GitHub Actions: build and push Docker images to GHCR on release
-- [ ] Update instructions in README (`docker compose pull && docker compose up -d`)
-- [ ] Localization files (English default)
+- [x] Choose a license (MIT)
+- [x] Project skeleton (FastAPI backend, React frontend)
+- [x] `docker-compose.yml` for app + PostgreSQL
+- [x] CI with GitHub Actions (lint, type check, tests)
+- [x] Dependabot for uv, npm, Docker, Compose and Actions
+- [x] CHANGELOG and release workflow (semantic versioning)
+- [x] GitHub Actions: build and push Docker images to GHCR on release
+- [x] Update instructions in README (`docker compose pull && docker compose up -d`)
+- [x] Localization files (English default)
 
 ## MVP
 - [ ] Card data import (MTGJSON) with daily refresh
@@ -36,7 +36,7 @@
 - [ ] Open game: host creates game, join code and share link
 - [ ] Join game with display name (signed session cookie)
 - [ ] Store decks per game, expire inactive games
-- [ ] Attribution footer in the app
+- [x] Attribution footer in the app
 
 ## Version 2
 - [ ] Draft: lobby, set selection, real-time picks via WebSockets

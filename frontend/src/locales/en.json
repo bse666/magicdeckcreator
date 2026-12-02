@@ -1,0 +1,13 @@
+{
+  "app": {
+    "title": "MagicDeckCreator",
+    "tagline": "Build a Magic: The Gathering deck from a theme or a few tags.",
+    "openGame": "Open game",
+    "status": "Server status: {{status}} (version {{version}})",
+    "statusUnknown": "Server not reachable"
+  },
+  "footer": {
+    "fanContent": "MagicDeckCreator is unofficial Fan Content permitted under the Fan Content Policy. Not approved/endorsed by Wizards. Portions of the materials used are property of Wizards of the Coast. ©Wizards of the Coast LLC.",
+    "sources": "Card data by MTGJSON. Card images and prices by Scryfall."
+  }
+}
