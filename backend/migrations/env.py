@@ -9,6 +9,7 @@ from sqlalchemy.ext.asyncio import create_async_engine
 
 import app.cards.models
 import app.decks.models
+import app.draft.models
 import app.games.models
 import app.jumpstart.models  # noqa: F401
 from app.config import get_settings

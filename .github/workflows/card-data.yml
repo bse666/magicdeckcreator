@@ -12,6 +12,7 @@ on:
       - "backend/app/themes/**"
       - "backend/app/builder/**"
       - "backend/app/jumpstart/**"
+      - "backend/app/draft/**"
       - "backend/migrations/**"
   workflow_dispatch:
 
@@ -88,6 +89,12 @@ jobs:
             END IF;
           END $$;
           SQL
+      - name: Draft boosters on real data
+        run: |
+          uv run python -m app.cli import-sets
+          psql "postgresql://mdc:mdc@localhost:5432/mdc" -c \
+            "SELECT count(*) AS sets, min(release_date), max(release_date) FROM draft_sets"
+          for set in FDN DSK MKM DOM M19 2XM; do uv run python -m app.cli draft-sim "$set"; done
       - name: Match themes on real data
         run: |
           uv run python -m app.cli match-themes type:Goblin --format modern --top 20

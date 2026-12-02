@@ -30,6 +30,7 @@ async def _run_card_import(scryfall: bool = False, jumpstart: bool = False) -> N
         await _run_cli("import-scryfall")
     if jumpstart:
         await _run_cli("import-jumpstart")
+    await _run_cli("import-sets")
 
 
 async def _safe_card_import(settings: Settings | None = None) -> None:
