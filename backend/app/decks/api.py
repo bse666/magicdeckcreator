@@ -12,6 +12,8 @@ from fastapi import APIRouter, Depends, Header, HTTPException, Query, Response
 from pydantic import BaseModel, Field, model_validator
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.builder.analysis import Overview, analyze
+from app.builder.build import Archetype
 from app.cards.models import Card
 from app.db import get_session
 from app.decks.decklist import DecklistError, Entry, format_decklist, parse_decklist
@@ -27,6 +29,10 @@ from app.decks.service import (
 )
 from app.decks.validation import Validation, validate
 from app.formats.rules import get_rules
+from app.themes.api import TagIn
+from app.themes.catalog import load_themes
+from app.themes.index import get_card_index
+from app.themes.matching import Tag
 
 router = APIRouter(prefix="/api/decks", tags=["decks"])
 
@@ -48,6 +54,9 @@ class DeckInput(BaseModel):
     notes: str = Field(default="", max_length=10_000)
     cards: list[CardEntry] | None = Field(default=None, max_length=MAX_ENTRIES)
     decklist: str | None = Field(default=None, max_length=50_000)
+    # Tags and archetype the deck was built for. None on update keeps the stored values.
+    tags: list[TagIn] | None = Field(default=None, max_length=5)
+    archetype: Archetype | None = None
 
     @model_validator(mode="after")
     def one_card_source(self) -> DeckInput:
@@ -76,6 +85,9 @@ class DeckOut(BaseModel):
     cards: list[DeckCardOut]
     decklist: str
     validation: Validation | None
+    tags: list[TagIn]
+    archetype: Archetype | None
+    overview: Overview | None
 
 
 class DeckCreated(DeckOut):
@@ -132,6 +144,26 @@ async def _deck_out(session: AsyncSession, deck: Deck) -> DeckOut:
             scryfall_oracle_id=card.scryfall_oracle_id if card else None,
         )
 
+    tags = [TagIn.model_validate(t) for t in deck.tags]
+    index = await get_card_index(session)
+    known = [
+        (index.by_name[e.name], e.quantity)
+        for e in entries
+        if e.board == "main" and e.name in index.by_name
+    ]
+    archetype: Archetype | None = (
+        deck.archetype if deck.archetype in ("aggro", "midrange", "control") else None  # type: ignore[assignment]
+    )
+    overview = (
+        analyze(
+            known,
+            [Tag(t.kind, t.value) for t in tags],
+            {t.id: t for t in load_themes().themes},
+            archetype,
+        )
+        if known
+        else None
+    )
     return DeckOut(
         id=deck.id,
         name=deck.name,
@@ -142,6 +174,9 @@ async def _deck_out(session: AsyncSession, deck: Deck) -> DeckOut:
         cards=[card_out(e) for e in entries],
         decklist=format_decklist(entries),
         validation=validation,
+        tags=tags,
+        archetype=archetype,
+        overview=overview,
     )
 
 
@@ -158,7 +193,14 @@ async def _editable(session: AsyncSession, deck_id: uuid.UUID, token: str | None
 async def create_deck(data: DeckInput, session: Session) -> DeckCreated:
     entries = await _entries_from_input(session, data)
     token, token_hash = new_edit_token()
-    deck = Deck(name=data.name, format=data.format, notes=data.notes, edit_token_hash=token_hash)
+    deck = Deck(
+        name=data.name,
+        format=data.format,
+        notes=data.notes,
+        edit_token_hash=token_hash,
+        tags=[t.model_dump() for t in data.tags or []],
+        archetype=data.archetype,
+    )
     set_cards(deck, entries)
     session.add(deck)
     await session.commit()
@@ -206,6 +248,10 @@ async def update_deck(
     deck = await _editable(session, deck_id, edit_token)
     entries = await _entries_from_input(session, data)
     deck.name, deck.format, deck.notes = data.name, data.format, data.notes
+    if data.tags is not None:
+        deck.tags = [t.model_dump() for t in data.tags]
+    if data.archetype is not None:
+        deck.archetype = data.archetype
     set_cards(deck, entries)
     await session.commit()
     await session.refresh(deck)

@@ -174,5 +174,39 @@
       "unknown_format": "Unbekanntes Format.",
       "generic": "Etwas ist schiefgelaufen. Bitte versuche es erneut."
     }
+  },
+  "plan": {
+    "heading": "Spielplan",
+    "inferred": "aus den Karten erkannt",
+    "phases": {
+      "early": "Frühes Spiel (Züge 1–2)",
+      "mid": "Mittleres Spiel (Züge 3–4)",
+      "late": "Spätes Spiel (ab Zug 5)"
+    },
+    "phaseText": {
+      "aggro": {
+        "early": "Starte schnell mit {{cards}}.",
+        "mid": "Halte den Druck hoch mit {{cards}} und greife jede Runde an.",
+        "late": "Beende das Spiel mit {{cards}}, bevor der Gegner sich stabilisiert."
+      },
+      "midrange": {
+        "early": "Entwickle dich mit {{cards}} und tausche, wo es dir hilft.",
+        "mid": "Übernimm das Spielfeld mit {{cards}}.",
+        "late": "Bring das Spiel nach Hause mit {{cards}}."
+      },
+      "control": {
+        "early": "Überlebe und beantworte Bedrohungen mit {{cards}}.",
+        "mid": "Antworte weiter und fülle deine Hand auf mit {{cards}}.",
+        "late": "Wenn das Spielfeld unter Kontrolle ist, gewinne mit {{cards}}."
+      }
+    },
+    "keyCards": "Schlüsselkarten",
+    "interaction": "Interaktion",
+    "mulligan": "Starthand",
+    "mulliganText": "Mit {{lands}} Ländern behältst du Hände mit {{min}} bis {{max}} Ländern und einem frühen Spielzug.",
+    "synergies": "Synergien",
+    "members": "Dazu gehören: {{cards}}.",
+    "enablers": "Ermöglicht durch: {{cards}}.",
+    "payoffs": "Davon profitieren: {{cards}}."
   }
 }

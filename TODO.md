@@ -33,8 +33,8 @@
 - [x] Theme matching and card scoring
 - [x] Deck building rules engine (60-card formats)
 - [x] Deck variants (2 to 3 per request)
-- [ ] Deck overview page
-- [ ] Game plan and synergy section
+- [x] Deck overview page
+- [x] Game plan and synergy section
 - [ ] Optional Claude API integration (`ANTHROPIC_API_KEY`) for themes and game plan text
 - [ ] Exports: .txt, .dec, .cod, .dek, CSV, Moxfield/Archidekt
 - [ ] Open game: host creates game, join code and share link

@@ -202,3 +202,42 @@ async def test_build_api_errors(client: TestClient) -> None:
         "/api/builder/decks", json={"tags": [{"kind": "type", "value": "Goblin"}], "format": "x"}
     )
     assert unknown.json()["detail"] == {"code": "unknown_format"}
+
+
+async def test_saved_deck_keeps_tags_and_shows_overview(client: TestClient) -> None:
+    built = client.post(
+        "/api/builder/decks",
+        json={
+            "tags": [{"kind": "type", "value": "Goblin"}],
+            "format": "modern",
+            "archetypes": ["aggro"],
+        },
+    ).json()
+    variant = built["variants"][0]
+    overview = variant["overview"]
+    assert overview["archetype"] == "aggro"
+    assert overview["lands"] == 21
+    assert overview["synergies"][0]["payoffs"] == ["Goblin Lord"]
+    assert 2 <= overview["keep_lands_min"] <= overview["keep_lands_max"] <= 5
+
+    created = client.post(
+        "/api/decks",
+        json={
+            "name": "Goblins",
+            "format": "modern",
+            "cards": [{"name": c["name"], "quantity": c["quantity"]} for c in variant["cards"]],
+            "tags": [{"kind": "type", "value": "Goblin"}],
+            "archetype": "aggro",
+        },
+    ).json()
+    assert created["tags"] == [{"kind": "type", "value": "Goblin"}]
+    assert created["overview"]["synergies"][0]["value"] == "Goblin"
+    assert created["overview"]["early"]
+    # An update without tags keeps them.
+    updated = client.put(
+        f"/api/decks/{created['id']}",
+        headers={"X-Edit-Token": created["edit_token"]},
+        json={"name": "Goblins 2", "format": "modern", "decklist": created["decklist"]},
+    ).json()
+    assert updated["tags"] == created["tags"]
+    assert updated["archetype"] == "aggro"

@@ -7,6 +7,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.builder.analysis import Overview, analyze
 from app.builder.build import ARCHETYPES, Archetype, BuiltDeck, bucket, build_decks
 from app.builder.roles import Function
 from app.db import get_session
@@ -59,6 +60,7 @@ class Variant(BaseModel):
     cards: list[BuiltCard]
     stats: DeckStats
     validation: Validation
+    overview: Overview
 
 
 class BuildResult(BaseModel):
@@ -177,6 +179,17 @@ async def build(session: Session, request: BuildRequest) -> BuildResult:
                 cards=_cards(deck, basic_cards),
                 stats=_stats(deck),
                 validation=await _validate(session, deck, rules),
+                overview=analyze(
+                    [(p.card, p.quantity) for p in deck.picks]
+                    + [
+                        (index.by_name[name], n)
+                        for name, n in deck.basics.items()
+                        if name in index.by_name
+                    ],
+                    tags,
+                    themes,
+                    deck.archetype,
+                ),
             )
             for deck in decks
         ],

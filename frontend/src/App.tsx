@@ -1,20 +1,20 @@
-import { useEffect, useState } from "react";
-import { useTranslation } from "react-i18next";
-import { BrowserRouter, Link, Route, Routes } from "react-router";
-import { type Health, getJson } from "./api";
-import DeckPage from "./pages/DeckPage";
-import HomePage from "./pages/HomePage";
+import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { BrowserRouter, Link, Route, Routes } from 'react-router'
+import { type Health, getJson } from './api'
+import DeckPage from './pages/DeckPage'
+import HomePage from './pages/HomePage'
 
 export default function App() {
-  const { t } = useTranslation();
-  const [health, setHealth] = useState<Health | null>(null);
-  const [failed, setFailed] = useState(false);
+  const { t } = useTranslation()
+  const [health, setHealth] = useState<Health | null>(null)
+  const [failed, setFailed] = useState(false)
 
   useEffect(() => {
-    getJson<Health>("/api/health")
+    getJson<Health>('/api/health')
       .then(setHealth)
-      .catch(() => setFailed(true));
-  }, []);
+      .catch(() => setFailed(true))
+  }, [])
 
   return (
     <BrowserRouter>
@@ -22,7 +22,7 @@ export default function App() {
         <main>
           <h1>
             <Link to="/" className="home-link">
-              {t("app.title")}
+              {t('app.title')}
             </Link>
           </h1>
           <Routes>
@@ -32,20 +32,20 @@ export default function App() {
           </Routes>
           <p className="status">
             {health
-              ? t("app.status", {
+              ? t('app.status', {
                   status: health.status,
                   version: health.version,
                 })
               : failed
-                ? t("app.statusUnknown")
+                ? t('app.statusUnknown')
                 : null}
           </p>
         </main>
         <footer>
-          <p>{t("footer.fanContent")}</p>
-          <p>{t("footer.sources")}</p>
+          <p>{t('footer.fanContent')}</p>
+          <p>{t('footer.sources')}</p>
         </footer>
       </div>
     </BrowserRouter>
-  );
+  )
 }
