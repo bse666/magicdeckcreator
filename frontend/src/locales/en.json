@@ -225,8 +225,6 @@
   },
   "exports": {
     "heading": "Export",
-    "format": "Format",
-    "download": "Download",
     "formats": {
       "arena": "MTG Arena (.txt)",
       "txt": "Plain text (.txt)",
