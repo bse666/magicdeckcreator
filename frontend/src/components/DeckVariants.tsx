@@ -1,12 +1,13 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
-import { type BuildResult, type Tag, type Variant } from '../api'
+import { type BuildResult, type BuiltCard, type Tag, type Variant } from '../api'
 import { useCardImages } from '../cardImages'
 import { createDeck } from '../createDeck'
 import CardGroups from './CardGroups'
 import CardName from './CardName'
 import GamePlan, { Curve } from './GamePlan'
+import SwapCard from './SwapCard'
 
 function VariantView({ variant, tagLabel, format, tags }: Props & { variant: Variant }) {
   const { t } = useTranslation()
@@ -14,7 +15,9 @@ function VariantView({ variant, tagLabel, format, tags }: Props & { variant: Var
   const [saving, setSaving] = useState(false)
   const [failed, setFailed] = useState(false)
   const stats = variant.stats
-  const commander = variant.cards.find((c) => c.board === 'commander')
+  const [cards, setCards] = useState<BuiltCard[]>(variant.cards)
+  const edited = cards !== variant.cards
+  const commander = cards.find((c) => c.board === 'commander')
   const commanderImages = useCardImages(commander ? [commander.name] : [])
 
   async function save() {
@@ -28,7 +31,7 @@ function VariantView({ variant, tagLabel, format, tags }: Props & { variant: Var
         }),
         format,
         notes: '',
-        cards: variant.cards.map(({ name, quantity, board }) => ({
+        cards: cards.map(({ name, quantity, board }) => ({
           name,
           quantity,
           board,
@@ -86,10 +89,32 @@ function VariantView({ variant, tagLabel, format, tags }: Props & { variant: Var
       {variant.validation && !variant.validation.legal && (
         <p className="not-legal">{t('builder.notLegal')}</p>
       )}
+      {edited && <p className="hint">{t('swap.edited')}</p>}
       <CardGroups
-        cards={variant.cards
+        cards={cards
           .filter((c) => c.board !== 'commander')
           .map((c) => ({ ...c, highlight: c.theme.length > 0 }))}
+        actions={(card) =>
+          card.type_line.startsWith('Basic') ? null : (
+            <SwapCard
+              key={card.name}
+              card={card.name}
+              format={format}
+              deck={cards.map((c) => c.name)}
+              tags={tags}
+              colors={variant.colors}
+              onPick={(alternative) =>
+                setCards(
+                  cards.map((c) =>
+                    c.name === card.name
+                      ? { ...c, ...alternative, quantity: c.quantity, board: c.board }
+                      : c,
+                  ),
+                )
+              }
+            />
+          )
+        }
       />
       <p className="hint">{t('builder.themeHint')}</p>
       <button type="button" className="button" disabled={saving} onClick={() => void save()}>

@@ -1,4 +1,4 @@
-import { type FormEvent, useEffect, useState } from 'react'
+import { type FormEvent, type ReactNode, useEffect, useState } from 'react'
 import { type TFunction } from 'i18next'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate, useParams } from 'react-router'
@@ -16,6 +16,7 @@ import { type CardImages, useCardImages } from '../cardImages'
 import CardName from '../components/CardName'
 import ExportLinks from '../components/ExportLinks'
 import GamePlan from '../components/GamePlan'
+import SwapCard from '../components/SwapCard'
 import { createDeck } from '../createDeck'
 import { forgetDeck, rememberDeck, tokenFor, tokenFromHash } from '../myDecks'
 
@@ -62,9 +63,11 @@ function IssueList({ issues }: { issues: Issue[] }) {
 function CardTable({
   cards,
   images,
+  actions,
 }: {
   cards: DeckCard[]
   images: Map<string, CardImages | null>
+  actions?: (card: DeckCard) => ReactNode
 }) {
   return (
     <table className="cards">
@@ -77,6 +80,7 @@ function CardTable({
             </td>
             <td>{card.mana_cost}</td>
             <td className="hint">{card.type_line}</td>
+            {actions && <td className="actions">{actions(card)}</td>}
           </tr>
         ))}
       </tbody>
@@ -182,6 +186,46 @@ function DeckEditor({ deckId }: { deckId: string | undefined }) {
     }
   }
 
+  async function swap(old: DeckCard, replacement: string) {
+    if (!deck || !token) return
+    setError(null)
+    setNotice(null)
+    const cards = deck.cards.map((c) => ({
+      name: c.board === old.board && c.name === old.name ? replacement : c.name,
+      quantity: c.quantity,
+      board: c.board,
+    }))
+    try {
+      const updated = await sendJson<Deck>(
+        `/api/decks/${deck.id}`,
+        'PUT',
+        { name: deck.name, format: deck.format, notes: deck.notes, cards },
+        token,
+      )
+      setDeck(updated)
+      setForm((current) => ({ ...current, decklist: updated.decklist }))
+      setNotice(t('swap.swapped', { old: old.name, card: replacement }))
+    } catch (caught) {
+      setError(errorMessage(t, caught))
+    }
+  }
+
+  function swapActions(card: DeckCard): ReactNode {
+    if (!deck || !token || deck.format === 'limited' || card.board === 'commander') return null
+    if ((card.type_line ?? '').startsWith('Basic')) return null
+    return (
+      <SwapCard
+        key={card.name}
+        card={card.name}
+        format={deck.format}
+        deck={deck.cards.map((c) => c.name)}
+        tags={deck.tags}
+        colors={[]}
+        onPick={(alternative) => void swap(card, alternative.name)}
+      />
+    )
+  }
+
   async function remove() {
     if (!deckId || !token || !window.confirm(t('decks.confirmDelete'))) return
     try {
@@ -243,12 +287,12 @@ function DeckEditor({ deckId }: { deckId: string | undefined }) {
             </>
           )}
           <h3>{t('decks.main')}</h3>
-          <CardTable cards={main} images={images} />
+          <CardTable cards={main} images={images} actions={swapActions} />
           <Prices cards={deck.cards} images={images} />
           {side.length > 0 && (
             <>
               <h3>{t('decks.sideboard')}</h3>
-              <CardTable cards={side} images={images} />
+              <CardTable cards={side} images={images} actions={swapActions} />
             </>
           )}
           {deck.notes && <p className="notes">{deck.notes}</p>}

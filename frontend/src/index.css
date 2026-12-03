@@ -139,3 +139,13 @@ tr.theme-card td:nth-child(2) { font-weight: 600; color: #7a4fd6; }
 .draft-build button { min-width: 1.8rem; margin-left: 0.2rem; }
 .draft-lands { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; align-items: center; margin: 1rem 0; }
 .draft-lands input { width: 3.5rem; font: inherit; }
+
+/* Swap or reroll single cards */
+.swap { position: relative; white-space: nowrap; }
+.swap button.icon { padding: 0 0.3rem; margin-left: 0.15rem; font-size: 0.85rem; background: none; border: 1px solid transparent; cursor: pointer; }
+.swap button.icon:hover, .swap button.icon:focus-visible { border-color: currentColor; border-radius: 0.25rem; }
+.swap-options { position: absolute; right: 0; z-index: 5; min-width: 16rem; margin: 0.25rem 0 0; padding: 0.4rem 0.6rem; list-style: none; background: Canvas; color: CanvasText; border: 1px solid #8884; border-radius: 0.4rem; box-shadow: 0 4px 12px #0003; white-space: normal; }
+.swap-options li { margin: 0.2rem 0; }
+.swap-options button { background: none; border: none; padding: 0; color: inherit; text-decoration: underline; cursor: pointer; }
+table.cards td.actions { width: 4.5rem; text-align: right; }
+.commander-options .chips button { cursor: pointer; }

@@ -14,6 +14,7 @@ from app.builder.build import (
     BuiltDeck,
     Pick,
     UnknownCommanderError,
+    alternatives,
     bucket,
     build_commander_decks,
     build_decks,
@@ -247,4 +248,82 @@ async def build(session: Session, request: BuildRequest) -> BuildResult:
             for deck in decks
         ],
         commander_options=options,
+    )
+
+
+class AlternativesRequest(BaseModel):
+    format: str
+    card: str = Field(min_length=1, max_length=200)
+    # Names of the cards in the deck; they are not suggested again.
+    deck: list[str] = Field(default=[], max_length=250)
+    tags: list[TagIn] = Field(default=[], max_length=5)
+    # Colors (or commander color identity) the replacement must fit in.
+    colors: list[Color] = Field(default=[], max_length=5)
+    limit: int = Field(default=8, ge=1, le=20)
+
+
+class AlternativeOut(BaseModel):
+    name: str
+    mana_cost: str | None
+    mana_value: float
+    type_line: str
+    scryfall_oracle_id: str | None
+    functions: list[Function]
+    theme: list[TagMatchOut]
+    score: float
+
+
+class AlternativesResult(BaseModel):
+    card: str
+    alternatives: list[AlternativeOut]
+
+
+@router.post("/alternatives")
+async def card_alternatives(session: Session, request: AlternativesRequest) -> AlternativesResult:
+    """Cards that could replace one card of a deck, best first."""
+    rules = get_rules(request.format)
+    if rules is None or rules.limited:
+        raise HTTPException(status_code=422, detail={"code": "unknown_format"})
+    index = await get_card_index(session)
+    target = index.by_name.get(request.card)
+    if target is None:
+        raise HTTPException(status_code=404, detail={"code": "unknown_card"})
+    themes = {t.id: t for t in load_themes().themes}
+    tags = [Tag(t.kind, t.value) for t in request.tags if t.kind != "theme" or t.value in themes]
+    colors: list[str] = list(request.colors)
+    if not colors:
+        for name in request.deck:
+            card = index.by_name.get(name)
+            colors.extend(card.color_identity if card else [])
+        colors.extend(target.color_identity)
+    found = alternatives(
+        target,
+        request.deck,
+        tags,
+        themes,
+        index.cards,
+        rules.id,
+        sorted(set(colors)),
+        request.limit,
+    )
+    return AlternativesResult(
+        card=target.name,
+        alternatives=[
+            AlternativeOut(
+                name=a.card.name,
+                mana_cost=a.card.mana_cost,
+                mana_value=a.card.mana_value,
+                type_line=a.card.type_line,
+                scryfall_oracle_id=a.card.scryfall_oracle_id,
+                functions=sorted(a.functions),
+                theme=[
+                    TagMatchOut(
+                        kind=m.tag.kind, value=m.tag.value, roles=list(m.roles), score=m.score
+                    )
+                    for m in (a.theme.matches if a.theme else ())
+                ],
+                score=a.score,
+            )
+            for a in found
+        ],
     )

@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useCardImages } from '../cardImages'
 import CardName from './CardName'
@@ -22,7 +23,14 @@ function groupOf(card: GroupedCard): Group {
 }
 
 /** Cards in columns by creatures, instants and sorceries, other spells and lands. */
-export default function CardGroups({ cards }: { cards: GroupedCard[] }) {
+export default function CardGroups<T extends GroupedCard>({
+  cards,
+  actions,
+}: {
+  cards: T[]
+  // Extra controls per card, e.g. swap buttons.
+  actions?: (card: T) => ReactNode
+}) {
   const { t } = useTranslation()
   const images = useCardImages(cards.map((c) => c.name))
   return (
@@ -43,6 +51,7 @@ export default function CardGroups({ cards }: { cards: GroupedCard[] }) {
                       <CardName name={card.name} images={images.get(card.name)} />
                     </td>
                     <td>{card.mana_cost}</td>
+                    {actions && <td className="actions">{actions(card)}</td>}
                   </tr>
                 ))}
               </tbody>
