@@ -104,3 +104,13 @@ async def test_import_and_images_endpoint(
     assert set(body) == {"Lightning Bolt", "Delver of Secrets // Insectile Aberration"}
     assert body["Lightning Bolt"]["usd"] == "1.50"
     assert json.dumps(body).count("cards.scryfall.io") == 5
+
+
+async def test_images_endpoint_returns_local_names(client: TestClient) -> None:
+    body = client.get(
+        "/api/cards/images", params=[("names", "Lightning Bolt"), ("lang", "de-DE")]
+    ).json()
+    # No Scryfall data imported here: only the German name is known.
+    assert body["Lightning Bolt"]["local_name"] == "Blitzschlag"
+    assert body["Lightning Bolt"]["normal"] is None
+    assert client.get("/api/cards/images", params={"names": "Lightning Bolt"}).json() == {}

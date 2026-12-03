@@ -11,7 +11,8 @@ build only from cards you own, test decks with sample hands and goldfish games,
 open a game and share its
 code or link to work on decks together, shuffle
 Jumpstart packs, or run a booster draft with friends (bots fill empty seats)
-and build a 40-card deck from your picks.
+and build a 40-card deck from your picks. The interface is in English and
+German, and card names are shown in your language where Scryfall has them.
 
 Status: early development. See [docs/PLAN.md](docs/PLAN.md) and
 [TODO.md](TODO.md).

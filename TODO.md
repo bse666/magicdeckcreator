@@ -60,4 +60,4 @@
 - [ ] EDHREC / MTGGoldfish data
 - [x] Share links
 - [x] Persistent card image cache (Docker volume)
-- [ ] Localized card names and UI translations
+- [x] Localized card names and UI translations

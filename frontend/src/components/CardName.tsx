@@ -7,10 +7,12 @@ import CardImage from './CardImage'
 export default function CardName({ name, images }: { name: string; images?: CardImages | null }) {
   const { t } = useTranslation()
   const [broken, setBroken] = useState(false)
-  if (!images?.normal || broken) return <>{name}</>
+  const local = images?.local_name && images.local_name !== name ? images.local_name : null
+  const label = local ? <span title={name}>{local}</span> : name
+  if (!images?.normal || broken) return <>{label}</>
   return (
     <span className="card-name" tabIndex={0}>
-      {name}
+      {label}
       <span className="card-preview" role="tooltip">
         <img
           src={images.normal}
