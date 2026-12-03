@@ -4,6 +4,15 @@ import { type FormatDetails, type FormatList, getJson } from '../api'
 
 function RuleList({ format }: { format: FormatDetails }) {
   const { t } = useTranslation()
+  if (format.commander) {
+    return (
+      <ul className="rules">
+        <li>{t('formats.commanderDeck', { count: format.min_main_deck })}</li>
+        <li>{t('formats.commanderSingleton')}</li>
+        <li>{t('formats.commanderIdentity')}</li>
+      </ul>
+    )
+  }
   return (
     <ul className="rules">
       <li>{t('formats.minMainDeck', { count: format.min_main_deck })}</li>
@@ -113,6 +122,10 @@ export default function FormatPicker({ value, onChange }: Props) {
             {' · '}
             <a href={data.banned_list_url} target="_blank" rel="noreferrer">
               {t('formats.bannedList')}
+            </a>
+            {' · '}
+            <a href={data.tournament_rules_url} target="_blank" rel="noreferrer">
+              {t('formats.tournamentRules')}
             </a>
           </p>
         </div>

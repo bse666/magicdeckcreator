@@ -233,13 +233,14 @@ export default function ThemeFinder({ format }: Props) {
   const builtShown = build?.key === key ? build : null
   const tagLabel = tags.map((tag) => label(tag)).join(', ')
 
-  async function buildDecks() {
+  async function buildDecks(commander?: string) {
     setBuilding(true)
     try {
       const data = await sendJson<BuildResult>('/api/builder/decks', 'POST', {
         tags: request.tags,
         format,
         colors: request.colors,
+        commander: commander ?? null,
       })
       setBuild({ key, data })
     } catch (error) {
@@ -328,6 +329,8 @@ export default function ThemeFinder({ format }: Props) {
           tagLabel={tagLabel}
           format={format}
           tags={request.tags}
+          busy={building}
+          onCommander={(name) => void buildDecks(name)}
         />
       )}
       {shown?.data === null && <p role="alert">{t('decks.errors.generic')}</p>}

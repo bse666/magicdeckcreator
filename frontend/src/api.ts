@@ -12,6 +12,7 @@ export interface FormatDetails {
   rarity: string | null
   rotating: boolean
   official_url: string
+  commander?: boolean
   banned: string[]
   restricted: string[]
   legal_card_count: number
@@ -20,6 +21,7 @@ export interface FormatDetails {
 export interface FormatList {
   rules_updated: string
   banned_list_url: string
+  tournament_rules_url: string
   formats: FormatDetails[]
 }
 
@@ -32,7 +34,7 @@ export async function getJson<T>(url: string): Promise<T> {
 export interface DeckCard {
   name: string
   quantity: number
-  board: 'main' | 'side'
+  board: 'main' | 'side' | 'commander'
   mana_cost: string | null
   mana_value: number | null
   type_line: string | null
@@ -166,7 +168,7 @@ export type Archetype = 'aggro' | 'midrange' | 'control'
 export interface BuiltCard {
   name: string
   quantity: number
-  board: 'main' | 'side'
+  board: 'main' | 'side' | 'commander'
   mana_cost: string | null
   mana_value: number
   type_line: string
@@ -194,10 +196,19 @@ export interface Variant {
   overview: Overview
 }
 
+export interface CommanderOption {
+  name: string
+  mana_cost: string | null
+  type_line: string
+  color_identity: string[]
+  scryfall_oracle_id: string | null
+}
+
 export interface BuildResult {
   format: string
   colors: string[]
   variants: Variant[]
+  commander_options: CommanderOption[]
 }
 
 export interface Synergy extends Tag {

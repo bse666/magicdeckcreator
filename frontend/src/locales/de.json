@@ -28,11 +28,17 @@
       "modern": "Editionen ab Eighth Edition (2003) plus Modern-Horizons-Editionen. Rotiert nicht.",
       "legacy": "Karten aus der gesamten Geschichte von Magic, mit Bannliste.",
       "vintage": "Karten aus der gesamten Geschichte von Magic; die stärksten Karten sind auf ein Exemplar beschränkt.",
-      "pauper": "Karten aus der gesamten Geschichte von Magic, die als Common gedruckt wurden."
+      "pauper": "Karten aus der gesamten Geschichte von Magic, die als Common gedruckt wurden.",
+      "commander": "Decks mit 100 Einzelkarten unter Führung einer legendären Kreatur, meist zu viert gespielt. Karten aus der ganzen Geschichte von Magic."
     },
     "names": {
-      "limited": "Limited (Draft)"
-    }
+      "limited": "Limited (Draft)",
+      "commander": "Commander"
+    },
+    "commanderDeck": "Genau {{count}} Karten einschließlich des Kommandanten",
+    "commanderSingleton": "Jede Karte nur einmal (außer Standardländern)",
+    "commanderIdentity": "Nur Karten innerhalb der Farbidentität des Kommandanten",
+    "tournamentRules": "Turnierregeln"
   },
   "decks": {
     "myDecks": "Meine Decks",
@@ -66,7 +72,14 @@
       "banned": "{{card}} ist gebannt.",
       "restricted": "{{card}} ist auf {{limit}} Exemplar beschränkt ({{count}} im Deck).",
       "not_legal": "{{card}} ist in diesem Format nicht legal.",
-      "too_many_copies": "{{card}}: {{count}} Exemplare, höchstens {{limit}} erlaubt."
+      "too_many_copies": "{{card}}: {{count}} Exemplare, höchstens {{limit}} erlaubt.",
+      "main_too_large": "Das Deck hat {{count}} Karten; genau {{limit}} sind nötig.",
+      "no_commander": "Das Deck braucht einen Kommandanten (Abschnitt „Commander“ in der Deckliste).",
+      "too_many_commanders": "{{count}} Kommandanten; höchstens {{limit}} sind erlaubt.",
+      "invalid_commander": "{{card}} kann kein Kommandant sein.",
+      "invalid_commander_pair": "Diese beiden Kommandanten können kein Deck gemeinsam anführen.",
+      "commander_not_allowed": "Nur Commander-Decks haben einen Kommandanten.",
+      "outside_color_identity": "{{card}} liegt außerhalb der Farbidentität des Kommandanten."
     },
     "errors": {
       "unknown_cards": "Unbekannte Karten: {{cards}}",
@@ -76,7 +89,8 @@
       "deck_not_found": "Dieses Deck gibt es nicht (mehr).",
       "edit_token_invalid": "Der Bearbeitungslink passt nicht zu diesem Deck.",
       "generic": "Etwas ist schiefgelaufen. Bitte versuche es noch einmal."
-    }
+    },
+    "commander": "Kommandant"
   },
   "themes": {
     "heading": "Themen und Tags",
@@ -175,8 +189,12 @@
     "errors": {
       "no_cards": "In diesem Format passen keine Karten zu diesen Tags.",
       "unknown_format": "Unbekanntes Format.",
-      "generic": "Etwas ist schiefgelaufen. Bitte versuche es erneut."
-    }
+      "generic": "Etwas ist schiefgelaufen. Bitte versuche es erneut.",
+      "unknown_commander": "Diese Karte kann in diesem Format kein Kommandant sein."
+    },
+    "commander": "Kommandant",
+    "otherCommanders": "Weitere Kommandanten für diese Tags",
+    "useCommander": "Mit {{name}} bauen"
   },
   "plan": {
     "heading": "Spielplan",
