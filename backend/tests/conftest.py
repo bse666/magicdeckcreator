@@ -12,6 +12,7 @@ import pytest
 os.environ.setdefault("CARD_IMPORT_ON_START", "false")
 os.environ.setdefault("CARD_REFRESH_DAYS", "0")
 os.environ.setdefault("GAME_EXPIRY_DAYS", "0")
+os.environ.setdefault("IMAGE_CACHE", "false")
 TEST_DATABASE_URL = os.environ.get("TEST_DATABASE_URL")
 if TEST_DATABASE_URL:
     os.environ["DATABASE_URL"] = TEST_DATABASE_URL

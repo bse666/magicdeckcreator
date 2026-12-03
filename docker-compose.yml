@@ -17,6 +17,12 @@ services:
       SCRYFALL_IMPORT: ${SCRYFALL_IMPORT:-true}
       JUMPSTART_IMPORT: ${JUMPSTART_IMPORT:-true}
       GAME_EXPIRY_DAYS: ${GAME_EXPIRY_DAYS:-30}
+      IMAGE_CACHE: ${IMAGE_CACHE:-true}
+      IMAGE_CACHE_MAX_MB: ${IMAGE_CACHE_MAX_MB:-4096}
+      IMAGE_CACHE_MAX_AGE_DAYS: ${IMAGE_CACHE_MAX_AGE_DAYS:-0}
+    volumes:
+      # Card images stay here across restarts and image updates.
+      - image-cache:/data/images
     depends_on:
       db:
         condition: service_healthy
@@ -38,3 +44,4 @@ services:
 
 volumes:
   db-data:
+  image-cache:
