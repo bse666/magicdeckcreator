@@ -23,7 +23,9 @@ JPEG = b"\xff\xd8\xff" + b"x" * 1000
 URL = "https://cards.scryfall.io/normal/front/a/b/bolt.jpg?1"
 
 
-def image_transport(calls: list[str], status: int = 200, media: str = "image/jpeg"):
+def image_transport(
+    calls: list[str], status: int = 200, media: str = "image/jpeg"
+) -> httpx.MockTransport:
     def handler(request: httpx.Request) -> httpx.Response:
         calls.append(str(request.url))
         assert request.headers["user-agent"].startswith("MagicDeckCreator/")
