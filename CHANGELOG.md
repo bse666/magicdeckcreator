@@ -6,6 +6,17 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.23.1] - 2026-12-03
+
+### Fixed
+- Mulligan in the sample hand: after a mulligan you now pick the cards to put
+  on the bottom of the library (London mulligan) by clicking them; before,
+  the hand stayed at seven cards. Drawing waits until they are chosen.
+- Saving a deck after a draft: the deck is saved into the draft's game (it
+  used the game last opened in this browser, or none), the deck page confirms
+  it, the draft page links to the saved deck, the button shows that it is
+  saving, and errors name the problem.
+
 ## [0.23.0] - 2026-12-03
 
 ### Added

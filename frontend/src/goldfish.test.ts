@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { goldfish, isLand, keepable, library, seeded, shuffle } from './goldfish'
+import { goldfish, handAfterMulligan, isLand, keepable, library, seeded, shuffle } from './goldfish'
 
 const deck = library([
   { name: 'Mountain', quantity: 24, mana_value: 0, type_line: 'Basic Land — Mountain' },
@@ -43,5 +43,15 @@ describe('goldfish', () => {
       expect(turn.manaUsed).toBeLessThanOrEqual(turn.manaAvailable + 1e-9)
     }
     expect(goldfish(deck, 0).keepRate).toBe(0)
+  })
+
+  it('puts chosen cards on the bottom after a London mulligan', () => {
+    const order = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i']
+    const names = (drawn: number, bottom: number[]) =>
+      handAfterMulligan(order, drawn, bottom).map(({ card }) => card)
+    expect(names(7, [])).toHaveLength(7)
+    expect(names(7, [1, 4])).toEqual(['a', 'c', 'd', 'f', 'g'])
+    expect(names(8, [1, 4])).toEqual(['a', 'c', 'd', 'f', 'g', 'h'])
+    expect(handAfterMulligan(order, 7, [2])[2].position).toBe(3)
   })
 })

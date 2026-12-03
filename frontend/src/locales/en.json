@@ -102,7 +102,8 @@
       "edit_token_invalid": "The edit link is not valid for this deck.",
       "generic": "Something went wrong. Please try again."
     },
-    "commander": "Commander"
+    "commander": "Commander",
+    "created": "Deck saved. Copy the edit link below to change it later on another device."
   },
   "themes": {
     "heading": "Themes and tags",
@@ -510,7 +511,10 @@
       "counter": "Counterspell",
       "draw": "Card draw",
       "ramp": "Ramp"
-    }
+    },
+    "savingDeck": "Saving…",
+    "savedDeck": "You saved a deck from this draft.",
+    "openDeck": "Open deck"
   },
   "swap": {
     "choose": "Swap {{card}} for a similar card",
@@ -524,9 +528,7 @@
     "draw": "Draw a sample hand",
     "mulligan": "Mulligan to {{count}}",
     "drawCard": "Draw a card",
-    "handInfo": "{{count}} cards, {{lands}} lands.",
-    "bottom_one": "After a mulligan, put {{count}} card on the bottom.",
-    "bottom_other": "After a mulligan, put {{count}} cards on the bottom.",
+    "handInfo": "{{count}} cards, lands: {{lands}}.",
     "goldfish": "Play {{count}} test games",
     "goldfishHint": "Test games without an opponent: one land per turn, then the most expensive spells you can pay for (colors are ignored). On the play, without mulligans.",
     "keepRate": "Keepable opening hands (2–5 lands): {{value}}.",
@@ -535,7 +537,10 @@
     "onCurve": "Land drop made",
     "lands": "Lands",
     "manaUsed": "Mana used",
-    "spells": "Spells cast"
+    "spells": "Spells cast",
+    "chooseBottom_one": "Click {{count}} card to put it on the bottom of the library.",
+    "chooseBottom_other": "Click {{count}} cards to put them on the bottom of the library.",
+    "putOnBottom": "Put {{name}} on the bottom"
   },
   "collections": {
     "heading": "My collections",
