@@ -410,5 +410,23 @@
     "none": "No similar cards found.",
     "edited": "You swapped cards: statistics and game plan show the original build. The saved deck is checked again.",
     "swapped": "Swapped {{old}} for {{card}}."
+  },
+  "playtest": {
+    "heading": "Test the deck",
+    "draw": "Draw a sample hand",
+    "mulligan": "Mulligan to {{count}}",
+    "drawCard": "Draw a card",
+    "handInfo": "{{count}} cards, {{lands}} lands.",
+    "bottom_one": "After a mulligan, put {{count}} card on the bottom.",
+    "bottom_other": "After a mulligan, put {{count}} cards on the bottom.",
+    "goldfish": "Play {{count}} test games",
+    "goldfishHint": "Test games without an opponent: one land per turn, then the most expensive spells you can pay for (colors are ignored). On the play, without mulligans.",
+    "keepRate": "Keepable opening hands (2–5 lands): {{value}}.",
+    "landsInHand": "Average lands in the opening hand: {{value}}.",
+    "turn": "Turn",
+    "onCurve": "Land drop made",
+    "lands": "Lands",
+    "manaUsed": "Mana used",
+    "spells": "Spells cast"
   }
 }

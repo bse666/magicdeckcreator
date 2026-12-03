@@ -16,6 +16,7 @@ import { type CardImages, useCardImages } from '../cardImages'
 import CardName from '../components/CardName'
 import ExportLinks from '../components/ExportLinks'
 import GamePlan from '../components/GamePlan'
+import Playtest from '../components/Playtest'
 import SwapCard from '../components/SwapCard'
 import { createDeck } from '../createDeck'
 import { forgetDeck, rememberDeck, tokenFor, tokenFromHash } from '../myDecks'
@@ -295,6 +296,7 @@ function DeckEditor({ deckId }: { deckId: string | undefined }) {
               <CardTable cards={side} images={images} actions={swapActions} />
             </>
           )}
+          <Playtest entries={main} />
           {deck.notes && <p className="notes">{deck.notes}</p>}
           <p className="links">
             {viewLink && (
