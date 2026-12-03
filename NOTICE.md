@@ -20,6 +20,9 @@ This project is not produced by or endorsed by Scryfall. Following the
 - Scryfall data is never placed behind a paywall.
 - API requests send a descriptive User-Agent and respect the rate limits;
   bulk data files are preferred over per-card requests.
+- Card images are cached on the server (unchanged files from Scryfall's image
+  server, fetched once on first view, a few at a time) so each image is
+  downloaded only once.
 
 ## MTGJSON
 

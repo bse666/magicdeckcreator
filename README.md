@@ -26,7 +26,13 @@ The app is then available at http://localhost:8000. On first start it
 applies the database migrations and imports the card data from MTGJSON
 (a few minutes); afterwards it checks for new card data every 30 days (`CARD_REFRESH_DAYS`).
 Card images and prices come from Scryfall's bulk data in the same run
-(`SCRYFALL_IMPORT=false` skips it).
+(`SCRYFALL_IMPORT=false` skips it). Each image is downloaded from Scryfall once,
+on first view, and kept in the `image-cache` volume, so it survives restarts and
+updates. `IMAGE_CACHE_MAX_MB` (default 4096) limits its size, dropping the least
+recently viewed images first. `IMAGE_CACHE_MAX_AGE_DAYS` removes images not viewed
+for that many days (0 keeps them). `IMAGE_CACHE=false` links to Scryfall directly.
+If you mount a host folder instead of the named volume, it must be writable by
+user id 1000. Otherwise the app falls back to Scryfall links and logs a warning.
 Open games (join by code or link, no accounts) are deleted after 30 days without activity
 (`GAME_EXPIRY_DAYS`); decks built in them stay available through their links. Player
 cookies are signed with `SECRET_KEY`, so keep it secret and stable.
@@ -39,6 +45,7 @@ docker compose pull
 docker compose up -d
 ```
 
+The database and the image cache live in named volumes and are kept across updates.
 Set `MDC_VERSION` in `.env` to pin a specific release instead of `latest`.
 Releases are listed on the
 [releases page](https://github.com/bse666/magicdeckcreator/releases).

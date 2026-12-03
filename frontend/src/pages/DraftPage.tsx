@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Link, useNavigate, useParams } from 'react-router'
 import { type Draft, type DraftCard, errorCode, getJson, sendJson } from '../api'
 import { useCardImages } from '../cardImages'
+import CardImage from '../components/CardImage'
 import CardName from '../components/CardName'
 import { createDeck } from '../createDeck'
 
@@ -226,15 +227,19 @@ function Picking({
               return (
                 <li key={`${card.name}-${i}`}>
                   <button type="button" disabled={busy} onClick={() => void pick(card.name)}>
-                    {image?.normal ? (
-                      <img src={image.normal} alt={card.name} width={146} height={204} />
-                    ) : (
-                      <span className="draft-card-text">
-                        <strong>{card.name}</strong>
-                        <span>{card.mana_cost}</span>
-                        <span>{card.type_line}</span>
-                      </span>
-                    )}
+                    <CardImage
+                      src={image?.normal}
+                      alt={card.name}
+                      width={146}
+                      height={204}
+                      fallback={
+                        <span className="draft-card-text">
+                          <strong>{card.name}</strong>
+                          <span>{card.mana_cost}</span>
+                          <span>{card.type_line}</span>
+                        </span>
+                      }
+                    />
                     <span className={`rarity rarity-${card.rarity}`}>
                       {t(`draft.rarity.${card.rarity}`, { defaultValue: card.rarity })}
                     </span>

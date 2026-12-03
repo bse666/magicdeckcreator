@@ -1,6 +1,6 @@
 [project]
 name = "magicdeckcreator"
-version = "0.13.0"
+version = "0.14.0"
 description = "Build Magic: The Gathering decks from themes and tags."
 readme = "../README.md"
 license = "MIT"

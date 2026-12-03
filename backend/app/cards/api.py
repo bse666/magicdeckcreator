@@ -1,13 +1,15 @@
 """HTTP API for card data."""
 
 from datetime import datetime
-from typing import Annotated
+from typing import Annotated, Literal
 
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, HTTPException, Path, Query, Request
+from fastapi.responses import FileResponse
 from pydantic import BaseModel
 from sqlalchemy import case, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.cards.image_cache import ImageCache, ImageFetchError
 from app.cards.importer import latest_import
 from app.cards.models import Card, ScryfallCard
 from app.db import get_session
@@ -95,8 +97,26 @@ class CardImages(BaseModel):
     tix: str | None
 
 
+ImageKind = Literal["small", "normal", "back"]
+CACHE_SECONDS = 7 * 86400
+
+
+def _image_cache(request: Request) -> ImageCache | None:
+    cache: ImageCache | None = getattr(request.app.state, "image_cache", None)
+    return cache
+
+
+def _source(extra: ScryfallCard, kind: ImageKind) -> str | None:
+    return {
+        "small": extra.image_small,
+        "normal": extra.image_normal,
+        "back": extra.back_image_normal,
+    }[kind]
+
+
 @router.get("/images")
 async def card_images(
+    request: Request,
     session: Session,
     names: Annotated[list[str], Query(max_length=250)],
 ) -> dict[str, CardImages]:
@@ -109,11 +129,19 @@ async def card_images(
         .join(ScryfallCard, ScryfallCard.oracle_id == Card.scryfall_oracle_id)
         .where(Card.name.in_(wanted))
     )
+    cached = _image_cache(request) is not None
+
+    def link(extra: ScryfallCard, kind: ImageKind) -> str | None:
+        source = _source(extra, kind)
+        if source is None or not cached:
+            return source
+        return f"/api/cards/images/{extra.oracle_id}/{kind}"
+
     return {
         name: CardImages(
-            small=extra.image_small,
-            normal=extra.image_normal,
-            back=extra.back_image_normal,
+            small=link(extra, "small"),
+            normal=link(extra, "normal"),
+            back=link(extra, "back"),
             scryfall_uri=extra.scryfall_uri,
             usd=extra.price_usd,
             eur=extra.price_eur,
@@ -121,3 +149,29 @@ async def card_images(
         )
         for name, extra in rows
     }
+
+
+@router.get("/images/{oracle_id}/{kind}", response_class=FileResponse)
+async def card_image(
+    request: Request,
+    session: Session,
+    oracle_id: Annotated[str, Path(pattern=r"^[0-9a-f-]{36}$")],
+    kind: ImageKind,
+) -> FileResponse:
+    """A card image from the local cache, fetched from Scryfall on first use."""
+    cache = _image_cache(request)
+    extra = await session.get(ScryfallCard, oracle_id)
+    source = _source(extra, kind) if extra else None
+    # Give the database connection back before a possibly slow download.
+    await session.close()
+    if cache is None or source is None:
+        raise HTTPException(status_code=404, detail={"code": "image_not_found"})
+    try:
+        image = await cache.get(source)
+    except ImageFetchError as error:
+        raise HTTPException(status_code=502, detail={"code": "image_unavailable"}) from error
+    return FileResponse(
+        image.path,
+        media_type=image.media_type,
+        headers={"Cache-Control": f"public, max-age={CACHE_SECONDS}"},
+    )

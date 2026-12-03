@@ -10,7 +10,7 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
     app_name: str = "MagicDeckCreator"
-    app_version: str = "0.13.0"
+    app_version: str = "0.14.0"
     project_url: str = "https://github.com/bse666/magicdeckcreator"
     database_url: str = "postgresql+asyncpg://mdc:mdc@localhost:5432/mdc"
     secret_key: str = "change-me"
@@ -29,6 +29,13 @@ class Settings(BaseSettings):
     scryfall_import: bool = True
     # Jumpstart pack lists from MTGJSON deck data; set JUMPSTART_IMPORT=false to skip.
     jumpstart_import: bool = True
+    # Keep card images on local disk (a Docker volume) instead of linking to Scryfall.
+    image_cache: bool = True
+    image_cache_dir: Path = Path(__file__).resolve().parent.parent / "image-cache"
+    # Size limit in MB (least recently used images go first); 0 means no limit.
+    image_cache_max_mb: int = 4096
+    # Delete images not requested for this many days; 0 keeps them.
+    image_cache_max_age_days: float = 0
     scryfall_bulk_url: str = "https://api.scryfall.com/bulk-data/oracle-cards"
     # Import card data when the app starts (skipped if the stored version is current).
     card_import_on_start: bool = True
