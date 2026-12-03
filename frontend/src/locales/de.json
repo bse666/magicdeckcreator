@@ -458,7 +458,7 @@
     "start": "Draft starten",
     "starting": "Booster werden geöffnet…",
     "waitForHost": "Der Draft beginnt, sobald der Gastgeber die Booster öffnet.",
-    "roundInfo": "Booster {{round}} von {{rounds}} · Pick {{pick}}",
+    "roundInfo": "Booster {{round}} von {{rounds}} · Pick {{pick}} von {{total}}",
     "seatInfo_one": "{{count}} Booster wartet",
     "seatInfo_other": "{{count}} Booster warten",
     "choose_one": "Wähle eine Karte ({{count}} übrig)",
@@ -502,7 +502,11 @@
     },
     "savingDeck": "Speichert …",
     "savedDeck": "Du hast aus diesem Draft ein Deck gespeichert.",
-    "openDeck": "Deck öffnen"
+    "openDeck": "Deck öffnen",
+    "goal": "Du wählst {{total}} Karten. Danach baust du ein Deck aus mindestens {{size}} Karten: etwa {{spells}} deiner Picks plus etwa {{lands}} Standardländer, die es gratis dazu gibt.",
+    "deckParts": "{{spells}} aus deinen Picks, {{lands}} Standardländer.",
+    "missing_one": "Es fehlt noch {{count}} Karte.",
+    "missing_other": "Es fehlen noch {{count}} Karten."
   },
   "swap": {
     "choose": "{{card}} gegen eine ähnliche Karte tauschen",

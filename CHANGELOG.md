@@ -17,6 +17,12 @@ and the project uses [Semantic Versioning](https://semver.org/).
   it, the draft page links to the saved deck, the button shows that it is
   saving, and errors name the problem.
 
+### Changed
+- Draft: the pick counter shows the total ("pick 5 of 42"), a line explains
+  the goal (pick all cards, then build at least 40 cards from about 23 picks
+  and 17 free basic lands), and deck building shows picks, lands and how many
+  cards are still missing.
+
 ## [0.23.0] - 2026-12-03
 
 ### Added

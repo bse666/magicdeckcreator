@@ -271,6 +271,15 @@ function Picking({
           round: draft.round,
           rounds: draft.rounds,
           pick: draft.pool.length + 1,
+          total: draft.total_picks,
+        })}
+      </p>
+      <p className="hint">
+        {t('draft.goal', {
+          total: draft.total_picks,
+          size: DECK_SIZE,
+          spells: DECK_SIZE - LANDS,
+          lands: LANDS,
         })}
       </p>
       <ul className="draft-seats">
@@ -401,7 +410,11 @@ function DeckBuilder({ draft }: { draft: Draft }) {
       )}
       <p className="hint">{t('draft.buildHint', { size: DECK_SIZE, lands: LANDS })}</p>
       <p>
-        <strong>{t('draft.deckCount', { count: total, size: DECK_SIZE })}</strong>
+        <strong>{t('draft.deckCount', { count: total, size: DECK_SIZE })}</strong>{' '}
+        <span className="hint">
+          {t('draft.deckParts', { spells: mainCards.length, lands: landCount })}
+          {total < DECK_SIZE && ` ${t('draft.missing', { count: DECK_SIZE - total })}`}
+        </span>
       </p>
       <table className="cards draft-build">
         <tbody>

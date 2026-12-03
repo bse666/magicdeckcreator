@@ -470,7 +470,7 @@
     "start": "Start draft",
     "starting": "Opening packs…",
     "waitForHost": "The draft starts when the host opens the packs.",
-    "roundInfo": "Pack {{round}} of {{rounds}} · pick {{pick}}",
+    "roundInfo": "Pack {{round}} of {{rounds}} · pick {{pick}} of {{total}}",
     "seatInfo_one": "{{count}} pack waiting",
     "seatInfo_other": "{{count}} packs waiting",
     "choose_one": "Pick a card ({{count}} left)",
@@ -514,7 +514,11 @@
     },
     "savingDeck": "Saving…",
     "savedDeck": "You saved a deck from this draft.",
-    "openDeck": "Open deck"
+    "openDeck": "Open deck",
+    "goal": "You pick {{total}} cards. Then you build a deck of at least {{size}} cards: about {{spells}} of your picks plus about {{lands}} basic lands, which are free.",
+    "deckParts": "{{spells}} from your picks, {{lands}} basic lands.",
+    "missing_one": "{{count}} card missing.",
+    "missing_other": "{{count}} cards missing."
   },
   "swap": {
     "choose": "Swap {{card}} for a similar card",
