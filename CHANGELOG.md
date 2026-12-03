@@ -6,6 +6,22 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.16.0] - 2026-12-03
+
+### Added
+- Swap or reroll single cards: next to each card of a built deck, ⇄ shows
+  similar cards and 🎲 picks one of the best five at random.
+  - Similar cards do the same job (removal, card draw, ramp and so on), have
+    the same card type and a close mana value, and fit the deck's tags and
+    colors.
+  - Saved decks with an edit link offer the same buttons and save the swap
+    right away.
+  - The suggestions come from `POST /api/builder/alternatives`.
+
+### Fixed
+- The opening hand advice no longer shows a minimum above the maximum for
+  decks with very many lands.
+
 ## [0.15.0] - 2026-12-03
 
 ### Added

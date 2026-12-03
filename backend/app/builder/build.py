@@ -498,3 +498,65 @@ def build_commander_decks(
     ranked = [s for s in ranked_all if set(s.card.color_identity) <= set(chosen)]
     decks = [build_deck(a, chosen, ranked, pool, format_id, rules, commander) for a in archetypes]
     return chosen, decks, options
+
+
+PRIMARY_TYPES = ("Creature", "Planeswalker", "Instant", "Sorcery", "Artifact", "Enchantment")
+
+
+@dataclass(frozen=True)
+class Alternative:
+    card: IndexedCard
+    score: float
+    functions: frozenset[Function]
+    theme: CardScore | None
+
+
+def _primary_type(card: IndexedCard) -> str | None:
+    return next((t for t in PRIMARY_TYPES if t in card.types), None)
+
+
+def alternatives(
+    target: IndexedCard,
+    in_deck: Iterable[str],
+    tags: Sequence[Tag],
+    themes: dict[str, Theme],
+    cards: Sequence[IndexedCard],
+    format_id: str,
+    colors: Sequence[str],
+    limit: int = 8,
+) -> list[Alternative]:
+    """Cards that could replace ``target``: same job (functions, card type, mana value),
+    a good fit for the deck's tags, legal in the format and within its colors."""
+    excluded = set(in_deck) | {target.name}
+    allowed = set(colors)
+    land = is_land(target)
+    pool = [
+        c
+        for c in cards
+        if c.name not in excluded
+        and c.legalities.get(format_id) in ("Legal", "Restricted")
+        and buildable(c)
+        and not is_basic(c)
+        and is_land(c) == land
+        and set(c.color_identity) <= allowed
+    ]
+    theme_by_name = {s.card.name: s for s in rank_cards(pool, tags, themes)} if tags else {}
+    top_theme = max((s.score for s in theme_by_name.values()), default=1.0) or 1.0
+    wanted = functions(target)
+    kind = _primary_type(target)
+    results: list[Alternative] = []
+    for card in pool:
+        roles = functions(card)
+        theme = theme_by_name.get(card.name)
+        score = 6.0 * (theme.score / top_theme) if theme else 0.0
+        shared = len(wanted & roles)
+        score += 3.0 * shared - (2.0 if wanted and not shared else 0.0)
+        score += 1.5 if _primary_type(card) == kind else 0.0
+        score -= 0.6 * abs(card.mana_value - target.mana_value)
+        score += popularity(card)
+        if land:
+            # Lands: prefer ones that make the deck's colors.
+            score += 2.0 * len(set(card.color_identity) & allowed)
+        results.append(Alternative(card, round(score, 2), roles, theme))
+    results.sort(key=lambda a: (-a.score, a.card.name))
+    return results[:limit]

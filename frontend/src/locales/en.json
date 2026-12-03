@@ -403,5 +403,12 @@
       "pack_not_current": "That pack has moved on. The draft was reloaded.",
       "unknown_set": "Unknown set."
     }
+  },
+  "swap": {
+    "choose": "Swap {{card}} for a similar card",
+    "reroll": "Replace {{card}} with a random similar card",
+    "none": "No similar cards found.",
+    "edited": "You swapped cards: statistics and game plan show the original build. The saved deck is checked again.",
+    "swapped": "Swapped {{old}} for {{card}}."
   }
 }

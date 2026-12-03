@@ -385,5 +385,12 @@
       "pack_not_current": "Dieser Booster ist schon weitergewandert. Der Draft wurde neu geladen.",
       "unknown_set": "Unbekanntes Set."
     }
+  },
+  "swap": {
+    "choose": "{{card}} gegen eine ähnliche Karte tauschen",
+    "reroll": "{{card}} durch eine zufällige ähnliche Karte ersetzen",
+    "none": "Keine ähnlichen Karten gefunden.",
+    "edited": "Du hast Karten getauscht: Statistik und Spielplan zeigen noch den ursprünglichen Bau. Das gespeicherte Deck wird neu geprüft.",
+    "swapped": "{{old}} gegen {{card}} getauscht."
   }
 }

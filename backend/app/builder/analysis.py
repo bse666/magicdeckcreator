@@ -155,6 +155,6 @@ def analyze(
         late=_top(late, PHASE_SIZE),
         key_cards=[e.card.name for e in key[:KEY_CARDS]],
         synergies=synergies,
-        keep_lands_min=max(2, round(expected) - 1),
+        keep_lands_min=min(max(2, round(expected) - 1), 5),
         keep_lands_max=min(5, round(expected) + 2),
     )

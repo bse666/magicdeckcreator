@@ -285,3 +285,28 @@ async def test_build_and_save_a_commander_deck(client: TestClient) -> None:
     )
     assert bad.status_code == 422
     assert bad.json()["detail"]["code"] == "unknown_commander"
+
+
+async def test_alternatives_api_suggests_cards_with_the_same_job(client: TestClient) -> None:
+    response = client.post(
+        "/api/builder/alternatives",
+        json={
+            "format": "commander",
+            "card": "Shock 0",
+            "deck": ["Krenko Test", "Shock 1", "Goblin 0"],
+            "tags": [{"kind": "type", "value": "Goblin"}],
+            "colors": ["R"],
+        },
+    )
+    assert response.status_code == 200, response.text
+    names = [a["name"] for a in response.json()["alternatives"]]
+    assert names[0].startswith("Shock ")
+    assert {"Shock 0", "Shock 1", "Goblin 0", "Banned Goblin"}.isdisjoint(names)
+    assert all(not n.startswith(("Divination", "Cancel")) for n in names)
+    land = client.post(
+        "/api/builder/alternatives",
+        json={"format": "commander", "card": "Volcanic Spire", "colors": ["U", "R"]},
+    ).json()
+    assert land["alternatives"] == []  # basic lands are never suggested
+    missing = client.post("/api/builder/alternatives", json={"format": "commander", "card": "Nope"})
+    assert missing.status_code == 404
