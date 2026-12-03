@@ -6,6 +6,27 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.22.0] - 2026-12-03
+
+### Added
+- Tag explanations: hovering (or focusing) a theme, creature type or keyword in
+  the search shows what it is, how many cards have it, their main colors and
+  example cards. Curated texts for themes and common keywords in English and
+  German; other keywords show their reminder text. The suggestion picked with
+  the arrow keys is described below the list.
+- Follow-up tags: after choosing a tag, the search suggests tags that many of
+  the best-fitting cards share (for example "Warrior" after "Goblin"), so the
+  deck can be narrowed down with one click.
+- API: `GET /api/themes/info` and `POST /api/themes/related`.
+
+### Changed
+- Card previews open next to the pointer instead of over the list, never
+  leave the visible screen (they flip sides near the edges and scale down on
+  small screens) and let clicks through to the cards behind them. They appear
+  after a short delay to avoid flicker, follow the pointer, close with Escape
+  or on scrolling, open on keyboard focus and on tap, and show both faces of
+  double-faced cards.
+
 ## [0.21.0] - 2026-12-03
 
 ### Added

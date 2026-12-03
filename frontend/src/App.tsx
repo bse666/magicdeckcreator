@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { BrowserRouter, Link, Route, Routes } from 'react-router'
 import { type Health, getJson } from './api'
+import FloatingLayer from './components/FloatingLayer'
 import CollectionPage from './pages/CollectionPage'
 import DeckPage from './pages/DeckPage'
 import DraftPage from './pages/DraftPage'
@@ -55,6 +56,7 @@ export default function App() {
           <p>{t('footer.sources')}</p>
         </footer>
       </div>
+      <FloatingLayer />
     </BrowserRouter>
   )
 }

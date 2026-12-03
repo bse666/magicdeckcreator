@@ -142,6 +142,18 @@ export interface Suggestion extends Tag {
   card_count: number | null
 }
 
+export interface TagInfo extends Tag {
+  card_count: number
+  creature_share: number
+  colors: string[]
+  examples: string[]
+  reminder: string | null
+}
+
+export interface RelatedTag extends Suggestion {
+  shared: number
+}
+
 export interface TagMatch extends Tag {
   roles: Role[]
   score: number

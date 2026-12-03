@@ -6,7 +6,8 @@ new card data import has finished.
 """
 
 import asyncio
-from collections import Counter
+import re
+from collections import Counter, defaultdict
 from dataclasses import dataclass
 
 from sqlalchemy import func, select
@@ -28,6 +29,22 @@ class CardIndex:
     subtype_counts: Counter[str]
     keyword_counts: Counter[str]
     by_name: dict[str, IndexedCard]
+    # Most common reminder text per keyword, e.g. "Flying" -> "This creature can't be ...".
+    keyword_reminders: dict[str, str]
+
+
+REMINDER = re.compile(r"\(([^()]{8,300})\)")
+
+
+def _reminders(card: Card, counts: defaultdict[str, Counter[str]]) -> None:
+    """Collect reminder texts printed right after a keyword on its own line."""
+    for line in (card.oracle_text or "").splitlines():
+        for keyword in card.keywords:
+            if not line.startswith(keyword):
+                continue
+            found = REMINDER.search(line, len(keyword))
+            if found and line[len(keyword) : found.start()].count(",") == 0:
+                counts[keyword][found.group(1).strip()] += 1
 
 
 def _indexed(card: Card) -> IndexedCard:
@@ -58,13 +75,19 @@ async def _load(session: AsyncSession, key: tuple[int | None, int]) -> CardIndex
     rows = await session.execute(
         select(Card).where(Card.is_funny.is_(False), Card.layout.not_in(EXCLUDED_LAYOUTS))
     )
-    cards = tuple(_indexed(card) for card in rows.scalars())
+    reminders: defaultdict[str, Counter[str]] = defaultdict(Counter)
+    loaded = []
+    for card in rows.scalars():
+        loaded.append(_indexed(card))
+        _reminders(card, reminders)
+    cards = tuple(loaded)
     return CardIndex(
         key=key,
         cards=cards,
         subtype_counts=Counter(s for c in cards for s in c.subtypes),
         keyword_counts=Counter(k for c in cards for k in c.keywords),
         by_name={c.name: c for c in cards},
+        keyword_reminders={k: texts.most_common(1)[0][0] for k, texts in reminders.items()},
     )
 
 

@@ -131,6 +131,15 @@ DB_CARDS: list[dict[str, Any]] = [
         "legalities": {"modern": "Legal"},
     },
     {
+        "name": "Wind Drake",
+        "oracle_text": "Flying (This creature can't be blocked except by creatures with "
+        "flying or reach.)",
+        "subtypes": ["Drake"],
+        "keywords": ["Flying"],
+        "color_identity": ["U"],
+        "legalities": {"modern": "Legal"},
+    },
+    {
         "name": "Funny Goblin",
         "oracle_text": "Goblins are funny.",
         "subtypes": ["Goblin"],
@@ -200,6 +209,33 @@ async def test_match_filters_by_format_and_colors(client: TestClient) -> None:
     assert white == {"total": 0, "cards": []}
 
 
+async def test_tag_info(client: TestClient) -> None:
+    goblin = client.get("/api/themes/info", params={"kind": "type", "value": "Goblin"}).json()
+    assert goblin == {
+        "kind": "type",
+        "value": "Goblin",
+        "card_count": 2,
+        "creature_share": 1.0,
+        "colors": ["R"],
+        "examples": ["Goblin Guide", "Goblin King"],
+        "reminder": None,
+    }
+    flying = client.get("/api/themes/info", params={"kind": "keyword", "value": "Flying"}).json()
+    assert flying["reminder"] == (
+        "This creature can't be blocked except by creatures with flying or reach."
+    )
+    lifegain = client.get("/api/themes/info", params={"kind": "theme", "value": "lifegain"})
+    assert lifegain.json()["examples"] == ["Soul Warden"]
+    missing = client.get("/api/themes/info", params={"kind": "theme", "value": "nope"})
+    assert missing.status_code == 404
+
+
+async def test_related_excludes_chosen_tags(client: TestClient) -> None:
+    body = {"tags": [{"kind": "type", "value": "Goblin"}]}
+    related = client.post("/api/themes/related", json=body).json()
+    assert all(r["value"] != "Goblin" for r in related)
+
+
 async def test_match_rejects_unknown_theme_and_format(client: TestClient) -> None:
     response = client.post("/api/themes/match", json={"tags": [{"kind": "theme", "value": "x"}]})
     assert response.status_code == 422
@@ -218,3 +254,43 @@ def test_every_theme_has_an_english_name_in_the_frontend() -> None:
     locale = Path(__file__).parents[2] / "frontend" / "src" / "locales" / "en.json"
     names = json.loads(locale.read_text(encoding="utf-8"))["themes"]["names"]
     assert set(THEMES) <= set(names)
+
+
+def test_related_tags_prefer_tags_shared_by_the_pool() -> None:
+    from collections import Counter
+
+    from app.themes.catalog import load_themes
+    from app.themes.index import CardIndex
+    from app.themes.matching import IndexedCard, Tag
+    from app.themes.related import related_tags
+
+    def card(name: str, subtypes: list[str], keywords: list[str]) -> IndexedCard:
+        return IndexedCard.build(
+            name=name,
+            oracle_text="",
+            mana_cost=None,
+            mana_value=2,
+            type_line="Creature",
+            color_identity=["G"],
+            types=["Creature"],
+            subtypes=subtypes,
+            keywords=keywords,
+            legalities={},
+            edhrec_rank=None,
+            scryfall_oracle_id=None,
+        )
+
+    elves = [card(f"Elf {i}", ["Elf", "Druid"], ["Reach"] if i % 2 else []) for i in range(6)]
+    others = [card(f"Bear {i}", ["Bear"], ["Reach"]) for i in range(30)]
+    cards = tuple(elves + others)
+    index = CardIndex(
+        key=(1, len(cards)),
+        cards=cards,
+        subtype_counts=Counter(s for c in cards for s in c.subtypes),
+        keyword_counts=Counter(k for c in cards for k in c.keywords),
+        by_name={c.name: c for c in cards},
+        keyword_reminders={},
+    )
+    themes = {t.id: t for t in load_themes().themes}
+    found = related_tags(index, elves, [Tag("type", "Elf")], themes, 5)
+    assert [(r.kind, r.value, r.shared) for r in found] == [("type", "Druid", 6)]

@@ -5,6 +5,7 @@ import {
   type BuildResult,
   type Interpretation,
   type MatchResult,
+  type RelatedTag,
   type Suggestion,
   type Tag,
   ApiError,
@@ -15,6 +16,9 @@ import {
 import { assistantLanguage, useAssistantEnabled } from '../assistant'
 import { useCardImages } from '../cardImages'
 import CardName from './CardName'
+import TagHint, { TagHintContent } from './TagHint'
+import { useFloating } from '../floating'
+import { useTagDescription } from '../tagHint'
 import { useMyCollections } from '../useMyCollections'
 import DeckVariants from './DeckVariants'
 
@@ -61,6 +65,47 @@ function useTagLabel() {
       : (tag.label ?? tag.value)
 }
 
+function SuggestionOption({
+  suggestion,
+  id,
+  selected,
+  onChoose,
+}: {
+  suggestion: Suggestion
+  id: string
+  selected: boolean
+  onChoose: () => void
+}) {
+  const { t } = useTranslation()
+  const label = useTagLabel()
+  const hint = useFloating(() => <TagHintContent tag={suggestion} label={label(suggestion)} />)
+  return (
+    <li
+      id={id}
+      role="option"
+      aria-selected={selected}
+      {...hint}
+      onMouseDown={(event) => {
+        event.preventDefault()
+        onChoose()
+      }}
+    >
+      <span>{label(suggestion)}</span>{' '}
+      <span className="hint">
+        {t(`themes.kinds.${suggestion.kind}`)}
+        {suggestion.card_count !== null &&
+          ` · ${t('themes.cardCount', { count: suggestion.card_count })}`}
+      </span>
+    </li>
+  )
+}
+
+/** The description of the option chosen with the arrow keys, below the list. */
+function ActiveDescription({ tag }: { tag: Tag }) {
+  const description = useTagDescription(tag)
+  return description ? <p className="hint suggestion-description">{description}</p> : null
+}
+
 interface TagInputProps {
   tags: Suggestion[]
   onAdd: (tag: Suggestion) => void
@@ -68,7 +113,6 @@ interface TagInputProps {
 
 function TagInput({ tags, onAdd }: TagInputProps) {
   const { t } = useTranslation()
-  const label = useTagLabel()
   const listId = useId()
   const [query, setQuery] = useState('')
   const [results, setResults] = useState<{
@@ -138,24 +182,18 @@ function TagInput({ tags, onAdd }: TagInputProps) {
       {options.length > 0 && (
         <ul className="suggestions" role="listbox" id={listId}>
           {options.map((s, i) => (
-            <li
+            <SuggestionOption
               key={`${s.kind}:${s.value}`}
+              suggestion={s}
               id={`${listId}-${i}`}
-              role="option"
-              aria-selected={i === active}
-              onMouseDown={(event) => {
-                event.preventDefault()
-                choose(s)
-              }}
-            >
-              <span>{label(s)}</span>{' '}
-              <span className="hint">
-                {t(`themes.kinds.${s.kind}`)}
-                {s.card_count !== null && ` · ${t('themes.cardCount', { count: s.card_count })}`}
-              </span>
-            </li>
+              selected={i === active}
+              onChoose={() => choose(s)}
+            />
           ))}
         </ul>
+      )}
+      {options.length > 0 && (
+        <ActiveDescription tag={options[Math.min(active, options.length - 1)]} />
       )}
       {open && results.items.length === 0 && <p className="hint">{t('themes.noSuggestions')}</p>}
     </div>
@@ -215,6 +253,66 @@ function IdeaInput({ onTags }: { onTags: (tags: Suggestion[]) => void }) {
         </p>
       )}
     </form>
+  )
+}
+
+function RelatedOption({ tag, onAdd }: { tag: RelatedTag; onAdd: () => void }) {
+  const { t } = useTranslation()
+  const label = useTagLabel()
+  const hint = useFloating(() => <TagHintContent tag={tag} label={label(tag)} />)
+  return (
+    <li>
+      <button
+        type="button"
+        aria-label={t('themes.hint.add', { tag: label(tag) })}
+        title={t('themes.hint.shared', { count: tag.shared })}
+        {...hint}
+        onClick={onAdd}
+      >
+        + {label(tag)} <span className="hint">({tag.shared})</span>
+      </button>
+    </li>
+  )
+}
+
+/** Follow-up tags that many of the best-fitting cards share, to narrow the deck down. */
+function RelatedTags({
+  requestKey,
+  onAdd,
+}: {
+  requestKey: string
+  onAdd: (tag: RelatedTag) => void
+}) {
+  const { t } = useTranslation()
+  const [related, setRelated] = useState<{ key: string; tags: RelatedTag[] }>()
+  useEffect(() => {
+    let current = true
+    const timer = window.setTimeout(() => {
+      sendJson<RelatedTag[]>('/api/themes/related', 'POST', {
+        ...JSON.parse(requestKey),
+        limit: 8,
+      })
+        .then((tags) => current && setRelated({ key: requestKey, tags }))
+        .catch(() => current && setRelated({ key: requestKey, tags: [] }))
+    }, 250)
+    return () => {
+      current = false
+      window.clearTimeout(timer)
+    }
+  }, [requestKey])
+  const tags = related?.key === requestKey ? related.tags : []
+  if (tags.length === 0) return null
+  return (
+    <div className="related-tags">
+      <p className="hint">
+        {t('themes.hint.related')} <span>{t('themes.hint.relatedHint')}</span>
+      </p>
+      <ul className="chips">
+        {tags.map((tag) => (
+          <RelatedOption key={`${tag.kind}:${tag.value}`} tag={tag} onAdd={() => onAdd(tag)} />
+        ))}
+      </ul>
+    </div>
   )
 }
 
@@ -331,7 +429,9 @@ export default function ThemeFinder({ format }: Props) {
         <ul className="chips" aria-label={t('themes.selected')}>
           {tags.map((tag) => (
             <li key={`${tag.kind}:${tag.value}`}>
-              {label(tag)}
+              <TagHint tag={tag} label={label(tag)}>
+                {label(tag)}
+              </TagHint>
               <button
                 type="button"
                 aria-label={t('themes.remove', { tag: label(tag) })}
@@ -342,6 +442,9 @@ export default function ThemeFinder({ format }: Props) {
             </li>
           ))}
         </ul>
+      )}
+      {tags.length > 0 && tags.length < MAX_TAGS && (
+        <RelatedTags requestKey={key} onAdd={(tag) => setTags([...tags, tag])} />
       )}
       <fieldset className="colors">
         <legend>{t('themes.colors')}</legend>
