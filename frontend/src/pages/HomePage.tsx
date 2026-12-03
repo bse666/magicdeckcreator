@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link } from 'react-router'
+import { Link, useSearchParams } from 'react-router'
 import { type DeckSummary, getJson } from '../api'
 import FormatPicker from '../components/FormatPicker'
 import OpenGame from '../components/OpenGame'
@@ -82,7 +82,8 @@ function MyCollections() {
 
 export default function HomePage() {
   const { t } = useTranslation()
-  const [format, setFormat] = useState<string | null>(null)
+  const [searchParams] = useSearchParams()
+  const [format, setFormat] = useState<string | null>(() => searchParams.get('format'))
   return (
     <>
       <p>{t('app.tagline')}</p>

@@ -471,5 +471,10 @@
       "too_large": "The file is too large (at most 3 MB).",
       "generic": "Something went wrong. Please try again."
     }
+  },
+  "share": {
+    "copySearch": "Copy link to this search",
+    "copied": "Link copied.",
+    "share": "Share"
   }
 }

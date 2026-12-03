@@ -58,6 +58,6 @@
 - [x] Collection import
 - [x] Sample hand and goldfish simulation
 - [ ] EDHREC / MTGGoldfish data
-- [ ] Share links
+- [x] Share links
 - [x] Persistent card image cache (Docker volume)
 - [ ] Localized card names and UI translations

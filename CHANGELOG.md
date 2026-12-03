@@ -6,6 +6,19 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.19.0] - 2026-12-03
+
+### Added
+- Share links:
+  - The deck search (format, tags, colors and collection) is kept in the
+    address, so a search can be bookmarked or shared. "Copy link to this
+    search" copies it.
+  - Deck links show a preview in chat apps and social networks: Open Graph
+    and Twitter tags with the deck name, format, card count, key cards and
+    a card image.
+  - Deck pages have a "Share" button in browsers that support it (mostly
+    phones).
+
 ## [0.18.0] - 2026-12-03
 
 ### Added
