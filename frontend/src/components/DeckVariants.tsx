@@ -10,7 +10,13 @@ import GamePlan, { Curve } from './GamePlan'
 import Playtest from './Playtest'
 import SwapCard from './SwapCard'
 
-function VariantView({ variant, tagLabel, format, tags }: Props & { variant: Variant }) {
+function VariantView({
+  variant,
+  tagLabel,
+  format,
+  tags,
+  collection,
+}: Props & { variant: Variant }) {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const [saving, setSaving] = useState(false)
@@ -87,6 +93,9 @@ function VariantView({ variant, tagLabel, format, tags }: Props & { variant: Var
       </ul>
       <Curve curve={stats.curve} />
       <GamePlan overview={variant.overview} showCurve={false} />
+      {variant.missing_cards > 0 && (
+        <p className="hint">{t('builder.missingCards', { count: variant.missing_cards })}</p>
+      )}
       {variant.validation && !variant.validation.legal && (
         <p className="not-legal">{t('builder.notLegal')}</p>
       )}
@@ -104,6 +113,7 @@ function VariantView({ variant, tagLabel, format, tags }: Props & { variant: Var
               deck={cards.map((c) => c.name)}
               tags={tags}
               colors={variant.colors}
+              collection={collection}
               onPick={(alternative) =>
                 setCards(
                   cards.map((c) =>
@@ -131,6 +141,8 @@ interface Props {
   tagLabel: string
   format: string
   tags: Tag[]
+  // Build and swap only with cards of this collection.
+  collection?: string | null
 }
 
 interface VariantsProps extends Props {

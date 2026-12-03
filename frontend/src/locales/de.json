@@ -190,11 +190,14 @@
       "no_cards": "In diesem Format passen keine Karten zu diesen Tags.",
       "unknown_format": "Unbekanntes Format.",
       "generic": "Etwas ist schiefgelaufen. Bitte versuche es erneut.",
-      "unknown_commander": "Diese Karte kann in diesem Format kein Kommandant sein."
+      "unknown_commander": "Diese Karte kann in diesem Format kein Kommandant sein.",
+      "collection_not_found": "Diese Sammlung gibt es nicht (mehr)."
     },
     "commander": "Kommandant",
     "otherCommanders": "Weitere Kommandanten für diese Tags",
-    "useCommander": "Mit {{name}} bauen"
+    "useCommander": "Mit {{name}} bauen",
+    "missingCards_one": "Für {{count}} Platz fehlte eine passende Karte; ein Standardland füllt ihn.",
+    "missingCards_other": "Für {{count}} Plätze fehlten passende Karten; Standardländer füllen sie."
   },
   "plan": {
     "heading": "Spielplan",
@@ -410,5 +413,45 @@
     "lands": "Länder",
     "manaUsed": "Mana genutzt",
     "spells": "Gewirkte Zauber"
+  },
+  "collections": {
+    "heading": "Meine Sammlungen",
+    "teaser": "Importiere die Karten, die du besitzt (CSV-Export deiner Sammlungs-App oder eine Kartenliste), und baue Decks nur daraus.",
+    "new": "Sammlung importieren",
+    "create": "Importieren",
+    "update": "Weitere Karten importieren",
+    "intro": "Sammlungen werden wie Decks gespeichert: Mit dem Link kann jeder sie ansehen, ändern nur mit dem Bearbeiten-Link.",
+    "name": "Name",
+    "defaultName": "Meine Sammlung",
+    "file": "Datei (CSV oder Text)",
+    "text": "Oder Liste einfügen",
+    "placeholder": "4 Lightning Bolt\n2 Counterspell (MH2) 267\nSol Ring",
+    "formats": "CSV-Exporte von Moxfield, Deckbox, ManaBox, Archidekt, Dragon Shield und ähnlichen Apps funktionieren (Spalten Name und Count oder Quantity), ebenso Kartenlisten wie Decklisten. Alle Drucke einer Karte werden zusammengezählt.",
+    "modeAdd": "Diese Karten hinzufügen",
+    "modeReplace": "Ganze Sammlung ersetzen",
+    "import": "Importieren",
+    "importing": "Importiere …",
+    "saved": "Sammlung gespeichert.",
+    "confirmDelete": "Diese Sammlung löschen?",
+    "delete": "Sammlung löschen",
+    "contents": "Inhalt der Sammlung",
+    "counts_one": "{{count}} Karte ({{unique}} verschiedene)",
+    "counts_other": "{{count}} Karten ({{unique}} verschiedene)",
+    "unknown_one": "{{count}} Name nicht in der Kartendatenbank gefunden",
+    "unknown_other": "{{count}} Namen nicht in der Kartendatenbank gefunden",
+    "buildFrom": "Deck aus dieser Sammlung bauen",
+    "filter": "Karten filtern",
+    "more_one": "{{count}} weitere Karte, nutze den Filter.",
+    "more_other": "{{count}} weitere Karten, nutze den Filter.",
+    "readOnly": "Nur ansehen. Öffne den Bearbeiten-Link, um die Sammlung zu ändern.",
+    "buildWith": "Bauen mit",
+    "allCards": "allen Karten",
+    "errors": {
+      "collection_not_found": "Diese Sammlung gibt es nicht (mehr).",
+      "collection_line": "Eine Zeile der Liste konnte nicht gelesen werden.",
+      "edit_token_invalid": "Der Bearbeiten-Link ist ungültig.",
+      "too_large": "Die Datei ist zu groß (höchstens 3 MB).",
+      "generic": "Etwas ist schiefgelaufen. Bitte versuche es noch einmal."
+    }
   }
 }

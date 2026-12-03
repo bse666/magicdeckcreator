@@ -202,11 +202,14 @@
       "no_cards": "No cards fit these tags in this format.",
       "unknown_format": "Unknown format.",
       "generic": "Something went wrong. Please try again.",
-      "unknown_commander": "This card cannot be a commander in this format."
+      "unknown_commander": "This card cannot be a commander in this format.",
+      "collection_not_found": "This collection does not exist (any more)."
     },
     "commander": "Commander",
     "otherCommanders": "Other commanders for these tags",
-    "useCommander": "Build with {{name}}"
+    "useCommander": "Build with {{name}}",
+    "missingCards_one": "Only enough fitting cards for all but {{count}} slot; a basic land fills it.",
+    "missingCards_other": "Not enough fitting cards for {{count}} slots; basic lands fill them."
   },
   "plan": {
     "heading": "Game plan",
@@ -428,5 +431,45 @@
     "lands": "Lands",
     "manaUsed": "Mana used",
     "spells": "Spells cast"
+  },
+  "collections": {
+    "heading": "My collections",
+    "teaser": "Import the cards you own (a CSV export of your collection app or a card list) and build decks only from them.",
+    "new": "Import a collection",
+    "create": "Import",
+    "update": "Import more cards",
+    "intro": "Collections are stored like decks: anyone with the link can view them, only the edit link can change them.",
+    "name": "Name",
+    "defaultName": "My collection",
+    "file": "File (CSV or text)",
+    "text": "Or paste the list",
+    "placeholder": "4 Lightning Bolt\n2 Counterspell (MH2) 267\nSol Ring",
+    "formats": "CSV exports from Moxfield, Deckbox, ManaBox, Archidekt, Dragon Shield and similar apps work (columns Name and Count or Quantity), as do card lists like decklists. All printings of a card are added up.",
+    "modeAdd": "Add these cards",
+    "modeReplace": "Replace the whole collection",
+    "import": "Import",
+    "importing": "Importing…",
+    "saved": "Collection saved.",
+    "confirmDelete": "Delete this collection?",
+    "delete": "Delete collection",
+    "contents": "Collection contents",
+    "counts_one": "{{count}} card ({{unique}} different)",
+    "counts_other": "{{count}} cards ({{unique}} different)",
+    "unknown_one": "{{count}} name not found in the card database",
+    "unknown_other": "{{count}} names not found in the card database",
+    "buildFrom": "Build a deck from this collection",
+    "filter": "Filter cards",
+    "more_one": "{{count}} more card, use the filter to find it.",
+    "more_other": "{{count}} more cards, use the filter to find them.",
+    "readOnly": "View only. Open the edit link to change this collection.",
+    "buildWith": "Build with",
+    "allCards": "all cards",
+    "errors": {
+      "collection_not_found": "This collection does not exist (any more).",
+      "collection_line": "A line of the list could not be read.",
+      "edit_token_invalid": "The edit link is not valid.",
+      "too_large": "The file is too large (at most 3 MB).",
+      "generic": "Something went wrong. Please try again."
+    }
   }
 }

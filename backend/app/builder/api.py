@@ -1,5 +1,6 @@
 """HTTP API for building decks from themes."""
 
+import uuid
 from collections import Counter
 from typing import Annotated, Literal
 
@@ -20,6 +21,7 @@ from app.builder.build import (
     build_decks,
 )
 from app.builder.roles import Function
+from app.collections.api import owned_cards
 from app.db import get_session
 from app.decks.decklist import Entry
 from app.decks.service import load_cards
@@ -42,6 +44,8 @@ class BuildRequest(BaseModel):
     archetypes: list[Archetype] = Field(default=list(ARCHETYPES), min_length=1, max_length=3)
     # Commander format only: the commander to build around (best fit if empty).
     commander: str | None = Field(default=None, min_length=1, max_length=200)
+    # Build only from the cards of this collection (basic lands are always available).
+    collection: uuid.UUID | None = None
 
 
 class BuiltCard(BaseModel):
@@ -69,6 +73,8 @@ class DeckStats(BaseModel):
 class Variant(BaseModel):
     archetype: Archetype
     colors: list[str]
+    # Spell slots left empty (too few fitting cards, e.g. in a collection); basic lands fill them.
+    missing_cards: int = 0
     cards: list[BuiltCard]
     stats: DeckStats
     validation: Validation
@@ -173,6 +179,7 @@ async def build(session: Session, request: BuildRequest) -> BuildResult:
     if unknown:
         raise HTTPException(status_code=422, detail={"code": "unknown_themes", "themes": unknown})
     tags = list(dict.fromkeys(Tag(t.kind, t.value) for t in request.tags))
+    owned = await owned_cards(session, request.collection) if request.collection else None
     index = await get_card_index(session)
     archetypes = list(dict.fromkeys(request.archetypes))
     options: list[CommanderOption] = []
@@ -187,6 +194,7 @@ async def build(session: Session, request: BuildRequest) -> BuildResult:
                 colors=request.colors,
                 archetypes=archetypes,
                 commander_name=request.commander,
+                owned=owned,
             )
         except UnknownCommanderError as error:
             raise HTTPException(
@@ -204,7 +212,14 @@ async def build(session: Session, request: BuildRequest) -> BuildResult:
         ]
     else:
         colors, decks = build_decks(
-            tags, themes, index.cards, rules.id, rules, colors=request.colors, archetypes=archetypes
+            tags,
+            themes,
+            index.cards,
+            rules.id,
+            rules,
+            colors=request.colors,
+            archetypes=archetypes,
+            owned=owned,
         )
     if not any(d.picks for d in decks):
         raise HTTPException(status_code=422, detail={"code": "no_cards"})
@@ -229,6 +244,7 @@ async def build(session: Session, request: BuildRequest) -> BuildResult:
             Variant(
                 archetype=deck.archetype,
                 colors=deck.colors,
+                missing_cards=deck.missing,
                 cards=_cards(deck, basic_cards),
                 stats=_stats(deck),
                 validation=await _validate(session, deck, rules),
@@ -260,6 +276,7 @@ class AlternativesRequest(BaseModel):
     # Colors (or commander color identity) the replacement must fit in.
     colors: list[Color] = Field(default=[], max_length=5)
     limit: int = Field(default=8, ge=1, le=20)
+    collection: uuid.UUID | None = None
 
 
 class AlternativeOut(BaseModel):
@@ -284,6 +301,7 @@ async def card_alternatives(session: Session, request: AlternativesRequest) -> A
     rules = get_rules(request.format)
     if rules is None or rules.limited:
         raise HTTPException(status_code=422, detail={"code": "unknown_format"})
+    owned = await owned_cards(session, request.collection) if request.collection else None
     index = await get_card_index(session)
     target = index.by_name.get(request.card)
     if target is None:
@@ -305,6 +323,7 @@ async def card_alternatives(session: Session, request: AlternativesRequest) -> A
         rules.id,
         sorted(set(colors)),
         request.limit,
+        owned,
     )
     return AlternativesResult(
         card=target.name,
