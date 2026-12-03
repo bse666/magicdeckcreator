@@ -64,6 +64,34 @@ jobs:
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
+      - name: Start the published image with docker compose
+        env:
+          MDC_VERSION: ${{ env.VERSION }}
+          POSTGRES_PASSWORD: release-check
+          SECRET_KEY: release-check
+          CARD_IMPORT_ON_START: "false"
+        run: |
+          check() {
+            docker compose up -d --no-build --wait --wait-timeout 120
+            curl --fail --silent --show-error --retry 30 --retry-delay 2 --retry-all-errors \
+              http://localhost:8000/api/health
+            echo
+            docker compose exec -T app sh -c 'id && touch /data/images/.write-check'
+          }
+          docker compose pull --quiet
+          check            # fresh volumes
+          docker compose down
+          check            # the same volumes again, as after an update
+          docker compose down -v
+
+      - name: Show compose logs on failure
+        if: failure()
+        env:
+          MDC_VERSION: ${{ env.VERSION }}
+          POSTGRES_PASSWORD: release-check
+          SECRET_KEY: release-check
+        run: docker compose logs --no-color
+
       - name: Create the GitHub release (and tag) from the changelog
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

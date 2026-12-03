@@ -30,7 +30,7 @@ COPY backend/migrations ./migrations
 COPY backend/app ./app
 COPY --from=frontend /frontend/dist ./static
 
-ARG APP_VERSION=0.22.0
+ARG APP_VERSION=0.22.1
 ENV APP_VERSION=${APP_VERSION}
 LABEL org.opencontainers.image.source="https://github.com/bse666/magicdeckcreator" \
       org.opencontainers.image.version="${APP_VERSION}"
@@ -38,11 +38,14 @@ LABEL org.opencontainers.image.source="https://github.com/bse666/magicdeckcreato
 # Card image cache: mount a named volume at /data/images (see docker-compose.yml).
 # The folder belongs to the app user, so a new volume gets the same owner and
 # keeps it across container and image updates (the user id stays 1000).
-ENV IMAGE_CACHE_DIR=/data/images
-RUN useradd --system --uid 1000 app \
+ENV IMAGE_CACHE_DIR=/data/images HOME=/tmp
+RUN groupadd --system --gid 1000 app \
+    && useradd --system --uid 1000 --gid 1000 --no-create-home --home-dir /tmp app \
     && mkdir -p /data/images \
-    && chown -R app:app /data
-USER app
+    && chown -R 1000:1000 /data
+# Numeric ids: the container runtime does not need to look the user up in
+# /etc/passwd, which fails on some hosts ("unable to find user app").
+USER 1000:1000
 EXPOSE 8000
 # Apply database migrations, then start the server.
 CMD ["sh", "-c", "alembic upgrade head && exec fastapi run app/main.py --host 0.0.0.0 --port 8000"]

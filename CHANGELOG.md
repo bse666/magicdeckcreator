@@ -6,6 +6,19 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.22.1] - 2026-12-03
+
+### Fixed
+- The container runs as numeric user `1000:1000` instead of the user name
+  `app`, so hosts that fail to look the name up ("unable to find user app: no
+  matching entries in passwd file") can start it. Existing image cache
+  volumes keep working (same user id).
+
+### Changed
+- Releases start the just-published image with Docker Compose, once with new
+  volumes and once more with the same volumes as after an update, and check
+  the health endpoint and the image cache before the release is created.
+
 ## [0.22.0] - 2026-12-03
 
 ### Added
