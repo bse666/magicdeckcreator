@@ -6,7 +6,7 @@ import secrets
 import uuid
 from dataclasses import dataclass
 
-from sqlalchemy import func, or_, select
+from sqlalchemy import bindparam, func, or_, select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.cards.models import Card
@@ -28,6 +28,12 @@ def token_matches(deck: Deck, token: str | None) -> bool:
     return token is not None and hmac.compare_digest(deck.edit_token_hash, hash_token(token))
 
 
+FOREIGN_NAMES = text(
+    "SELECT c.name, f.value FROM cards AS c, jsonb_each_text(c.foreign_names) AS f"
+    " WHERE lower(f.value) IN :names"
+)
+
+
 @dataclass
 class Resolved:
     entries: list[Entry]
@@ -47,6 +53,14 @@ async def resolve_entries(session: AsyncSession, entries: list[Entry]) -> Resolv
     for (name,) in rows:
         canonical.setdefault(name.lower(), name)
         canonical.setdefault(name.split(" // ")[0].lower(), name)
+    missing = wanted - canonical.keys()
+    if missing:
+        # Printed names in other languages, e.g. German decklists or collections.
+        foreign = await session.execute(
+            FOREIGN_NAMES.bindparams(bindparam("names", list(missing), expanding=True))
+        )
+        for name, local in foreign:
+            canonical.setdefault(local.lower(), name)
 
     merged: dict[tuple[str, str], int] = {}
     unknown: list[str] = []

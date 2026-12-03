@@ -112,3 +112,12 @@ async def test_export_download(client: TestClient) -> None:
     assert '<card number="2" name="Fire // Ice"/>' in response.text
     bad = client.get(f"/api/decks/{created['id']}/export", params={"format": "nope"})
     assert bad.json()["detail"] == {"code": "unknown_export_format"}
+
+
+async def test_decklists_may_use_printed_names_in_other_languages(client: TestClient) -> None:
+    created = client.post(
+        "/api/decks",
+        json={"name": "Deutsch", "format": "modern", "decklist": "4 blitzschlag\n"},
+    )
+    assert created.status_code == 201, created.text
+    assert created.json()["cards"][0]["name"] == "Lightning Bolt"

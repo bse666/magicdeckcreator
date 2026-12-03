@@ -95,7 +95,22 @@ class CardImages(BaseModel):
     usd: str | None
     eur: str | None
     tix: str | None
+    # The card's printed name in the requested language, if known.
+    local_name: str | None = None
 
+
+# UI language codes and the language names MTGJSON uses for foreign card data.
+LANGUAGES = {
+    "de": "German",
+    "fr": "French",
+    "it": "Italian",
+    "es": "Spanish",
+    "pt": "Portuguese (Brazil)",
+    "ja": "Japanese",
+    "ko": "Korean",
+    "ru": "Russian",
+    "zh": "Chinese Simplified",
+}
 
 ImageKind = Literal["small", "normal", "back"]
 CACHE_SECONDS = 7 * 86400
@@ -119,19 +134,24 @@ async def card_images(
     request: Request,
     session: Session,
     names: Annotated[list[str], Query(max_length=250)],
+    lang: Annotated[str | None, Query(max_length=10)] = None,
 ) -> dict[str, CardImages]:
-    """Scryfall images and prices for the given card names (unknown names are left out)."""
+    """Scryfall images and prices for the given card names, and their names in ``lang``
+    (a UI language code such as ``de``). Unknown names are left out."""
     wanted = {n for n in names if 0 < len(n) <= 200}
     if not wanted:
         return {}
+    language = LANGUAGES.get((lang or "").split("-")[0].lower())
     rows = await session.execute(
-        select(Card.name, ScryfallCard)
-        .join(ScryfallCard, ScryfallCard.oracle_id == Card.scryfall_oracle_id)
+        select(Card.name, Card.foreign_names, ScryfallCard)
+        .outerjoin(ScryfallCard, ScryfallCard.oracle_id == Card.scryfall_oracle_id)
         .where(Card.name.in_(wanted))
     )
     cached = _image_cache(request) is not None
 
-    def link(extra: ScryfallCard, kind: ImageKind) -> str | None:
+    def link(extra: ScryfallCard | None, kind: ImageKind) -> str | None:
+        if extra is None:
+            return None
         source = _source(extra, kind)
         if source is None or not cached:
             return source
@@ -142,12 +162,14 @@ async def card_images(
             small=link(extra, "small"),
             normal=link(extra, "normal"),
             back=link(extra, "back"),
-            scryfall_uri=extra.scryfall_uri,
-            usd=extra.price_usd,
-            eur=extra.price_eur,
-            tix=extra.price_tix,
+            scryfall_uri=extra.scryfall_uri if extra else None,
+            usd=extra.price_usd if extra else None,
+            eur=extra.price_eur if extra else None,
+            tix=extra.price_tix if extra else None,
+            local_name=local,
         )
-        for name, extra in rows
+        for name, foreign, extra in rows
+        if (local := (foreign or {}).get(language) if language else None) or extra is not None
     }
 
 
