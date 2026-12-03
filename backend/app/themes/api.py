@@ -11,6 +11,7 @@ from app.formats.rules import get_rules
 from app.themes.catalog import Role, load_themes
 from app.themes.index import get_card_index
 from app.themes.matching import IndexedCard, Tag, TagKind, rank_cards
+from app.themes.related import RELATED_POOL, related_tags, tag_info
 from app.themes.suggest import suggest
 
 router = APIRouter(prefix="/api/themes", tags=["themes"])
@@ -94,6 +95,76 @@ def _playable(card: IndexedCard, format_id: str | None, colors: set[str] | None)
     if format_id is not None and card.legalities.get(format_id) not in PLAYABLE:
         return False
     return colors is None or set(card.color_identity) <= colors
+
+
+class TagInfoOut(BaseModel):
+    kind: TagKind
+    value: str
+    card_count: int
+    # Share of the cards that are creatures (tells creature types from others).
+    creature_share: float
+    colors: list[Color]
+    examples: list[str]
+    # Keywords: the reminder text most cards print for it (English).
+    reminder: str | None
+
+
+class RelatedOut(SuggestionOut):
+    shared: int
+
+
+class RelatedRequest(MatchRequest):
+    limit: int = Field(default=8, ge=1, le=20)
+
+
+@router.get("/info")
+async def tag_details(
+    session: Session,
+    kind: TagKind,
+    value: Annotated[str, Query(min_length=1, max_length=60)],
+) -> TagInfoOut:
+    """What a theme, card type or keyword is: card count, colors, examples."""
+    themes = {t.id: t for t in load_themes().themes}
+    if kind == "theme" and value not in themes:
+        raise HTTPException(status_code=404, detail={"code": "unknown_theme"})
+    index = await get_card_index(session)
+    info = tag_info(index, Tag(kind, value), themes)
+    return TagInfoOut(
+        kind=info.kind,
+        value=info.value,
+        card_count=info.card_count,
+        creature_share=info.creature_share,
+        colors=info.colors,
+        examples=info.examples,
+        reminder=info.reminder,
+    )
+
+
+@router.post("/related")
+async def related(session: Session, request: RelatedRequest) -> list[RelatedOut]:
+    """Follow-up tags that many of the best-fitting cards share."""
+    themes = {t.id: t for t in load_themes().themes}
+    if request.format is not None and get_rules(request.format) is None:
+        raise HTTPException(status_code=422, detail={"code": "unknown_format"})
+    known = [Tag(t.kind, t.value) for t in request.tags if t.kind != "theme" or t.value in themes]
+    tags = list(dict.fromkeys(known))
+    if not tags:
+        return []
+    colors: set[str] | None = set(request.colors) if request.colors is not None else None
+    index = await get_card_index(session)
+    candidates = (c for c in index.cards if _playable(c, request.format, colors))
+    pool = [s.card for s in rank_cards(candidates, tags, themes)[:RELATED_POOL]]
+    return [
+        RelatedOut(
+            kind=r.kind,
+            value=r.value,
+            label=r.label,
+            matched=r.label,
+            card_count=r.card_count,
+            shared=r.shared,
+        )
+        for r in related_tags(index, pool, tags, themes, request.limit)
+    ]
 
 
 @router.post("/match")

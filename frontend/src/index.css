@@ -109,11 +109,16 @@ tr.theme-card td:nth-child(2) { font-weight: 600; color: #7a4fd6; }
 .link-button { background: none; border: none; color: inherit; text-decoration: underline; cursor: pointer; font: inherit; padding: 0; }
 .game-page button[type='button']:not(.link-button) { padding: 0.45rem 0.9rem; border-radius: 0.4rem; border: 1px solid #7a4fd6; background: transparent; color: inherit; font: inherit; cursor: pointer; }
 .game-page form button { padding: 0.45rem 0.9rem; border-radius: 0.4rem; border: 1px solid #7a4fd6; background: #7a4fd6; color: #fff; font: inherit; cursor: pointer; }
-.card-name { position: relative; text-decoration: underline dotted; cursor: help; }
-.card-preview { display: none; position: absolute; z-index: 20; left: 0; top: 1.4em; gap: 0.25rem;
-  padding: 0.25rem; background: Canvas; border-radius: 0.6rem; box-shadow: 0 4px 16px rgb(0 0 0 / 0.35); }
-.card-preview img { display: block; width: 244px; height: auto; border-radius: 0.5rem; }
-.card-name:hover .card-preview, .card-name:focus-visible .card-preview { display: flex; }
+.card-name { text-decoration: underline dotted; cursor: help; }
+.floating { position: fixed; z-index: 50; pointer-events: none; max-width: calc(100vw - 16px);
+  max-height: calc(100vh - 16px); overflow: hidden; padding: 0.25rem; background: Canvas;
+  border-radius: 0.6rem; box-shadow: 0 4px 16px rgb(0 0 0 / 0.35); }
+.card-preview { display: flex; gap: 0.25rem; }
+.card-preview img { display: block; height: auto; border-radius: 0.5rem;
+  width: min(244px, calc((100vw - 2.5rem) / var(--faces, 1)), calc((100vh - 2rem) * 0.7176)); }
+.tag-hint { display: block; max-width: 22rem; padding: 0.35rem 0.5rem; font-size: 0.9rem; line-height: 1.35; }
+.tag-hint strong { display: block; }
+.tag-hint .hint { display: block; margin-top: 0.25rem; }
 .prices { font-size: 0.9rem; }
 .jumpstart-deal label { display: grid; gap: 0.25rem; margin: 0.5rem 0; }
 .jumpstart-deal textarea { font: inherit; padding: 0.4rem; max-width: 24rem; }

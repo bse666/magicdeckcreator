@@ -65,3 +65,5 @@
 - [x] Share links
 - [x] Persistent card image cache (Docker volume)
 - [x] Localized card names and UI translations
+- [x] Tag explanations on hover and follow-up tag suggestions
+- [x] Card preview next to the pointer, always on screen
