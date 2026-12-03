@@ -6,6 +6,7 @@ from dataclasses import dataclass
 from pydantic import BaseModel
 
 from app.builder.build import Archetype, is_land
+from app.builder.mana import ManaCheck, mana_check
 from app.builder.roles import functions
 from app.themes.catalog import Role, Theme
 from app.themes.matching import IndexedCard, Tag, TagKind, match_tag
@@ -38,6 +39,7 @@ class Overview(BaseModel):
     synergies: list[Synergy]
     keep_lands_min: int
     keep_lands_max: int
+    mana: ManaCheck | None = None
 
 
 @dataclass
@@ -157,4 +159,5 @@ def analyze(
         synergies=synergies,
         keep_lands_min=min(max(2, round(expected) - 1), 5),
         keep_lands_max=min(5, round(expected) + 2),
+        mana=mana_check(cards, interaction["ramp"]),
     )

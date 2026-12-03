@@ -166,3 +166,13 @@ table.cards td.actions { width: 4.5rem; text-align: right; }
 .goldfish-table { border-collapse: collapse; }
 .goldfish-table th, .goldfish-table td { padding: 0.15rem 0.75rem 0.15rem 0; text-align: right; }
 .goldfish-table th:first-child, .goldfish-table td:first-child { text-align: left; }
+.back-link { margin: -0.5rem 0 1rem; font-size: 0.95rem; }
+.mana-check h4 { margin-bottom: 0.25rem; }
+.mana-check p { margin: 0.25rem 0; }
+.mana-issues { margin: 0.25rem 0; padding-left: 1.2rem; }
+.mana-issues li { margin-bottom: 0.2rem; }
+.budget-check { margin: 0.5rem 0; }
+.budget-check input, .budget-choice input { width: 6rem; }
+.budget-choice { display: block; margin: 0.5rem 0; }
+.over-budget { color: #d9534f; }
+.opening { margin: 0.4rem 0; }

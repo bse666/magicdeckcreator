@@ -10,7 +10,7 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
     app_name: str = "MagicDeckCreator"
-    app_version: str = "0.23.1"
+    app_version: str = "0.24.0"
     project_url: str = "https://github.com/bse666/magicdeckcreator"
     database_url: str = "postgresql+asyncpg://mdc:mdc@localhost:5432/mdc"
     secret_key: str = "change-me"

@@ -327,6 +327,9 @@ export default function ThemeFinder({ format }: Props) {
   const collections = useMyCollections(linked)
   const [collection, setCollection] = useState<string>(linked ?? '')
   const [copied, setCopied] = useState(false)
+  // Budget mode: price limit in EUR per deck (empty for no limit).
+  const [budget, setBudget] = useState('')
+  const budgetEur = Number(budget) > 0 ? Number(budget) : null
   const label = useTagLabel()
   const [tags, setTags] = useState<Suggestion[]>(() => tagsFromLink(searchParams.get('tags')))
   const [colors, setColors] = useState<string[]>(() => colorsFromLink(searchParams.get('colors')))
@@ -381,7 +384,8 @@ export default function ThemeFinder({ format }: Props) {
     error?: string
   }>()
   const [building, setBuilding] = useState(false)
-  const builtShown = build?.key === key ? build : null
+  const buildKey = `${key}|${budgetEur ?? ''}`
+  const builtShown = build?.key === buildKey ? build : null
   const tagLabel = tags.map((tag) => label(tag)).join(', ')
 
   async function buildDecks(commander?: string) {
@@ -393,14 +397,15 @@ export default function ThemeFinder({ format }: Props) {
         colors: request.colors,
         commander: commander ?? null,
         collection: collection || null,
+        budget_eur: budgetEur,
       })
-      setBuild({ key, data })
+      setBuild({ key: buildKey, data })
     } catch (error) {
       const code =
         error instanceof ApiError && error.detail && typeof error.detail === 'object'
           ? String((error.detail as { code?: string }).code ?? 'generic')
           : 'generic'
-      setBuild({ key, data: null, error: code })
+      setBuild({ key: buildKey, data: null, error: code })
     } finally {
       setBuilding(false)
     }
@@ -473,6 +478,19 @@ export default function ThemeFinder({ format }: Props) {
           </select>
         </label>
       )}
+      <label className="budget-choice">
+        {t('budget.limit')}{' '}
+        <input
+          type="number"
+          min={1}
+          step={5}
+          inputMode="decimal"
+          value={budget}
+          placeholder={t('budget.none')}
+          onChange={(e) => setBudget(e.target.value)}
+        />{' '}
+        €<span className="hint"> {t('budget.hint')}</span>
+      </label>
       {!format && tags.length > 0 && <p className="hint">{t('themes.noFormat')}</p>}
       {tags.length > 0 && (
         <p>
@@ -510,6 +528,7 @@ export default function ThemeFinder({ format }: Props) {
           tags={request.tags}
           busy={building}
           collection={collection || null}
+          budget={budgetEur}
           onCommander={(name) => void buildDecks(name)}
         />
       )}

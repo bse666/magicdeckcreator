@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { type Overview, type PlanText, type Tag, errorCode, sendJson } from '../api'
 import { assistantLanguage, useAssistantEnabled } from '../assistant'
+import ManaCheck from './ManaCheck'
 
 export function Curve({ curve }: { curve: Record<string, number> }) {
   const { t } = useTranslation()
@@ -161,6 +162,7 @@ export default function GamePlan({
       )}
       <ClaudePlan key={JSON.stringify(overview)} overview={overview} />
       {showCurve && <Curve curve={overview.curve} />}
+      {overview.mana && <ManaCheck check={overview.mana} />}
     </section>
   )
 }

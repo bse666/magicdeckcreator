@@ -1,5 +1,6 @@
 """HTTP API for building decks from themes."""
 
+import math
 import uuid
 from collections import Counter
 from typing import Annotated, Literal
@@ -12,6 +13,7 @@ from app.builder.analysis import Overview, analyze
 from app.builder.build import (
     ARCHETYPES,
     Archetype,
+    Budget,
     BuiltDeck,
     Pick,
     UnknownCommanderError,
@@ -20,7 +22,9 @@ from app.builder.build import (
     build_commander_decks,
     build_decks,
 )
+from app.builder.mana import land_colors
 from app.builder.roles import Function
+from app.cards.prices import eur_prices
 from app.collections.api import owned_cards
 from app.db import get_session
 from app.decks.decklist import Entry
@@ -46,6 +50,8 @@ class BuildRequest(BaseModel):
     commander: str | None = Field(default=None, min_length=1, max_length=200)
     # Build only from the cards of this collection (basic lands are always available).
     collection: uuid.UUID | None = None
+    # Price limit in EUR for each deck (Scryfall prices; basic lands count as free).
+    budget_eur: float | None = Field(default=None, gt=0, le=100_000)
 
 
 class BuiltCard(BaseModel):
@@ -58,6 +64,8 @@ class BuiltCard(BaseModel):
     scryfall_oracle_id: str | None
     functions: list[Function]
     theme: list[TagMatchOut]
+    # Lands: the colors of mana they make.
+    produces: list[str] = []
 
 
 class DeckStats(BaseModel):
@@ -68,6 +76,8 @@ class DeckStats(BaseModel):
     curve: dict[int, int]
     functions: dict[str, int]
     theme_cards: int
+    # Total EUR price of the cards with a known price (basic lands count as free).
+    price_eur: float | None = None
 
 
 class Variant(BaseModel):
@@ -75,6 +85,8 @@ class Variant(BaseModel):
     colors: list[str]
     # Spell slots left empty (too few fitting cards, e.g. in a collection); basic lands fill them.
     missing_cards: int = 0
+    # The deck still costs more than the requested budget.
+    over_budget: bool = False
     cards: list[BuiltCard]
     stats: DeckStats
     validation: Validation
@@ -115,6 +127,7 @@ def _cards(deck: BuiltDeck, basics: dict[str, BuiltCard]) -> list[BuiltCard]:
                 TagMatchOut(kind=m.tag.kind, value=m.tag.value, roles=list(m.roles), score=m.score)
                 for m in (p.theme.matches if p.theme else ())
             ],
+            produces=land_colors(p.card),
         )
         for p, board in picks
     ]
@@ -130,12 +143,16 @@ def _cards(deck: BuiltDeck, basics: dict[str, BuiltCard]) -> list[BuiltCard]:
                 scryfall_oracle_id=template.scryfall_oracle_id if template else None,
                 functions=[],
                 theme=[],
+                produces=[COLOR_OF_BASIC[name]] if name in COLOR_OF_BASIC else [],
             )
         )
     return built
 
 
-def _stats(deck: BuiltDeck) -> DeckStats:
+COLOR_OF_BASIC = {"Plains": "W", "Island": "U", "Swamp": "B", "Mountain": "R", "Forest": "G"}
+
+
+def _stats(deck: BuiltDeck, budget: Budget | None) -> DeckStats:
     spells = [p for p in deck.picks if "Land" not in p.card.types]
     lands = sum(p.quantity for p in deck.picks if "Land" in p.card.types) + sum(
         deck.basics.values()
@@ -156,6 +173,7 @@ def _stats(deck: BuiltDeck) -> DeckStats:
         curve={n: curve[n] for n in range(1, 7)},
         functions=dict(sorted(roles.items())),
         theme_cards=sum(p.quantity for p in spells if p.theme is not None),
+        price_eur=budget.total(deck) if budget else None,
     )
 
 
@@ -181,6 +199,8 @@ async def build(session: Session, request: BuildRequest) -> BuildResult:
     tags = list(dict.fromkeys(Tag(t.kind, t.value) for t in request.tags))
     owned = await owned_cards(session, request.collection) if request.collection else None
     index = await get_card_index(session)
+    prices = await eur_prices(session, index.key)
+    budget = Budget(request.budget_eur or math.inf, prices)
     archetypes = list(dict.fromkeys(request.archetypes))
     options: list[CommanderOption] = []
     if rules.commander:
@@ -195,6 +215,7 @@ async def build(session: Session, request: BuildRequest) -> BuildResult:
                 archetypes=archetypes,
                 commander_name=request.commander,
                 owned=owned,
+                budget=budget if request.budget_eur else None,
             )
         except UnknownCommanderError as error:
             raise HTTPException(
@@ -220,6 +241,7 @@ async def build(session: Session, request: BuildRequest) -> BuildResult:
             colors=request.colors,
             archetypes=archetypes,
             owned=owned,
+            budget=budget if request.budget_eur else None,
         )
     if not any(d.picks for d in decks):
         raise HTTPException(status_code=422, detail={"code": "no_cards"})
@@ -245,8 +267,9 @@ async def build(session: Session, request: BuildRequest) -> BuildResult:
                 archetype=deck.archetype,
                 colors=deck.colors,
                 missing_cards=deck.missing,
+                over_budget=budget.total(deck) > budget.limit,
                 cards=_cards(deck, basic_cards),
-                stats=_stats(deck),
+                stats=_stats(deck, budget),
                 validation=await _validate(session, deck, rules),
                 overview=analyze(
                     [(p.card, p.quantity) for p in deck.picks]
@@ -277,6 +300,8 @@ class AlternativesRequest(BaseModel):
     colors: list[Color] = Field(default=[], max_length=5)
     limit: int = Field(default=8, ge=1, le=20)
     collection: uuid.UUID | None = None
+    # Budget mode: only suggest cards with a known EUR price below the card's own price.
+    cheaper: bool = False
 
 
 class AlternativeOut(BaseModel):
@@ -288,6 +313,8 @@ class AlternativeOut(BaseModel):
     functions: list[Function]
     theme: list[TagMatchOut]
     score: float
+    price_eur: float | None = None
+    produces: list[str] = []
 
 
 class AlternativesResult(BaseModel):
@@ -314,6 +341,10 @@ async def card_alternatives(session: Session, request: AlternativesRequest) -> A
             card = index.by_name.get(name)
             colors.extend(card.color_identity if card else [])
         colors.extend(target.color_identity)
+    prices = await eur_prices(session, index.key)
+    own_price = prices.get(target.name)
+    # Strictly cheaper: the highest price below the card's own (prices have cents).
+    cap = (prices, own_price - 0.01) if request.cheaper and own_price is not None else None
     found = alternatives(
         target,
         request.deck,
@@ -324,6 +355,7 @@ async def card_alternatives(session: Session, request: AlternativesRequest) -> A
         sorted(set(colors)),
         request.limit,
         owned,
+        cap,
     )
     return AlternativesResult(
         card=target.name,
@@ -342,6 +374,8 @@ async def card_alternatives(session: Session, request: AlternativesRequest) -> A
                     for m in (a.theme.matches if a.theme else ())
                 ],
                 score=a.score,
+                price_eur=prices.get(a.card.name),
+                produces=land_colors(a.card),
             )
             for a in found
         ],
