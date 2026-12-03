@@ -223,6 +223,38 @@
       "relatedHint": "Tags that many of the best-fitting cards share. Click one to add it.",
       "add": "Add {{tag}}",
       "shared": "{{count}} of the top cards"
+    },
+    "keywordNames": {
+      "Flying": "Flying",
+      "Reach": "Reach",
+      "Trample": "Trample",
+      "Haste": "Haste",
+      "Vigilance": "Vigilance",
+      "Deathtouch": "Deathtouch",
+      "Lifelink": "Lifelink",
+      "First strike": "First strike",
+      "Double strike": "Double strike",
+      "Menace": "Menace",
+      "Hexproof": "Hexproof",
+      "Indestructible": "Indestructible",
+      "Flash": "Flash",
+      "Defender": "Defender",
+      "Ward": "Ward",
+      "Prowess": "Prowess",
+      "Scry": "Scry",
+      "Surveil": "Surveil",
+      "Mill": "Mill",
+      "Landfall": "Landfall",
+      "Equip": "Equip",
+      "Enchant": "Enchant",
+      "Cycling": "Cycling",
+      "Flashback": "Flashback",
+      "Convoke": "Convoke",
+      "Kicker": "Kicker",
+      "Changeling": "Changeling",
+      "Protection": "Protection",
+      "Toxic": "Toxic",
+      "Proliferate": "Proliferate"
     }
   },
   "builder": {
@@ -470,6 +502,14 @@
       "set_unavailable": "The cards of this set could not be loaded. Try again later or pick another set.",
       "pack_not_current": "That pack has moved on. The draft was reloaded.",
       "unknown_set": "Unknown set."
+    },
+    "showHints": "Show abilities under the cards",
+    "roles": {
+      "removal": "Removal",
+      "sweeper": "Board wipe",
+      "counter": "Counterspell",
+      "draw": "Card draw",
+      "ramp": "Ramp"
     }
   },
   "swap": {

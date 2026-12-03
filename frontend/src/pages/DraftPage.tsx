@@ -2,8 +2,9 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate, useParams } from 'react-router'
 import { type Draft, type DraftCard, errorCode, getJson, sendJson } from '../api'
-import { useCardImages } from '../cardImages'
+import { type CardImages, useCardImages } from '../cardImages'
 import CardImage from '../components/CardImage'
+import { useCardZoom } from '../cardZoom'
 import CardName from '../components/CardName'
 import { createDeck } from '../createDeck'
 
@@ -168,6 +169,66 @@ function Lobby({ draft, onChange }: { draft: Draft; onChange: (d: Draft) => void
   )
 }
 
+const HINTS_KEY = 'mdc.draftHints'
+
+/** Whether ability hints are shown under draft cards; remembered in this browser. */
+function useDraftHints(): [boolean, (on: boolean) => void] {
+  const [on, setOn] = useState(() => localStorage.getItem(HINTS_KEY) !== 'off')
+  return [
+    on,
+    (value: boolean) => {
+      localStorage.setItem(HINTS_KEY, value ? 'on' : 'off')
+      setOn(value)
+    },
+  ]
+}
+
+function PackCard({
+  card,
+  images,
+  hints,
+  disabled,
+  onPick,
+}: {
+  card: DraftCard
+  images: CardImages | null | undefined
+  hints: boolean
+  disabled: boolean
+  onPick: () => void
+}) {
+  const { t } = useTranslation()
+  const zoom = useCardZoom(card.name, images)
+  const abilities = [
+    ...card.roles.map((role) => t(`draft.roles.${role}`)),
+    ...card.keywords.map((k) => t(`themes.keywordNames.${k}`, { defaultValue: k })),
+  ]
+  return (
+    <li>
+      <button type="button" {...zoom} disabled={disabled} onClick={onPick}>
+        <CardImage
+          src={images?.normal}
+          alt={card.name}
+          width={146}
+          height={204}
+          fallback={
+            <span className="draft-card-text">
+              <strong>{card.name}</strong>
+              <span>{card.mana_cost}</span>
+              <span>{card.type_line}</span>
+            </span>
+          }
+        />
+        <span className="card-meta">
+          <span className={`rarity rarity-${card.rarity}`}>
+            {t(`draft.rarity.${card.rarity}`, { defaultValue: card.rarity })}
+          </span>
+          {hints && abilities.length > 0 && <> · {abilities.join(', ')}</>}
+        </span>
+      </button>
+    </li>
+  )
+}
+
 function Picking({
   draft,
   onChange,
@@ -182,6 +243,7 @@ function Picking({
   const [busy, setBusy] = useState(false)
   const pack = draft.pack
   const images = useCardImages(pack?.cards.map((c) => c.name) ?? [])
+  const [hints, setHints] = useDraftHints()
 
   async function pick(card: string) {
     if (!pack) return
@@ -221,32 +283,21 @@ function Picking({
       {pack ? (
         <>
           <h3>{t('draft.choose', { count: pack.cards.length })}</h3>
+          <label className="hint draft-hints-toggle">
+            <input type="checkbox" checked={hints} onChange={(e) => setHints(e.target.checked)} />{' '}
+            {t('draft.showHints')}
+          </label>
           <ul className="draft-pack">
-            {pack.cards.map((card, i) => {
-              const image = images.get(card.name)
-              return (
-                <li key={`${card.name}-${i}`}>
-                  <button type="button" disabled={busy} onClick={() => void pick(card.name)}>
-                    <CardImage
-                      src={image?.normal}
-                      alt={card.name}
-                      width={146}
-                      height={204}
-                      fallback={
-                        <span className="draft-card-text">
-                          <strong>{card.name}</strong>
-                          <span>{card.mana_cost}</span>
-                          <span>{card.type_line}</span>
-                        </span>
-                      }
-                    />
-                    <span className={`rarity rarity-${card.rarity}`}>
-                      {t(`draft.rarity.${card.rarity}`, { defaultValue: card.rarity })}
-                    </span>
-                  </button>
-                </li>
-              )
-            })}
+            {pack.cards.map((card, i) => (
+              <PackCard
+                key={`${card.name}-${i}`}
+                card={card}
+                images={images.get(card.name)}
+                hints={hints}
+                disabled={busy}
+                onPick={() => void pick(card.name)}
+              />
+            ))}
           </ul>
         </>
       ) : (

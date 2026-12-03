@@ -342,6 +342,8 @@ export interface DraftCard {
   type_line: string | null
   colors: string[]
   rarity: string
+  keywords: string[]
+  roles: string[]
 }
 
 export interface Draft {

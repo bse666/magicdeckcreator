@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useCardImages } from '../cardImages'
+import { type CardImages, useCardImages } from '../cardImages'
+import { useCardZoom } from '../cardZoom'
 import {
   type DeckEntry,
   type GoldfishStats,
@@ -13,6 +14,21 @@ import {
 import CardImage from './CardImage'
 
 const GAMES = 1000
+
+function HandCard({ name, images }: { name: string; images: CardImages | null | undefined }) {
+  const zoom = useCardZoom(name, images)
+  return (
+    <li tabIndex={images?.normal ? 0 : undefined} {...zoom}>
+      <CardImage
+        src={images?.normal}
+        alt={name}
+        width={146}
+        height={204}
+        fallback={<span className="hand-card-text">{name}</span>}
+      />
+    </li>
+  )
+}
 
 function percent(value: number, language: string): string {
   return new Intl.NumberFormat(language, { style: 'percent' }).format(value)
@@ -62,15 +78,7 @@ function SampleHand({ cards }: { cards: SimCard[] }) {
           </p>
           <ul className="hand">
             {hand.map((card, i) => (
-              <li key={i}>
-                <CardImage
-                  src={images.get(card.name)?.normal}
-                  alt={card.name}
-                  width={146}
-                  height={204}
-                  fallback={<span className="hand-card-text">{card.name}</span>}
-                />
-              </li>
+              <HandCard key={i} name={card.name} images={images.get(card.name)} />
             ))}
           </ul>
         </>
