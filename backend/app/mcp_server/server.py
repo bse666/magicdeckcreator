@@ -34,6 +34,7 @@ from app.decks.decklist import (
 from app.decks.exports import FORMATS, ExportCard
 from app.decks.service import load_cards, resolve_entries
 from app.decks.validation import Validation
+from app.external.sources import Link, links_for
 from app.formats.api import FormatList
 from app.formats.api import list_formats as list_formats_api
 from app.themes.api import Color, MatchRequest, MatchResult, TagIn, ThemeOut
@@ -48,7 +49,10 @@ MagicDeckCreator builds Magic: The Gathering decks from themes and tags.
 Tags are curated themes (list_themes), creature or card subtypes ("Goblin") or
 keywords ("Flying"). Typical flow: list_themes or search_cards, then build_deck
 for a format from list_formats, then explain_synergies or export_deck on the
-decklist it returns. Decklists are plain text, one "4 Card Name" per line."""
+decklist it returns. Decklists are plain text, one "4 Card Name" per line.
+external_links gives links to EDHREC, MTGGoldfish, Scryfall and Commander
+Spellbook for cards, a commander or a format; this server does not read those
+sites."""
 
 READ_ONLY = ToolAnnotations(readOnlyHint=True, openWorldHint=False)
 
@@ -62,6 +66,25 @@ class BuiltDeck(BaseModel):
     overview: Overview
     # Commander format: other commanders that fit the tags.
     other_commanders: list[str] = []
+
+
+class CardLinks(BaseModel):
+    name: str
+    links: list[Link]
+
+
+class ExternalLinks(BaseModel):
+    cards: list[CardLinks]
+    commander: CardLinks | None
+    format: list[Link]
+    unknown_cards: list[str]
+    note: str
+
+
+LINKS_NOTE = (
+    "Links only: this server does not fetch or copy data from these sites. "
+    "Their terms allow personal, non-commercial use."
+)
 
 
 class Explanation(BaseModel):
@@ -200,6 +223,32 @@ def create_mcp_server(sessions: Callable[[], async_sessionmaker[AsyncSession]]) 
             for e in sorted(resolved.entries, key=board_order)
         ]
         return export.render(name, export_cards)
+
+    @server.tool(annotations=READ_ONLY)
+    async def external_links(
+        cards: Annotated[list[Annotated[str, Field(max_length=200)]], Field(max_length=30)] = [],  # noqa: B006
+        commander: Annotated[str | None, Field(max_length=200)] = None,
+        format: Annotated[str | None, Field(max_length=30)] = None,
+    ) -> ExternalLinks:
+        """Links to EDHREC, MTGGoldfish, Scryfall and Commander Spellbook for cards,
+        a commander (EDHREC commander page, combos) or a format (metagame). Card names
+        may be in another language. The pages are not read by this server."""
+        entries = [Entry(n, 1, "main") for n in cards]
+        if commander:
+            entries.append(Entry(commander, 1, "commander"))
+        async with sessions()() as session:
+            resolved = await resolve_entries(session, entries)
+        found = [e.name for e in resolved.entries if e.board == "main"]
+        leader = next((e.name for e in resolved.entries if e.board == "commander"), None)
+        return ExternalLinks(
+            cards=[CardLinks(name=n, links=links_for("card", n)) for n in found],
+            commander=CardLinks(name=leader, links=links_for("commander", leader))
+            if leader
+            else None,
+            format=links_for("format", format.lower()) if format else [],
+            unknown_cards=resolved.unknown,
+            note=LINKS_NOTE,
+        )
 
     return server
 

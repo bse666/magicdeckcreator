@@ -6,6 +6,13 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.21.0] - 2026-12-03
+
+### Added
+- MCP tool `external_links`: links to EDHREC, MTGGoldfish, Scryfall and
+  Commander Spellbook for cards (names in any language), a commander or a
+  format. The server only builds the links and never requests those sites.
+
 ### Documentation
 - Terms review of external Magic data sources (EDHREC, MTGGoldfish,
   Commander Spellbook, 17Lands) and a plan for MCP lookup tools that stay

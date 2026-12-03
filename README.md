@@ -83,7 +83,10 @@ token travels with each request.
 
 Tools: `search_cards`, `list_formats`, `list_themes`, `find_cards` (cards
 for tags with their roles), `build_deck`, `explain_synergies` (game plan for
-any decklist) and `export_deck` (Arena, MTGO, Cockatrice and other formats).
+any decklist), `export_deck` (Arena, MTGO, Cockatrice and other formats) and
+`external_links` (links to EDHREC, MTGGoldfish, Scryfall and Commander
+Spellbook for cards, a commander or a format; the server does not read those
+sites, see [docs/EXTERNAL_DATA.md](docs/EXTERNAL_DATA.md)).
 
 Claude Code:
 
