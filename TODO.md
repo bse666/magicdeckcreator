@@ -53,7 +53,7 @@
 - [x] MCP server: `MCP_TOKEN` auth and setup docs for AI clients
 
 ## Later
-- [ ] Commander and tournament rules
+- [x] Commander and tournament rules
 - [ ] Swap or reroll single cards
 - [ ] Collection import
 - [ ] Sample hand and goldfish simulation
