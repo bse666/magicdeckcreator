@@ -6,6 +6,15 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.20.0] - 2026-12-03
+
+### Added
+- Localized card names: with the interface in German (or another language
+  Scryfall knows), card names are shown in that language where a printed
+  translation exists. The English name stays available as a tooltip.
+- Decklists and collections can use foreign card names, for example German
+  names from a printed card list; they are matched to the English card.
+
 ## [0.19.0] - 2026-12-03
 
 ### Added
