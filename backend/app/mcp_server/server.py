@@ -5,6 +5,7 @@ send ``Authorization: Bearer <MCP_TOKEN>``.
 """
 
 import hmac
+import uuid
 from collections.abc import Callable
 from typing import Annotated, Any
 
@@ -117,12 +118,19 @@ def create_mcp_server(sessions: Callable[[], async_sessionmaker[AsyncSession]]) 
         archetype: Archetype = "midrange",
         colors: Annotated[list[Color] | None, Field(min_length=1, max_length=3)] = None,
         commander: Annotated[str | None, Field(max_length=200)] = None,
+        collection: uuid.UUID | None = None,
     ) -> BuiltDeck:
         """Build a legal deck for the tags and format, with its game plan. For the
         commander format a 100-card singleton deck is built around `commander`
-        (or the legendary creature that fits the tags best)."""
+        (or the legendary creature that fits the tags best). With `collection` (the id
+        of an imported collection) only owned cards and basic lands are used."""
         request = BuildRequest(
-            tags=tags, format=format, colors=colors, archetypes=[archetype], commander=commander
+            tags=tags,
+            format=format,
+            colors=colors,
+            archetypes=[archetype],
+            commander=commander,
+            collection=collection,
         )
         async with sessions()() as session:
             try:

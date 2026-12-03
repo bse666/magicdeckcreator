@@ -6,7 +6,9 @@ several suggested deck variants, and get a deck overview with a game plan,
 key synergies and the usual export formats (.txt, .dec, Cockatrice .cod,
 MTGO .dek, MTGA, CSV).
 
-Build Commander decks around a fitting commander, open a game and share its
+Build Commander decks around a fitting commander, import your collection and
+build only from cards you own, test decks with sample hands and goldfish games,
+open a game and share its
 code or link to work on decks together, shuffle
 Jumpstart packs, or run a booster draft with friends (bots fill empty seats)
 and build a 40-card deck from your picks.

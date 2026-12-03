@@ -55,7 +55,7 @@
 ## Later
 - [x] Commander and tournament rules
 - [x] Swap or reroll single cards
-- [ ] Collection import
+- [x] Collection import
 - [x] Sample hand and goldfish simulation
 - [ ] EDHREC / MTGGoldfish data
 - [ ] Share links

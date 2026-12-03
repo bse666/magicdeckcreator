@@ -190,6 +190,7 @@ export interface DeckStats {
 export interface Variant {
   archetype: Archetype
   colors: string[]
+  missing_cards: number
   cards: BuiltCard[]
   stats: DeckStats
   validation: Deck['validation']
@@ -346,4 +347,22 @@ export interface Draft {
   pack: { id: number; cards: DraftCard[] } | null
   pool: DraftCard[]
   version: number
+}
+
+export interface CollectionSummary {
+  id: string
+  name: string
+  created_at: string
+  updated_at: string
+  card_count: number
+  unique_count: number
+}
+
+export interface Collection extends CollectionSummary {
+  cards: { name: string; quantity: number }[]
+  unknown: string[]
+}
+
+export interface CollectionCreated extends Collection {
+  edit_token: string
 }

@@ -1,5 +1,6 @@
 import { type KeyboardEvent, useEffect, useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useSearchParams } from 'react-router'
 import {
   type BuildResult,
   type Interpretation,
@@ -14,6 +15,7 @@ import {
 import { assistantLanguage, useAssistantEnabled } from '../assistant'
 import { useCardImages } from '../cardImages'
 import CardName from './CardName'
+import { useMyCollections } from '../useMyCollections'
 import DeckVariants from './DeckVariants'
 
 const COLORS = ['W', 'U', 'B', 'R', 'G'] as const
@@ -195,6 +197,10 @@ interface Props {
 
 export default function ThemeFinder({ format }: Props) {
   const { t } = useTranslation()
+  const [searchParams] = useSearchParams()
+  const linked = searchParams.get('collection')
+  const collections = useMyCollections(linked)
+  const [collection, setCollection] = useState<string>(linked ?? '')
   const label = useTagLabel()
   const [tags, setTags] = useState<Suggestion[]>([])
   const [colors, setColors] = useState<string[]>([])
@@ -241,6 +247,7 @@ export default function ThemeFinder({ format }: Props) {
         format,
         colors: request.colors,
         commander: commander ?? null,
+        collection: collection || null,
       })
       setBuild({ key, data })
     } catch (error) {
@@ -303,6 +310,19 @@ export default function ThemeFinder({ format }: Props) {
         ))}
         <span className="hint">{t('themes.colorsHint')}</span>
       </fieldset>
+      {collections && collections.length > 0 && (
+        <label className="collection-choice">
+          {t('collections.buildWith')}{' '}
+          <select value={collection} onChange={(e) => setCollection(e.target.value)}>
+            <option value="">{t('collections.allCards')}</option>
+            {collections.map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.name}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
       {!format && tags.length > 0 && <p className="hint">{t('themes.noFormat')}</p>}
       {tags.length > 0 && (
         <p>
@@ -330,6 +350,7 @@ export default function ThemeFinder({ format }: Props) {
           format={format}
           tags={request.tags}
           busy={building}
+          collection={collection || null}
           onCommander={(name) => void buildDecks(name)}
         />
       )}

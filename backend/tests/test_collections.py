@@ -101,7 +101,9 @@ async def test_build_only_from_owned_cards(client: TestClient) -> None:
         },
     )
     assert built.status_code == 200, built.text
-    cards = built.json()["variants"][0]["cards"]
+    variant = built.json()["variants"][0]
+    assert variant["missing_cards"] > 0
+    cards = variant["cards"]
     for card in cards:
         if card["name"] != "Mountain":
             assert card["quantity"] <= owned[card["name"]], card
@@ -121,3 +123,13 @@ async def test_build_only_from_owned_cards(client: TestClient) -> None:
         },
     )
     assert missing.status_code == 404
+
+
+async def test_collection_summaries(client: TestClient) -> None:
+    first = client.post("/api/collections", json={"name": "A", "text": "2 Shock 0"}).json()
+    response = client.get(
+        "/api/collections",
+        params=[("ids", first["id"]), ("ids", "00000000-0000-0000-0000-000000000000")],
+    )
+    assert [(c["name"], c["card_count"]) for c in response.json()] == [("A", 2)]
+    assert "cards" not in response.json()[0]

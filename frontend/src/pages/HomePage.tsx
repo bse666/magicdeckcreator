@@ -6,6 +6,7 @@ import FormatPicker from '../components/FormatPicker'
 import OpenGame from '../components/OpenGame'
 import ThemeFinder from '../components/ThemeFinder'
 import { loadMyDecks } from '../myDecks'
+import { useMyCollections } from '../useMyCollections'
 
 function MyDecks() {
   const { t, i18n } = useTranslation()
@@ -51,6 +52,34 @@ function MyDecks() {
   )
 }
 
+function MyCollections() {
+  const { t } = useTranslation()
+  const collections = useMyCollections()
+  return (
+    <section aria-labelledby="my-collections-heading">
+      <h2 id="my-collections-heading">{t('collections.heading')}</h2>
+      <p className="hint">{t('collections.teaser')}</p>
+      <p>
+        <Link className="button" to="/collections/new">
+          {t('collections.new')}
+        </Link>
+      </p>
+      {collections && collections.length > 0 && (
+        <ul className="deck-list">
+          {collections.map((c) => (
+            <li key={c.id}>
+              <Link to={`/collections/${c.id}`}>{c.name}</Link>{' '}
+              <span className="hint">
+                {t('collections.counts', { count: c.card_count, unique: c.unique_count })}
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  )
+}
+
 export default function HomePage() {
   const { t } = useTranslation()
   const [format, setFormat] = useState<string | null>(null)
@@ -70,6 +99,7 @@ export default function HomePage() {
         </p>
       </section>
       <MyDecks />
+      <MyCollections />
     </>
   )
 }

@@ -73,6 +73,8 @@ class DeckStats(BaseModel):
 class Variant(BaseModel):
     archetype: Archetype
     colors: list[str]
+    # Spell slots left empty (too few fitting cards, e.g. in a collection); basic lands fill them.
+    missing_cards: int = 0
     cards: list[BuiltCard]
     stats: DeckStats
     validation: Validation
@@ -242,6 +244,7 @@ async def build(session: Session, request: BuildRequest) -> BuildResult:
             Variant(
                 archetype=deck.archetype,
                 colors=deck.colors,
+                missing_cards=deck.missing,
                 cards=_cards(deck, basic_cards),
                 stats=_stats(deck),
                 validation=await _validate(session, deck, rules),

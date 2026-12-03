@@ -5,7 +5,7 @@ import uuid
 from datetime import datetime
 from typing import Annotated, Literal
 
-from fastapi import APIRouter, Depends, Header, HTTPException, Response
+from fastapi import APIRouter, Depends, Header, HTTPException, Query, Response
 from pydantic import BaseModel, Field
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -42,13 +42,16 @@ class OwnedCard(BaseModel):
     quantity: int
 
 
-class CollectionOut(BaseModel):
+class CollectionSummary(BaseModel):
     id: uuid.UUID
     name: str
     created_at: datetime
     updated_at: datetime
     card_count: int
     unique_count: int
+
+
+class CollectionOut(CollectionSummary):
     cards: list[OwnedCard]
     # Names from the last import that are not in the card database.
     unknown: list[str] = []
@@ -133,6 +136,22 @@ async def create_collection(data: CollectionInput, session: Session) -> Collecti
     await session.commit()
     await session.refresh(collection)
     return CollectionCreated(**_out(collection, unknown).model_dump(), edit_token=token)
+
+
+@router.get("")
+async def list_collections(
+    session: Session, ids: Annotated[list[uuid.UUID], Query(max_length=50)]
+) -> list[CollectionSummary]:
+    """Summaries for the given collection ids (the browser's own collections)."""
+    found = []
+    for collection_id in dict.fromkeys(ids):
+        collection = await get_collection(session, collection_id)
+        if collection is not None:
+            found.append(
+                CollectionSummary(**_out(collection).model_dump(exclude={"cards", "unknown"}))
+            )
+    found.sort(key=lambda c: c.updated_at, reverse=True)
+    return found
 
 
 @router.get("/{collection_id}")

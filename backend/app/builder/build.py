@@ -125,6 +125,8 @@ class BuiltDeck:
     picks: list[Pick] = field(default_factory=list)
     basics: dict[str, int] = field(default_factory=dict)
     commander: Pick | None = None
+    # Spell slots no fitting card was found for (filled with basic lands instead).
+    missing: int = 0
 
     @property
     def spell_count(self) -> int:
@@ -450,6 +452,7 @@ def build_deck(
         archetype, rules, format_id, candidates, top_score, profile, size - profile.lands, owned
     )
     deck = BuiltDeck(archetype=archetype, colors=list(colors), picks=filler.fill())
+    deck.missing = max(filler.slots - filler.used, 0)
     if commander:
         deck.commander = Pick(commander, 1, functions(commander), theme_by_name.get(commander.name))
     # Count every pick: modal cards with a land face fill a spell slot but are no "spell".

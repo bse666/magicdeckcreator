@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { BrowserRouter, Link, Route, Routes } from 'react-router'
 import { type Health, getJson } from './api'
+import CollectionPage from './pages/CollectionPage'
 import DeckPage from './pages/DeckPage'
 import DraftPage from './pages/DraftPage'
 import GamePage from './pages/GamePage'
@@ -35,6 +36,8 @@ export default function App() {
             <Route path="/games/:code" element={<GamePage />} />
             <Route path="/jumpstart" element={<JumpstartPage />} />
             <Route path="/drafts/:draftId" element={<DraftPage />} />
+            <Route path="/collections/new" element={<CollectionPage />} />
+            <Route path="/collections/:collectionId" element={<CollectionPage />} />
           </Routes>
           <p className="status">
             {health

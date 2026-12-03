@@ -19,13 +19,14 @@ interface Props {
   deck: string[]
   tags: Tag[]
   colors: string[]
+  collection?: string | null
   onPick: (alternative: Alternative) => void
 }
 
 const REROLL_FROM = 5
 
 /** Buttons to swap a card for a similar one (chosen from a list) or a random good fit. */
-export default function SwapCard({ card, format, deck, tags, colors, onPick }: Props) {
+export default function SwapCard({ card, format, deck, tags, colors, collection, onPick }: Props) {
   const { t } = useTranslation()
   const [options, setOptions] = useState<Alternative[] | null>(null)
   const [open, setOpen] = useState(false)
@@ -40,7 +41,7 @@ export default function SwapCard({ card, format, deck, tags, colors, onPick }: P
       const result = await sendJson<{ alternatives: Alternative[] }>(
         '/api/builder/alternatives',
         'POST',
-        { format, card, deck, tags, colors },
+        { format, card, deck, tags, colors, collection: collection ?? null },
       )
       setOptions(result.alternatives)
       return result.alternatives

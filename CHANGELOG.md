@@ -6,6 +6,24 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.18.0] - 2026-12-03
+
+### Added
+- Collections: import the cards you own from a CSV export or a card list.
+  - CSV exports of Moxfield, Deckbox, ManaBox, Archidekt, Dragon Shield and
+    similar apps work, as do card lists like decklists or bare names. All
+    printings of a card are added up.
+  - Collections are stored like decks: anyone with the view link can see
+    them, and only the edit link can add cards, replace them or delete the
+    collection (`/api/collections`, migration `0009`).
+- Build decks only from a collection: choose it next to the tags, or follow
+  "Build a deck from this collection". Copies are limited to the owned ones,
+  and basic lands are always available. Swaps stay within the collection.
+  When too few fitting cards are owned, the builder says how many slots
+  basic lands filled.
+  - Also available as `collection` in `POST /api/builder/decks`,
+    `/api/builder/alternatives` and the MCP `build_deck` tool.
+
 ## [0.17.0] - 2026-12-03
 
 ### Added
