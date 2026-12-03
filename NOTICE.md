@@ -28,3 +28,9 @@ This project is not produced by or endorsed by Scryfall. Following the
 
 Card data is provided by [MTGJSON](https://mtgjson.com).
 This project is not produced by or endorsed by MTGJSON.
+
+## Other sources
+
+MagicDeckCreator does not fetch or copy data from EDHREC, MTGGoldfish or other
+deck sites. Their terms and the rules for any future lookups are recorded in
+[docs/EXTERNAL_DATA.md](docs/EXTERNAL_DATA.md).

@@ -6,6 +6,11 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Documentation
+- Terms review of external Magic data sources (EDHREC, MTGGoldfish,
+  Commander Spellbook, 17Lands) and a plan for MCP lookup tools that stay
+  within them (docs/EXTERNAL_DATA.md).
+
 ## [0.20.0] - 2026-12-03
 
 ### Added
