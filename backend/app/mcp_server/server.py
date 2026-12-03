@@ -59,6 +59,8 @@ class BuiltDeck(BaseModel):
     stats: DeckStats
     validation: Validation
     overview: Overview
+    # Commander format: other commanders that fit the tags.
+    other_commanders: list[str] = []
 
 
 class Explanation(BaseModel):
@@ -114,9 +116,14 @@ def create_mcp_server(sessions: Callable[[], async_sessionmaker[AsyncSession]]) 
         format: str,
         archetype: Archetype = "midrange",
         colors: Annotated[list[Color] | None, Field(min_length=1, max_length=3)] = None,
+        commander: Annotated[str | None, Field(max_length=200)] = None,
     ) -> BuiltDeck:
-        """Build a legal deck for the tags and format, with its game plan."""
-        request = BuildRequest(tags=tags, format=format, colors=colors, archetypes=[archetype])
+        """Build a legal deck for the tags and format, with its game plan. For the
+        commander format a 100-card singleton deck is built around `commander`
+        (or the legendary creature that fits the tags best)."""
+        request = BuildRequest(
+            tags=tags, format=format, colors=colors, archetypes=[archetype], commander=commander
+        )
         async with sessions()() as session:
             try:
                 result = await build_decks_api(session, request)
@@ -131,6 +138,7 @@ def create_mcp_server(sessions: Callable[[], async_sessionmaker[AsyncSession]]) 
             stats=variant.stats,
             validation=variant.validation,
             overview=variant.overview,
+            other_commanders=[c.name for c in result.commander_options[1:]],
         )
 
     @server.tool(annotations=READ_ONLY)

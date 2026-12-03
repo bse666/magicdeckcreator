@@ -109,3 +109,6 @@ jobs:
           uv run python -m app.cli build-deck theme:lifegain --format pioneer
           uv run python -m app.cli build-deck theme:spells --format pauper --colors UR
           uv run python -m app.cli build-deck theme:graveyard theme:sacrifice --format standard
+          uv run python -m app.cli build-deck type:Goblin --format commander
+          uv run python -m app.cli build-deck theme:lifegain --format commander --colors WB
+          uv run python -m app.cli build-deck theme:spells --format commander --colors UR

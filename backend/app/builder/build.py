@@ -358,6 +358,10 @@ def _lands(
     total: int,
 ) -> None:
     colors = deck.colors
+    if not colors:
+        # Colorless commanders: Wastes make the colorless mana.
+        deck.basics = {"Wastes": total} if total > 0 else {}
+        return
     duals: list[IndexedCard] = []
     if len(colors) > 1:
         if rules.commander:
@@ -442,19 +446,55 @@ def build_decks(
     rules: FormatRules,
     colors: Sequence[str] | None = None,
     archetypes: Sequence[Archetype] = ARCHETYPES,
-    commander: IndexedCard | None = None,
 ) -> tuple[list[str], list[BuiltDeck]]:
     legal = [
         c for c in cards if c.legalities.get(format_id) in ("Legal", "Restricted") and buildable(c)
     ]
     ranked_all = rank_cards(legal, tags, themes)
-    if commander is not None:
-        chosen = sorted(commander.color_identity, key=COLORS.index)
-    elif colors:
-        chosen = sorted(colors, key=COLORS.index)
+    chosen = sorted(colors, key=COLORS.index) if colors else choose_colors(ranked_all)
+    pool = [c for c in legal if set(c.color_identity) <= set(chosen)]
+    ranked = [s for s in ranked_all if set(s.card.color_identity) <= set(chosen)]
+    decks = [build_deck(a, chosen, ranked, pool, format_id, rules) for a in archetypes]
+    return chosen, decks
+
+
+class UnknownCommanderError(ValueError):
+    pass
+
+
+def build_commander_decks(
+    tags: Sequence[Tag],
+    themes: dict[str, Theme],
+    cards: Sequence[IndexedCard],
+    format_id: str,
+    rules: FormatRules,
+    colors: Sequence[str] | None = None,
+    archetypes: Sequence[Archetype] = ARCHETYPES,
+    commander_name: str | None = None,
+) -> tuple[list[str], list[BuiltDeck], list[IndexedCard]]:
+    """Commander decks: the requested or best-fitting commander leads every variant.
+
+    Returns the colors, the decks and the commanders that fit the tags best.
+    """
+    legal = [
+        c for c in cards if c.legalities.get(format_id) in ("Legal", "Restricted") and buildable(c)
+    ]
+    ranked_all = rank_cards(legal, tags, themes)
+    options = choose_commanders(ranked_all, legal, format_id, colors)
+    if commander_name is not None:
+        commander = next(
+            (c for c in legal if c.name == commander_name and can_lead(c, format_id)), None
+        )
+        if commander is None:
+            raise UnknownCommanderError(commander_name)
+        others = [c for c in options if c.name != commander.name]
+        options = [commander, *others[: COMMANDER_OPTIONS - 1]]
+    elif options:
+        commander = options[0]
     else:
-        chosen = choose_colors(ranked_all)
+        raise UnknownCommanderError("")
+    chosen = sorted(commander.color_identity, key=COLORS.index)
     pool = [c for c in legal if set(c.color_identity) <= set(chosen)]
     ranked = [s for s in ranked_all if set(s.card.color_identity) <= set(chosen)]
     decks = [build_deck(a, chosen, ranked, pool, format_id, rules, commander) for a in archetypes]
-    return chosen, decks
+    return chosen, decks, options

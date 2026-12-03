@@ -8,7 +8,16 @@ from pydantic import BaseModel, Field
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.builder.analysis import Overview, analyze
-from app.builder.build import ARCHETYPES, Archetype, BuiltDeck, bucket, build_decks
+from app.builder.build import (
+    ARCHETYPES,
+    Archetype,
+    BuiltDeck,
+    Pick,
+    UnknownCommanderError,
+    bucket,
+    build_commander_decks,
+    build_decks,
+)
 from app.builder.roles import Function
 from app.db import get_session
 from app.decks.decklist import Entry
@@ -30,6 +39,8 @@ class BuildRequest(BaseModel):
     format: str
     colors: list[Color] | None = Field(default=None, min_length=1, max_length=3)
     archetypes: list[Archetype] = Field(default=list(ARCHETYPES), min_length=1, max_length=3)
+    # Commander format only: the commander to build around (best fit if empty).
+    commander: str | None = Field(default=None, min_length=1, max_length=200)
 
 
 class BuiltCard(BaseModel):
@@ -63,17 +74,31 @@ class Variant(BaseModel):
     overview: Overview
 
 
+class CommanderOption(BaseModel):
+    name: str
+    mana_cost: str | None
+    type_line: str
+    color_identity: list[str]
+    scryfall_oracle_id: str | None
+
+
 class BuildResult(BaseModel):
     format: str
     colors: list[str]
     variants: list[Variant]
+    # Commander format: commanders that fit the tags, the chosen one first.
+    commander_options: list[CommanderOption] = []
 
 
 def _cards(deck: BuiltDeck, basics: dict[str, BuiltCard]) -> list[BuiltCard]:
+    picks: list[tuple[Pick, Literal["main", "commander"]]] = [(p, "main") for p in deck.picks]
+    if deck.commander:
+        picks.insert(0, (deck.commander, "commander"))
     built = [
         BuiltCard(
             name=p.card.name,
             quantity=p.quantity,
+            board=board,
             mana_cost=p.card.mana_cost,
             mana_value=p.card.mana_value,
             type_line=p.card.type_line,
@@ -84,7 +109,7 @@ def _cards(deck: BuiltDeck, basics: dict[str, BuiltCard]) -> list[BuiltCard]:
                 for m in (p.theme.matches if p.theme else ())
             ],
         )
-        for p in deck.picks
+        for p, board in picks
     ]
     for name, quantity in deck.basics.items():
         template = basics.get(name)
@@ -105,7 +130,9 @@ def _cards(deck: BuiltDeck, basics: dict[str, BuiltCard]) -> list[BuiltCard]:
 
 def _stats(deck: BuiltDeck) -> DeckStats:
     spells = [p for p in deck.picks if "Land" not in p.card.types]
-    lands = deck.card_count - sum(p.quantity for p in spells)
+    lands = sum(p.quantity for p in deck.picks if "Land" in p.card.types) + sum(
+        deck.basics.values()
+    )
     curve: Counter[int] = Counter()
     roles: Counter[str] = Counter()
     for pick in spells:
@@ -127,6 +154,8 @@ def _stats(deck: BuiltDeck) -> DeckStats:
 
 async def _validate(session: AsyncSession, deck: BuiltDeck, rules: FormatRules) -> Validation:
     entries = [Entry(p.card.name, p.quantity, "main") for p in deck.picks]
+    if deck.commander:
+        entries.append(Entry(deck.commander.card.name, 1, "commander"))
     entries += [Entry(name, n, "main") for name, n in deck.basics.items()]
     cards = await load_cards(session, {e.name for e in entries})
     return validate(entries, cards, rules)
@@ -144,15 +173,38 @@ async def build(session: Session, request: BuildRequest) -> BuildResult:
         raise HTTPException(status_code=422, detail={"code": "unknown_themes", "themes": unknown})
     tags = list(dict.fromkeys(Tag(t.kind, t.value) for t in request.tags))
     index = await get_card_index(session)
-    colors, decks = build_decks(
-        tags,
-        themes,
-        index.cards,
-        rules.id,
-        rules,
-        colors=request.colors,
-        archetypes=list(dict.fromkeys(request.archetypes)),
-    )
+    archetypes = list(dict.fromkeys(request.archetypes))
+    options: list[CommanderOption] = []
+    if rules.commander:
+        try:
+            colors, decks, leaders = build_commander_decks(
+                tags,
+                themes,
+                index.cards,
+                rules.id,
+                rules,
+                colors=request.colors,
+                archetypes=archetypes,
+                commander_name=request.commander,
+            )
+        except UnknownCommanderError as error:
+            raise HTTPException(
+                status_code=422, detail={"code": "unknown_commander", "commander": str(error)}
+            ) from error
+        options = [
+            CommanderOption(
+                name=c.name,
+                mana_cost=c.mana_cost,
+                type_line=c.type_line,
+                color_identity=c.color_identity,
+                scryfall_oracle_id=c.scryfall_oracle_id,
+            )
+            for c in leaders
+        ]
+    else:
+        colors, decks = build_decks(
+            tags, themes, index.cards, rules.id, rules, colors=request.colors, archetypes=archetypes
+        )
     if not any(d.picks for d in decks):
         raise HTTPException(status_code=422, detail={"code": "no_cards"})
     basics = {c.name: c for c in index.cards if c.type_line.startswith("Basic Land")}
@@ -181,6 +233,7 @@ async def build(session: Session, request: BuildRequest) -> BuildResult:
                 validation=await _validate(session, deck, rules),
                 overview=analyze(
                     [(p.card, p.quantity) for p in deck.picks]
+                    + ([(deck.commander.card, 1)] if deck.commander else [])
                     + [
                         (index.by_name[name], n)
                         for name, n in deck.basics.items()
@@ -193,4 +246,5 @@ async def build(session: Session, request: BuildRequest) -> BuildResult:
             )
             for deck in decks
         ],
+        commander_options=options,
     )
