@@ -91,7 +91,9 @@ the app, draft together, and play Jumpstart.
 - Swap or reroll single cards
 - Import own collection, build only from owned cards
 - Sample hand and goldfish simulation
-- EDHREC / MTGGoldfish data (needs extra attribution and terms review)
+- EDHREC / MTGGoldfish data: not built in (decided 2026-12-03). Instead,
+  MCP lookup tools for external sources within their terms; see
+  [EXTERNAL_DATA.md](EXTERNAL_DATA.md)
 - Share links
 - Localized card names (MTGJSON foreign data) and UI translations
 
