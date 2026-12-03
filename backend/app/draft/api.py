@@ -12,6 +12,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm.attributes import flag_modified
 
+from app.builder.roles import Function, functions
 from app.config import Settings, get_settings
 from app.db import get_session, get_sessionmaker
 from app.draft import engine
@@ -63,6 +64,9 @@ class DraftCard(BaseModel):
     type_line: str | None
     colors: list[str]
     rarity: str
+    # Short hints for the pick: keyword abilities and what the card does.
+    keywords: list[str] = []
+    roles: list[str] = []
 
 
 class PackOut(BaseModel):
@@ -96,6 +100,10 @@ class DraftSummary(BaseModel):
     seated: int
 
 
+MAX_KEYWORDS = 3
+HINT_ROLES: frozenset[Function] = frozenset({"removal", "sweeper", "counter", "draw", "ramp"})
+
+
 def _rarities(draft_set: DraftSet | None) -> dict[str, str]:
     return (
         {str(c["name"]): str(c["rarity"]) for c in (draft_set.cards or {}).values()}
@@ -113,6 +121,8 @@ def _card(name: str, index: CardIndex, rarities: dict[str, str]) -> DraftCard:
         type_line=card.type_line if card else None,
         colors=list(card.color_identity) if card else [],
         rarity=rarities.get(name, "common"),
+        keywords=card.keywords[:MAX_KEYWORDS] if card else [],
+        roles=sorted(functions(card) & HINT_ROLES) if card else [],
     )
 
 

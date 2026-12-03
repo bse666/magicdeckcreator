@@ -186,6 +186,9 @@ async def test_draft_with_two_players_and_a_bot(client: TestClient) -> None:
     assert final["status"] == "done"
     assert len(final["pool"]) == 12 and all(s["picks"] == 12 for s in final["seats"])
     assert {c["rarity"] for c in final["pool"]} <= {"common", "rare", "mythic"}
+    assert all(
+        isinstance(c["keywords"], list) and isinstance(c["roles"], list) for c in final["pool"]
+    )
     again = client.post(f"{url}/picks", json={"pack_id": 1, "card": "x"})
     assert again.json()["detail"] == {"code": "not_drafting"}
 
@@ -212,3 +215,38 @@ def test_limited_format_ignores_copy_limits_and_legality() -> None:
     entries.append(Entry(name="Mountain", quantity=34, board="main"))
     mountain = Card(name="Mountain", layout="normal", oracle_text="", legalities={})
     assert validate(entries, {"Shock": card, "Mountain": mountain}, rules).legal
+
+
+def test_draft_card_hints() -> None:
+    from collections import Counter
+
+    from app.draft.api import _card
+    from app.themes.index import CardIndex
+    from app.themes.matching import IndexedCard
+
+    bolt = IndexedCard.build(
+        name="Spark Bolt",
+        oracle_text="Flying, haste\nWhen Spark Bolt enters, it deals 2 damage to any target.",
+        mana_cost="{1}{R}",
+        mana_value=2,
+        type_line="Creature — Elemental",
+        color_identity=["R"],
+        types=["Creature"],
+        subtypes=["Elemental"],
+        keywords=["Flying", "Haste", "Ward", "Menace"],
+        legalities={},
+        edhrec_rank=None,
+        scryfall_oracle_id=None,
+    )
+    index = CardIndex(
+        key=(1, 1),
+        cards=(bolt,),
+        subtype_counts=Counter(),
+        keyword_counts=Counter(),
+        by_name={bolt.name: bolt},
+        keyword_reminders={},
+    )
+    card = _card("Spark Bolt", index, {"Spark Bolt": "uncommon"})
+    assert card.keywords == ["Flying", "Haste", "Ward"]
+    assert card.roles == ["removal"]
+    assert _card("Unknown", index, {}).keywords == []

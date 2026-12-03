@@ -6,6 +6,20 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.23.0] - 2026-12-03
+
+### Added
+- Card images in draft packs and sample hands show the card enlarged next to
+  the pointer on hover or keyboard focus, so the rules text is readable.
+- Draft: a short line under each card with what it does (removal, card draw,
+  counterspell, ramp, board wipe) and up to three keywords, next to the
+  rarity. It can be switched off; the choice is remembered in the browser.
+- German names for rarities and common keywords.
+
+### Changed
+- Card previews are larger (up to 400 px wide, limited by the screen) so the
+  text stays readable at normal resolutions.
+
 ## [0.22.1] - 2026-12-03
 
 ### Fixed

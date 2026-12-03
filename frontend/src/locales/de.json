@@ -211,6 +211,38 @@
       "relatedHint": "Tags, die viele der passendsten Karten teilen. Klicke einen an, um ihn hinzuzufügen.",
       "add": "{{tag}} hinzufügen",
       "shared": "{{count}} der besten Karten"
+    },
+    "keywordNames": {
+      "Flying": "Flugfähigkeit",
+      "Reach": "Reichweite",
+      "Trample": "Trampelschaden",
+      "Haste": "Eile",
+      "Vigilance": "Wachsamkeit",
+      "Deathtouch": "Todesberührung",
+      "Lifelink": "Lebensverknüpfung",
+      "First strike": "Erstschlag",
+      "Double strike": "Doppelschlag",
+      "Menace": "Bedrohlich",
+      "Hexproof": "Fluchsicher",
+      "Indestructible": "Unzerstörbar",
+      "Flash": "Aufblitzen",
+      "Defender": "Verteidiger",
+      "Ward": "Abwehr",
+      "Prowess": "Bravour",
+      "Scry": "Hellsicht",
+      "Surveil": "Überwachen",
+      "Mill": "Mahlen",
+      "Landfall": "Landung",
+      "Equip": "Ausrüsten",
+      "Enchant": "Verzaubern",
+      "Cycling": "Umwandlung",
+      "Flashback": "Rückblende",
+      "Convoke": "Einberufen",
+      "Kicker": "Bonus",
+      "Changeling": "Wandelwesen",
+      "Protection": "Schutz",
+      "Toxic": "Giftig",
+      "Proliferate": "Wuchern"
     }
   },
   "builder": {
@@ -452,6 +484,20 @@
       "set_unavailable": "Die Karten dieses Sets konnten nicht geladen werden. Versuche es später oder wähle ein anderes Set.",
       "pack_not_current": "Dieser Booster ist schon weitergewandert. Der Draft wurde neu geladen.",
       "unknown_set": "Unbekanntes Set."
+    },
+    "showHints": "Fähigkeiten unter den Karten zeigen",
+    "roles": {
+      "removal": "Entfernung",
+      "sweeper": "Massenvernichtung",
+      "counter": "Konter",
+      "draw": "Kartenziehen",
+      "ramp": "Mana-Beschleunigung"
+    },
+    "rarity": {
+      "common": "Häufig",
+      "uncommon": "Nicht so häufig",
+      "rare": "Selten",
+      "mythic": "Mythisch selten"
     }
   },
   "swap": {

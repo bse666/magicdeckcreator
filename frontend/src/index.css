@@ -115,7 +115,7 @@ tr.theme-card td:nth-child(2) { font-weight: 600; color: #7a4fd6; }
   border-radius: 0.6rem; box-shadow: 0 4px 16px rgb(0 0 0 / 0.35); }
 .card-preview { display: flex; gap: 0.25rem; }
 .card-preview img { display: block; height: auto; border-radius: 0.5rem;
-  width: min(244px, calc((100vw - 2.5rem) / var(--faces, 1)), calc((100vh - 2rem) * 0.7176)); }
+  width: min(400px, calc((100vw - 2.5rem) / var(--faces, 1)), calc((100vh - 2rem) * 0.7176)); }
 .tag-hint { display: block; max-width: 22rem; padding: 0.35rem 0.5rem; font-size: 0.9rem; line-height: 1.35; }
 .tag-hint strong { display: block; }
 .tag-hint .hint { display: block; margin-top: 0.25rem; }
@@ -137,6 +137,8 @@ tr.theme-card td:nth-child(2) { font-weight: 600; color: #7a4fd6; }
 .draft-pack img { width: 100%; height: auto; border-radius: 0.4rem; }
 .draft-card-text { display: grid; gap: 0.2rem; min-height: 8rem; text-align: left; font-size: 0.85rem; }
 .rarity { font-size: 0.75rem; }
+.card-meta { font-size: 0.75rem; line-height: 1.3; text-align: left; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.draft-hints-toggle { display: block; margin: 0 0 0.5rem; }
 .rarity-rare { color: #b8860b; }
 .rarity-mythic { color: #d2541e; }
 .rarity-uncommon { color: #708090; }
