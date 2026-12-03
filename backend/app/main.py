@@ -14,6 +14,7 @@ from starlette.types import Scope
 from app.builder.api import router as builder_router
 from app.cards.api import router as cards_router
 from app.cards.image_cache import ImageCache
+from app.collections.api import router as collections_router
 from app.config import get_settings
 from app.db import get_sessionmaker
 from app.decks.api import router as decks_router
@@ -96,6 +97,7 @@ def create_app() -> FastAPI:
     app.include_router(cards_router)
     app.include_router(formats_router)
     app.include_router(decks_router)
+    app.include_router(collections_router)
     app.include_router(themes_router)
     app.include_router(builder_router)
     app.include_router(games_router)

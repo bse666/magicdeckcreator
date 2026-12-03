@@ -8,6 +8,7 @@ from sqlalchemy.engine import Connection
 from sqlalchemy.ext.asyncio import create_async_engine
 
 import app.cards.models
+import app.collections.models
 import app.decks.models
 import app.draft.models
 import app.games.models

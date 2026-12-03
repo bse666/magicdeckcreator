@@ -166,6 +166,16 @@ def choose_colors(ranked: Sequence[CardScore], limit: int = 60) -> list[str]:
     return [first]
 
 
+Owned = dict[str, int] | None
+
+
+def usable(card: IndexedCard, format_id: str, owned: Owned = None) -> bool:
+    """Legal, buildable and (when building from a collection) owned; basic lands always are."""
+    if card.legalities.get(format_id) not in ("Legal", "Restricted") or not buildable(card):
+        return False
+    return owned is None or is_basic(card) or owned.get(card.name, 0) > 0
+
+
 def can_lead(card: IndexedCard, format_id: str) -> bool:
     """Whether the card can be a commander (legal legendary creature or says so)."""
     if card.legalities.get(format_id) != "Legal":
@@ -248,7 +258,9 @@ class _Filler:
         top_score: float,
         profile: Profile | None = None,
         slots: int | None = None,
+        owned: Owned = None,
     ) -> None:
+        self.owned = owned
         self.archetype = archetype
         self.profile = profile or PROFILES[archetype]
         self.rules = rules
@@ -301,6 +313,8 @@ class _Filler:
         quantity = min(
             max_copies(card, self.format_id, self.rules, self.archetype), self.slots - self.used
         )
+        if self.owned is not None:
+            quantity = min(quantity, self.owned.get(card.name, 0))
         if "creature" in roles and "threat" not in roles:
             # Finishers do not count against the creature cap (control decks need them).
             small = sum(
@@ -356,6 +370,7 @@ def _lands(
     lands: Sequence[IndexedCard],
     rules: FormatRules,
     total: int,
+    owned: Owned = None,
 ) -> None:
     colors = deck.colors
     if not colors:
@@ -393,8 +408,10 @@ def _lands(
     remaining = total
     for land in duals:
         quantity = min(rules.max_copies, remaining - 2 * len(colors))
+        if owned is not None:
+            quantity = min(quantity, owned.get(land.name, 0))
         if quantity <= 0:
-            break
+            continue
         deck.picks.append(Pick(land, quantity, frozenset(), None))
         remaining -= quantity
     pips = _pips([*deck.picks, *([deck.commander] if deck.commander else [])], colors)
@@ -415,6 +432,7 @@ def build_deck(
     format_id: str,
     rules: FormatRules,
     commander: IndexedCard | None = None,
+    owned: Owned = None,
 ) -> BuiltDeck:
     """Build one deck from the theme ranking and the color-filtered card pool."""
     theme_by_name = {s.card.name: s for s in ranked}
@@ -429,13 +447,13 @@ def build_deck(
     size = rules.min_main_deck - (1 if commander else 0)
     profile = commander_profile(archetype) if commander else PROFILES[archetype]
     filler = _Filler(
-        archetype, rules, format_id, candidates, top_score, profile, size - profile.lands
+        archetype, rules, format_id, candidates, top_score, profile, size - profile.lands, owned
     )
     deck = BuiltDeck(archetype=archetype, colors=list(colors), picks=filler.fill())
     if commander:
         deck.commander = Pick(commander, 1, functions(commander), theme_by_name.get(commander.name))
     # Count every pick: modal cards with a land face fill a spell slot but are no "spell".
-    _lands(deck, lands, rules, size - sum(p.quantity for p in deck.picks))
+    _lands(deck, lands, rules, size - sum(p.quantity for p in deck.picks), owned)
     return deck
 
 
@@ -447,15 +465,14 @@ def build_decks(
     rules: FormatRules,
     colors: Sequence[str] | None = None,
     archetypes: Sequence[Archetype] = ARCHETYPES,
+    owned: Owned = None,
 ) -> tuple[list[str], list[BuiltDeck]]:
-    legal = [
-        c for c in cards if c.legalities.get(format_id) in ("Legal", "Restricted") and buildable(c)
-    ]
+    legal = [c for c in cards if usable(c, format_id, owned)]
     ranked_all = rank_cards(legal, tags, themes)
     chosen = sorted(colors, key=COLORS.index) if colors else choose_colors(ranked_all)
     pool = [c for c in legal if set(c.color_identity) <= set(chosen)]
     ranked = [s for s in ranked_all if set(s.card.color_identity) <= set(chosen)]
-    decks = [build_deck(a, chosen, ranked, pool, format_id, rules) for a in archetypes]
+    decks = [build_deck(a, chosen, ranked, pool, format_id, rules, owned=owned) for a in archetypes]
     return chosen, decks
 
 
@@ -472,14 +489,13 @@ def build_commander_decks(
     colors: Sequence[str] | None = None,
     archetypes: Sequence[Archetype] = ARCHETYPES,
     commander_name: str | None = None,
+    owned: Owned = None,
 ) -> tuple[list[str], list[BuiltDeck], list[IndexedCard]]:
     """Commander decks: the requested or best-fitting commander leads every variant.
 
     Returns the colors, the decks and the commanders that fit the tags best.
     """
-    legal = [
-        c for c in cards if c.legalities.get(format_id) in ("Legal", "Restricted") and buildable(c)
-    ]
+    legal = [c for c in cards if usable(c, format_id, owned)]
     ranked_all = rank_cards(legal, tags, themes)
     options = choose_commanders(ranked_all, legal, format_id, colors)
     if commander_name is not None:
@@ -497,7 +513,9 @@ def build_commander_decks(
     chosen = sorted(commander.color_identity, key=COLORS.index)
     pool = [c for c in legal if set(c.color_identity) <= set(chosen)]
     ranked = [s for s in ranked_all if set(s.card.color_identity) <= set(chosen)]
-    decks = [build_deck(a, chosen, ranked, pool, format_id, rules, commander) for a in archetypes]
+    decks = [
+        build_deck(a, chosen, ranked, pool, format_id, rules, commander, owned) for a in archetypes
+    ]
     return chosen, decks, options
 
 
@@ -525,6 +543,7 @@ def alternatives(
     format_id: str,
     colors: Sequence[str],
     limit: int = 8,
+    owned: Owned = None,
 ) -> list[Alternative]:
     """Cards that could replace ``target``: same job (functions, card type, mana value),
     a good fit for the deck's tags, legal in the format and within its colors."""
@@ -535,8 +554,7 @@ def alternatives(
         c
         for c in cards
         if c.name not in excluded
-        and c.legalities.get(format_id) in ("Legal", "Restricted")
-        and buildable(c)
+        and usable(c, format_id, owned)
         and not is_basic(c)
         and is_land(c) == land
         and set(c.color_identity) <= allowed

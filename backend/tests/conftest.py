@@ -51,7 +51,8 @@ async def sessionmaker(migrated_db: str) -> AsyncIterator[async_sessionmaker[Asy
         await connection.execute(
             text(
                 "TRUNCATE cards, data_imports, decks, deck_cards, games, players, scryfall_cards,"
-                " jumpstart_products, jumpstart_packs, drafts, draft_sets"
+                " jumpstart_products, jumpstart_packs, drafts, draft_sets, collections,"
+                " collection_cards"
                 " RESTART IDENTITY"
             )
         )
