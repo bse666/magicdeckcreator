@@ -184,6 +184,7 @@ async def test_draft_with_two_players_and_a_bot(client: TestClient) -> None:
         assert socket.receive_json()["version"] > draft["version"]
     final = client.get(url).json()
     assert final["status"] == "done"
+    assert final["total_picks"] == 12
     assert len(final["pool"]) == 12 and all(s["picks"] == 12 for s in final["seats"])
     assert {c["rarity"] for c in final["pool"]} <= {"common", "rare", "mythic"}
     assert all(

@@ -1,7 +1,7 @@
 import { type FormEvent, type ReactNode, useEffect, useState } from 'react'
 import { type TFunction } from 'i18next'
 import { useTranslation } from 'react-i18next'
-import { Link, useNavigate, useParams } from 'react-router'
+import { Link, useLocation, useNavigate, useParams } from 'react-router'
 import {
   ApiError,
   type Deck,
@@ -140,7 +140,10 @@ function DeckEditor({ deckId }: { deckId: string | undefined }) {
   const [token] = useState<string | null>(() => initialToken(deckId))
   const [error, setError] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
-  const [notice, setNotice] = useState<string | null>(null)
+  const location = useLocation()
+  const [notice, setNotice] = useState<string | null>(() =>
+    (location.state as { created?: boolean } | null)?.created ? t('decks.created') : null,
+  )
 
   useEffect(() => {
     getJson<FormatList>('/api/formats')

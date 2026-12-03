@@ -271,6 +271,15 @@ function Picking({
           round: draft.round,
           rounds: draft.rounds,
           pick: draft.pool.length + 1,
+          total: draft.total_picks,
+        })}
+      </p>
+      <p className="hint">
+        {t('draft.goal', {
+          total: draft.total_picks,
+          size: DECK_SIZE,
+          spells: DECK_SIZE - LANDS,
+          lands: LANDS,
         })}
       </p>
       <ul className="draft-seats">
@@ -331,6 +340,9 @@ function suggestLands(cards: DraftCard[]): Record<string, number> {
   return lands
 }
 
+// Remembers the deck saved from a draft in this browser: key + draft id -> deck id.
+const SAVED_KEY = 'mdc.draftDeck.'
+
 function DeckBuilder({ draft }: { draft: Draft }) {
   const { t } = useTranslation()
   const navigate = useNavigate()
@@ -338,7 +350,8 @@ function DeckBuilder({ draft }: { draft: Draft }) {
   const [main, setMain] = useState<Record<string, number>>({})
   const [lands, setLands] = useState<Record<string, number>>({ W: 0, U: 0, B: 0, R: 0, G: 0 })
   const [saving, setSaving] = useState(false)
-  const [failed, setFailed] = useState(false)
+  const [failed, setFailed] = useState<string | null>(null)
+  const [savedDeck] = useState(() => localStorage.getItem(`${SAVED_KEY}${draft.id}`))
   const images = useCardImages(pool.map((e) => e.card.name))
   const mainCards = pool.flatMap(({ card }) => Array<DraftCard>(main[card.name] ?? 0).fill(card))
   const landCount = COLORS.reduce((sum, c) => sum + lands[c], 0)
@@ -350,7 +363,7 @@ function DeckBuilder({ draft }: { draft: Draft }) {
 
   async function save() {
     setSaving(true)
-    setFailed(false)
+    setFailed(null)
     const cards = [
       ...pool
         .filter(({ card }) => (main[card.name] ?? 0) > 0)
@@ -369,15 +382,20 @@ function DeckBuilder({ draft }: { draft: Draft }) {
         })),
     ]
     try {
-      const created = await createDeck({
-        name: t('draft.deckName', { set: draft.set_name }),
-        format: 'limited',
-        notes: '',
-        cards,
-      })
-      void navigate(`/decks/${created.id}`)
-    } catch {
-      setFailed(true)
+      // Saved into the draft's game, so the other players see it there too.
+      const created = await createDeck(
+        {
+          name: t('draft.deckName', { set: draft.set_name }),
+          format: 'limited',
+          notes: '',
+          cards,
+        },
+        draft.game_code,
+      )
+      localStorage.setItem(`${SAVED_KEY}${draft.id}`, created.id)
+      void navigate(`/decks/${created.id}`, { state: { created: true } })
+    } catch (caught) {
+      setFailed(errorCode(caught))
       setSaving(false)
     }
   }
@@ -385,9 +403,18 @@ function DeckBuilder({ draft }: { draft: Draft }) {
   return (
     <section aria-labelledby="build-heading">
       <h3 id="build-heading">{t('draft.buildHeading')}</h3>
+      {savedDeck && (
+        <p role="status">
+          {t('draft.savedDeck')} <Link to={`/decks/${savedDeck}`}>{t('draft.openDeck')}</Link>
+        </p>
+      )}
       <p className="hint">{t('draft.buildHint', { size: DECK_SIZE, lands: LANDS })}</p>
       <p>
-        <strong>{t('draft.deckCount', { count: total, size: DECK_SIZE })}</strong>
+        <strong>{t('draft.deckCount', { count: total, size: DECK_SIZE })}</strong>{' '}
+        <span className="hint">
+          {t('draft.deckParts', { spells: mainCards.length, lands: landCount })}
+          {total < DECK_SIZE && ` ${t('draft.missing', { count: DECK_SIZE - total })}`}
+        </span>
       </p>
       <table className="cards draft-build">
         <tbody>
@@ -447,11 +474,20 @@ function DeckBuilder({ draft }: { draft: Draft }) {
         </button>
       </fieldset>
       <p>
-        <button type="button" className="button" disabled={saving} onClick={() => void save()}>
-          {t('draft.saveDeck')}
+        <button
+          type="button"
+          className="button"
+          disabled={saving || total === 0}
+          onClick={() => void save()}
+        >
+          {saving ? t('draft.savingDeck') : t('draft.saveDeck')}
         </button>
       </p>
-      {failed && <p role="alert">{t('decks.errors.generic')}</p>}
+      {failed && (
+        <p role="alert">
+          {t(`decks.errors.${failed}`, { defaultValue: t('decks.errors.generic') })}
+        </p>
+      )}
     </section>
   )
 }

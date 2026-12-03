@@ -356,6 +356,7 @@ export interface Draft {
   seat_count: number
   round: number
   rounds: number
+  total_picks: number
   seats: { name: string; bot: boolean; picks: number; waiting: number }[]
   my_seat: number | null
   pack: { id: number; cards: DraftCard[] } | null

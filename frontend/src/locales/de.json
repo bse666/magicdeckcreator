@@ -90,7 +90,8 @@
       "edit_token_invalid": "Der Bearbeitungslink passt nicht zu diesem Deck.",
       "generic": "Etwas ist schiefgelaufen. Bitte versuche es noch einmal."
     },
-    "commander": "Kommandant"
+    "commander": "Kommandant",
+    "created": "Deck gespeichert. Kopiere unten den Bearbeitungslink, um es später auf einem anderen Gerät zu ändern."
   },
   "themes": {
     "heading": "Themen und Tags",
@@ -457,7 +458,7 @@
     "start": "Draft starten",
     "starting": "Booster werden geöffnet…",
     "waitForHost": "Der Draft beginnt, sobald der Gastgeber die Booster öffnet.",
-    "roundInfo": "Booster {{round}} von {{rounds}} · Pick {{pick}}",
+    "roundInfo": "Booster {{round}} von {{rounds}} · Pick {{pick}} von {{total}}",
     "seatInfo_one": "{{count}} Booster wartet",
     "seatInfo_other": "{{count}} Booster warten",
     "choose_one": "Wähle eine Karte ({{count}} übrig)",
@@ -498,7 +499,14 @@
       "uncommon": "Nicht so häufig",
       "rare": "Selten",
       "mythic": "Mythisch selten"
-    }
+    },
+    "savingDeck": "Speichert …",
+    "savedDeck": "Du hast aus diesem Draft ein Deck gespeichert.",
+    "openDeck": "Deck öffnen",
+    "goal": "Du wählst {{total}} Karten. Danach baust du ein Deck aus mindestens {{size}} Karten: etwa {{spells}} deiner Picks plus etwa {{lands}} Standardländer, die es gratis dazu gibt.",
+    "deckParts": "{{spells}} aus deinen Picks, {{lands}} Standardländer.",
+    "missing_one": "Es fehlt noch {{count}} Karte.",
+    "missing_other": "Es fehlen noch {{count}} Karten."
   },
   "swap": {
     "choose": "{{card}} gegen eine ähnliche Karte tauschen",
@@ -512,9 +520,7 @@
     "draw": "Testhand ziehen",
     "mulligan": "Mulligan auf {{count}}",
     "drawCard": "Karte ziehen",
-    "handInfo": "{{count}} Karten, {{lands}} Länder.",
-    "bottom_one": "Nach dem Mulligan {{count}} Karte unter die Bibliothek legen.",
-    "bottom_other": "Nach dem Mulligan {{count}} Karten unter die Bibliothek legen.",
+    "handInfo": "{{count}} Karten, davon Länder: {{lands}}.",
     "goldfish": "{{count}} Testspiele spielen",
     "goldfishHint": "Testspiele ohne Gegner: ein Land pro Zug, dann die teuersten bezahlbaren Zauber (Farben werden ignoriert). Als Startspieler, ohne Mulligan.",
     "keepRate": "Behaltbare Starthände (2–5 Länder): {{value}}.",
@@ -523,7 +529,10 @@
     "onCurve": "Landabwurf geschafft",
     "lands": "Länder",
     "manaUsed": "Mana genutzt",
-    "spells": "Gewirkte Zauber"
+    "spells": "Gewirkte Zauber",
+    "chooseBottom_one": "Klicke {{count}} Karte an, um sie unter die Bibliothek zu legen.",
+    "chooseBottom_other": "Klicke {{count}} Karten an, um sie unter die Bibliothek zu legen.",
+    "putOnBottom": "{{name}} unter die Bibliothek legen"
   },
   "collections": {
     "heading": "Meine Sammlungen",

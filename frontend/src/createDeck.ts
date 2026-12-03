@@ -4,9 +4,16 @@ import { rememberDeck } from './myDecks'
 
 const GAME_ERRORS = new Set(['not_game_member', 'game_not_found'])
 
-/** Create a deck (inside the active game, if any) and remember its edit token. */
-export async function createDeck(body: Record<string, unknown>): Promise<DeckCreated> {
-  const game = loadActiveGame()
+/**
+ * Create a deck (inside `gameCode`, else the active game, if any) and remember its
+ * edit token.
+ */
+export async function createDeck(
+  body: Record<string, unknown>,
+  gameCode?: string | null,
+): Promise<DeckCreated> {
+  const active = loadActiveGame()
+  const game = gameCode ? { code: gameCode } : active
   let created: DeckCreated
   try {
     created = await sendJson<DeckCreated>('/api/decks', 'POST', {
@@ -20,7 +27,7 @@ export async function createDeck(body: Record<string, unknown>): Promise<DeckCre
         : undefined
     if (!game || !code || !GAME_ERRORS.has(code)) throw error
     // The game expired or this browser left it: save the deck on its own.
-    setActiveGame(null)
+    if (active?.code === game.code) setActiveGame(null)
     created = await sendJson<DeckCreated>('/api/decks', 'POST', body)
   }
   rememberDeck(created.id, created.edit_token)

@@ -84,6 +84,8 @@ class DraftOut(BaseModel):
     seat_count: int
     round: int
     rounds: int
+    # Cards each player picks in the whole draft (all rounds).
+    total_picks: int = 0
     seats: list[SeatOut]
     my_seat: int | None
     pack: PackOut | None
@@ -199,6 +201,7 @@ async def _out(session: AsyncSession, draft: Draft, game: Game, player: Player) 
         seat_count=draft.seat_count,
         round=min(state.get("round", -1) + 1, ROUNDS) if draft.status != "lobby" else 0,
         rounds=ROUNDS,
+        total_picks=sum(len(packs[0]) for packs in state.get("rounds", []) if packs),
         seats=[
             SeatOut(
                 name=s["name"],

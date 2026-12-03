@@ -8,6 +8,7 @@ import {
   HAND_SIZE,
   type SimCard,
   goldfish,
+  handAfterMulligan,
   library,
   shuffle,
 } from '../goldfish'
@@ -15,23 +16,50 @@ import CardImage from './CardImage'
 
 const GAMES = 1000
 
-function HandCard({ name, images }: { name: string; images: CardImages | null | undefined }) {
-  const zoom = useCardZoom(name, images)
-  return (
-    <li tabIndex={images?.normal ? 0 : undefined} {...zoom}>
-      <CardImage
-        src={images?.normal}
-        alt={name}
-        width={146}
-        height={204}
-        fallback={<span className="hand-card-text">{name}</span>}
-      />
-    </li>
-  )
-}
-
 function percent(value: number, language: string): string {
   return new Intl.NumberFormat(language, { style: 'percent' }).format(value)
+}
+
+function HandCard({
+  name,
+  images,
+  onChoose,
+}: {
+  name: string
+  images: CardImages | null | undefined
+  // Set while cards are put on the bottom after a mulligan.
+  onChoose?: () => void
+}) {
+  const { t } = useTranslation()
+  const zoom = useCardZoom(name, images)
+  const image = (
+    <CardImage
+      src={images?.normal}
+      alt={name}
+      width={146}
+      height={204}
+      fallback={<span className="hand-card-text">{name}</span>}
+    />
+  )
+  if (onChoose) {
+    return (
+      <li>
+        <button
+          type="button"
+          {...zoom}
+          aria-label={t('playtest.putOnBottom', { name })}
+          onClick={onChoose}
+        >
+          {image}
+        </button>
+      </li>
+    )
+  }
+  return (
+    <li tabIndex={images?.normal ? 0 : undefined} {...zoom}>
+      {image}
+    </li>
+  )
 }
 
 function SampleHand({ cards }: { cards: SimCard[] }) {
@@ -39,16 +67,20 @@ function SampleHand({ cards }: { cards: SimCard[] }) {
   const [order, setOrder] = useState<SimCard[] | null>(null)
   const [drawn, setDrawn] = useState(HAND_SIZE)
   const [mulligans, setMulligans] = useState(0)
-  const hand = order?.slice(0, drawn) ?? []
-  const images = useCardImages([...new Set(hand.map((c) => c.name))])
+  // Positions in `order` of the cards put on the bottom after a mulligan.
+  const [bottom, setBottom] = useState<number[]>([])
+  const hand = order ? handAfterMulligan(order, drawn, bottom) : []
+  const images = useCardImages([...new Set(hand.map(({ card }) => card.name))])
+  const toBottom = mulligans - bottom.length
 
   function deal(mulligan: number) {
     setOrder(shuffle(cards))
     setDrawn(HAND_SIZE)
     setMulligans(mulligan)
+    setBottom([])
   }
 
-  const lands = hand.filter((c) => c.land).length
+  const lands = hand.filter(({ card }) => card.land).length
   return (
     <div className="sample-hand">
       <p>
@@ -62,7 +94,7 @@ function SampleHand({ cards }: { cards: SimCard[] }) {
             </button>{' '}
             <button
               type="button"
-              disabled={drawn >= order.length}
+              disabled={toBottom > 0 || drawn >= order.length}
               onClick={() => setDrawn(drawn + 1)}
             >
               {t('playtest.drawCard')}
@@ -72,13 +104,23 @@ function SampleHand({ cards }: { cards: SimCard[] }) {
       </p>
       {order && (
         <>
-          <p className="hint">
-            {t('playtest.handInfo', { count: hand.length, lands })}
-            {mulligans > 0 && ` ${t('playtest.bottom', { count: mulligans })}`}
+          <p className="hint" role="status">
+            {toBottom > 0
+              ? t('playtest.chooseBottom', { count: toBottom })
+              : t('playtest.handInfo', { count: hand.length, lands })}
           </p>
-          <ul className="hand">
-            {hand.map((card, i) => (
-              <HandCard key={i} name={card.name} images={images.get(card.name)} />
+          <ul className={toBottom > 0 ? 'hand choosing' : 'hand'}>
+            {hand.map(({ card, position }) => (
+              <HandCard
+                key={position}
+                name={card.name}
+                images={images.get(card.name)}
+                onChoose={
+                  toBottom > 0 && position < HAND_SIZE
+                    ? () => setBottom([...bottom, position])
+                    : undefined
+                }
+              />
             ))}
           </ul>
         </>

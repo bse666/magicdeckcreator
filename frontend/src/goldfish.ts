@@ -48,6 +48,22 @@ export function shuffle<T>(cards: T[], random: Random = Math.random): T[] {
   return copy
 }
 
+/**
+ * The cards in hand for a London mulligan: the top seven of `order`, minus the
+ * positions put on the bottom, plus the cards drawn after them. Each entry keeps
+ * its position in `order` so it can be chosen for the bottom.
+ */
+export function handAfterMulligan<T>(
+  order: T[],
+  drawn: number,
+  bottom: number[],
+): { card: T; position: number }[] {
+  return order
+    .slice(0, Math.min(drawn, order.length))
+    .map((card, position) => ({ card, position }))
+    .filter(({ position }) => !bottom.includes(position))
+}
+
 /** A seeded random number generator (mulberry32), for repeatable simulations. */
 export function seeded(seed: number): Random {
   let state = seed >>> 0
