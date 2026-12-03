@@ -299,6 +299,18 @@ function DeckEditor({ deckId }: { deckId: string | undefined }) {
           <Playtest entries={main} />
           {deck.notes && <p className="notes">{deck.notes}</p>}
           <p className="links">
+            {viewLink && 'share' in navigator && (
+              <>
+                <button
+                  type="button"
+                  onClick={() =>
+                    void navigator.share({ title: deck.name, url: viewLink }).catch(() => undefined)
+                  }
+                >
+                  {t('share.share')}
+                </button>{' '}
+              </>
+            )}
             {viewLink && (
               <button type="button" onClick={() => void copy(viewLink, t('decks.viewLinkCopied'))}>
                 {t('decks.copyViewLink')}

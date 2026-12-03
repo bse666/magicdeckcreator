@@ -18,6 +18,7 @@ from app.collections.api import router as collections_router
 from app.config import get_settings
 from app.db import get_sessionmaker
 from app.decks.api import router as decks_router
+from app.decks.preview import preview_router
 from app.draft.api import router as draft_router
 from app.formats.api import router as formats_router
 from app.games.api import router as games_router
@@ -109,6 +110,9 @@ def create_app() -> FastAPI:
         app.add_middleware(TokenGate, mcp_app=mcp_asgi(mcp), token=settings.mcp_token)
 
     if settings.static_dir.is_dir():
+        index = settings.static_dir / "index.html"
+        if index.is_file():
+            app.include_router(preview_router(index))
         app.mount("/", SinglePageApp(directory=settings.static_dir, html=True), name="frontend")
 
     return app

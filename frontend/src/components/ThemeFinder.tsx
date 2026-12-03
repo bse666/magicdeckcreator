@@ -26,6 +26,33 @@ function sameTag(a: Tag, b: Tag) {
   return a.kind === b.kind && a.value === b.value
 }
 
+const TAG_KINDS = new Set(['theme', 'type', 'keyword'])
+
+/** Tags from a shared link: ?tags=type:Goblin,theme:lifegain */
+function tagsFromLink(value: string | null): Suggestion[] {
+  return (value ?? '')
+    .split(',')
+    .map((part) => {
+      const index = part.indexOf(':')
+      return { kind: part.slice(0, index), value: part.slice(index + 1).trim() }
+    })
+    .filter((tag) => TAG_KINDS.has(tag.kind) && tag.value && tag.value.length <= 60)
+    .slice(0, MAX_TAGS)
+    .map((tag) => ({
+      kind: tag.kind as Suggestion['kind'],
+      value: tag.value,
+      label: tag.value,
+      matched: '',
+      card_count: null,
+    }))
+}
+
+function colorsFromLink(value: string | null): string[] {
+  return [...new Set((value ?? '').toUpperCase().split(''))].filter((c) =>
+    (COLORS as readonly string[]).includes(c),
+  )
+}
+
 function useTagLabel() {
   const { t } = useTranslation()
   return (tag: Tag & { label?: string }) =>
@@ -197,13 +224,14 @@ interface Props {
 
 export default function ThemeFinder({ format }: Props) {
   const { t } = useTranslation()
-  const [searchParams] = useSearchParams()
+  const [searchParams, setSearchParams] = useSearchParams()
   const linked = searchParams.get('collection')
   const collections = useMyCollections(linked)
   const [collection, setCollection] = useState<string>(linked ?? '')
+  const [copied, setCopied] = useState(false)
   const label = useTagLabel()
-  const [tags, setTags] = useState<Suggestion[]>([])
-  const [colors, setColors] = useState<string[]>([])
+  const [tags, setTags] = useState<Suggestion[]>(() => tagsFromLink(searchParams.get('tags')))
+  const [colors, setColors] = useState<string[]>(() => colorsFromLink(searchParams.get('colors')))
   const [result, setResult] = useState<{
     key: string
     data: MatchResult | null
@@ -216,6 +244,25 @@ export default function ThemeFinder({ format }: Props) {
     limit: 60,
   }
   const key = JSON.stringify(request)
+
+  // Keep the search in the address, so it can be shared or bookmarked.
+  const linkState = new URLSearchParams()
+  if (format) linkState.set('format', format)
+  if (tags.length > 0)
+    linkState.set('tags', tags.map((tag) => `${tag.kind}:${tag.value}`).join(','))
+  if (colors.length > 0) linkState.set('colors', colors.join(''))
+  if (collection) linkState.set('collection', collection)
+  const linkQuery = linkState.toString()
+  useEffect(() => {
+    if (linkQuery !== searchParams.toString()) {
+      setSearchParams(new URLSearchParams(linkQuery), { replace: true })
+    }
+  }, [linkQuery, searchParams, setSearchParams])
+
+  async function copySearchLink() {
+    await navigator.clipboard.writeText(`${window.location.origin}/?${linkQuery}`)
+    setCopied(true)
+  }
 
   useEffect(() => {
     if (tags.length === 0) return
@@ -333,7 +380,16 @@ export default function ThemeFinder({ format }: Props) {
             onClick={() => void buildDecks()}
           >
             {building ? t('builder.building') : t('builder.build')}
+          </button>{' '}
+          <button type="button" onClick={() => void copySearchLink()}>
+            {t('share.copySearch')}
           </button>
+          {copied && (
+            <span role="status" className="hint">
+              {' '}
+              {t('share.copied')}
+            </span>
+          )}
         </p>
       )}
       {builtShown?.error && (

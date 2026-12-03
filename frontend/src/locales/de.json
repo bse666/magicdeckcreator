@@ -453,5 +453,10 @@
       "too_large": "Die Datei ist zu groß (höchstens 3 MB).",
       "generic": "Etwas ist schiefgelaufen. Bitte versuche es noch einmal."
     }
+  },
+  "share": {
+    "copySearch": "Link zu dieser Suche kopieren",
+    "copied": "Link kopiert.",
+    "share": "Teilen"
   }
 }
