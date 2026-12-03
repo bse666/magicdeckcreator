@@ -39,6 +39,8 @@ export interface DeckCard {
   mana_value: number | null
   type_line: string | null
   scryfall_oracle_id: string | null
+  // Lands: the colors of mana they make.
+  produces?: string[]
 }
 
 export interface Issue {
@@ -185,6 +187,7 @@ export interface BuiltCard {
   mana_value: number
   type_line: string
   scryfall_oracle_id: string | null
+  produces?: string[]
   functions: string[]
   theme: TagMatch[]
 }
@@ -197,12 +200,14 @@ export interface DeckStats {
   curve: Record<string, number>
   functions: Record<string, number>
   theme_cards: number
+  price_eur?: number | null
 }
 
 export interface Variant {
   archetype: Archetype
   colors: string[]
   missing_cards: number
+  over_budget?: boolean
   cards: BuiltCard[]
   stats: DeckStats
   validation: Deck['validation']
@@ -230,6 +235,31 @@ export interface Synergy extends Tag {
   payoffs: string[]
 }
 
+export type ManaIssueCode =
+  | 'too_few_lands'
+  | 'too_many_lands'
+  | 'too_few_sources'
+  | 'few_early_plays'
+  | 'high_curve'
+
+export interface ManaIssue {
+  code: ManaIssueCode
+  color: string | null
+  have: number
+  need: number
+  swap_from: string | null
+}
+
+export interface ManaCheck {
+  deck_size: number
+  lands: number
+  recommended_lands: number
+  sources: Record<string, number>
+  required_sources: Record<string, number>
+  early_plays: number
+  issues: ManaIssue[]
+}
+
 export interface Overview {
   archetype: Archetype
   archetype_inferred: boolean
@@ -246,6 +276,7 @@ export interface Overview {
   synergies: Synergy[]
   keep_lands_min: number
   keep_lands_max: number
+  mana?: ManaCheck | null
 }
 
 export interface Player {

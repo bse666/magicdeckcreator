@@ -533,9 +533,15 @@
     "mulligan": "Mulligan to {{count}}",
     "drawCard": "Draw a card",
     "handInfo": "{{count}} cards, lands: {{lands}}.",
-    "goldfish": "Play {{count}} test games",
-    "goldfishHint": "Test games without an opponent: one land per turn, then the most expensive spells you can pay for (colors are ignored). On the play, without mulligans.",
-    "keepRate": "Keepable opening hands (2–5 lands): {{value}}.",
+    "goldfish": "Simulate {{count}} games and 10,000 opening hands",
+    "goldfishHint": "Playable hand: 2–5 lands and a spell you can cast by turn 3 with the colors of those lands. Test games: no opponent, one land per turn, then the most expensive spells you can pay for (colors ignored), on the play.",
+    "playable": "Playable opening hands: {{value}}, after one mulligan: {{mulligan}} ({{hands}} hands).",
+    "problems": {
+      "fewLands": "too few lands {{value}}",
+      "manyLands": "too many lands {{value}}",
+      "colors": "wrong colors {{value}}",
+      "nothingEarly": "nothing to cast by turn 3 {{value}}"
+    },
     "landsInHand": "Average lands in the opening hand: {{value}}.",
     "turn": "Turn",
     "onCurve": "Land drop made",
@@ -590,5 +596,53 @@
     "copySearch": "Copy link to this search",
     "copied": "Link copied.",
     "share": "Share"
+  },
+  "nav": {
+    "label": "Navigation",
+    "back": "Back",
+    "home": "Start page"
+  },
+  "mana": {
+    "heading": "Mana check",
+    "lands_one": "{{count}} land (about {{recommended}} recommended)",
+    "lands_other": "{{count}} lands (about {{recommended}} recommended)",
+    "sources": "{{color}} sources {{have}}/{{need}}",
+    "ok": "Land count, color sources and curve look fine.",
+    "issues": {
+      "too_few_lands": "Too few lands: {{have}}, about {{need}} recommended.",
+      "too_many_lands": "Many lands: {{have}}, about {{need}} recommended.",
+      "too_few_sources": "Too few {{color}} sources: {{have}}, {{need}} recommended for your {{color}} spells.",
+      "few_early_plays": "Few early plays: {{have}} spells cost 2 or less, aim for at least {{need}}.",
+      "high_curve": "High curve: average mana value {{have}} (more than {{need}})."
+    },
+    "fixes": {
+      "too_few_lands_one": "Suggestion: replace your most expensive spell with a land.",
+      "too_few_lands_other": "Suggestion: replace {{count}} of your most expensive spells with lands.",
+      "too_many_lands_one": "Suggestion: replace a land with a cheap spell.",
+      "too_many_lands_other": "Suggestion: replace {{count}} lands with cheap spells.",
+      "swap_one": "Suggestion: swap one {{from}} for a {{to}}.",
+      "swap_other": "Suggestion: swap {{count}} {{from}} for {{to}}.",
+      "fixing": "Suggestion: add dual lands that make {{color}}, or cut cards with several {{color}} symbols.",
+      "few_early_plays_one": "Suggestion: swap an expensive spell for one that costs 1 or 2.",
+      "few_early_plays_other": "Suggestion: swap {{count}} expensive spells for ones that cost 1 or 2.",
+      "high_curve_one": "Suggestion: cut some expensive spells or add ramp.",
+      "high_curve_other": "Suggestion: cut some expensive spells or add ramp."
+    },
+    "basics": {
+      "W": "Plains",
+      "U": "Island",
+      "B": "Swamp",
+      "R": "Mountain",
+      "G": "Forest"
+    }
+  },
+  "budget": {
+    "limit": "Budget limit",
+    "none": "none",
+    "hint": "(EUR per deck, Scryfall prices; basic lands count as free)",
+    "within": "Price {{price}}, within the budget.",
+    "over": "Price {{price}}, over the budget of {{limit}}.",
+    "priciest": "Most expensive: {{cards}}.",
+    "swapHint": "Budget mode: the ⇄ button next to a card suggests cheaper cards for the same job."
   }
 }

@@ -14,6 +14,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.builder.analysis import Overview, analyze
 from app.builder.build import Archetype
+from app.builder.mana import land_colors
 from app.cards.models import Card
 from app.config import get_settings
 from app.db import get_session
@@ -85,6 +86,8 @@ class DeckCardOut(BaseModel):
     mana_value: float | None
     type_line: str | None
     scryfall_oracle_id: str | None
+    # Lands: the colors of mana they make, for the opening hand simulation.
+    produces: list[str] = []
 
 
 class DeckOut(BaseModel):
@@ -156,6 +159,7 @@ async def _deck_out(session: AsyncSession, deck: Deck) -> DeckOut:
             mana_value=card.mana_value if card else None,
             type_line=card.type_line if card else None,
             scryfall_oracle_id=card.scryfall_oracle_id if card else None,
+            produces=land_colors(index.by_name[entry.name]) if entry.name in index.by_name else [],
         )
 
     tags = [TagIn.model_validate(t) for t in deck.tags]

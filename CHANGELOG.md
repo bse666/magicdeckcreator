@@ -6,6 +6,29 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.24.0] - 2026-12-03
+
+### Added
+- Mana check in the game plan of built and saved decks: land count against a
+  recommendation (by deck size, average mana value and ramp), color sources
+  against what the colored spells need, and warnings for few early plays or a
+  high curve. Every warning comes with a suggestion, e.g. which basic lands to
+  swap.
+- Budget mode: a price limit in EUR when building decks (expensive cards are
+  left out until each variant fits; basic lands count as free), the price of
+  each variant, and a budget on the deck page with the most expensive cards.
+  With a budget, the swap button suggests only cheaper cards for the same job
+  and shows their prices.
+- Opening hand simulation: 10,000 hands show how often the opening hand is
+  playable (2 to 5 lands and a spell castable by turn 3 with the colors of
+  those lands), how often after one mulligan, and why hands fail.
+- A back link on every page except the start page.
+- Commander choices in the builder show the card on hover.
+
+### Fixed
+- Choosing another commander now shows the new commander and deck; the
+  variant view kept the previous one.
+
 ## [0.23.1] - 2026-12-03
 
 ### Fixed

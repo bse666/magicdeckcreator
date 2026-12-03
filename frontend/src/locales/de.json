@@ -521,9 +521,15 @@
     "mulligan": "Mulligan auf {{count}}",
     "drawCard": "Karte ziehen",
     "handInfo": "{{count}} Karten, davon Länder: {{lands}}.",
-    "goldfish": "{{count}} Testspiele spielen",
-    "goldfishHint": "Testspiele ohne Gegner: ein Land pro Zug, dann die teuersten bezahlbaren Zauber (Farben werden ignoriert). Als Startspieler, ohne Mulligan.",
-    "keepRate": "Behaltbare Starthände (2–5 Länder): {{value}}.",
+    "goldfish": "{{count}} Spiele und 10.000 Starthände simulieren",
+    "goldfishHint": "Spielbare Hand: 2–5 Länder und ein Zauber, der bis Zug 3 mit den Farben dieser Länder spielbar ist. Testspiele: ohne Gegner, ein Land pro Zug, dann die teuersten bezahlbaren Zauber (Farben ignoriert), als Startspieler.",
+    "playable": "Spielbare Starthände: {{value}}, nach einem Mulligan: {{mulligan}} ({{hands}} Hände).",
+    "problems": {
+      "fewLands": "zu wenige Länder {{value}}",
+      "manyLands": "zu viele Länder {{value}}",
+      "colors": "falsche Farben {{value}}",
+      "nothingEarly": "bis Zug 3 nichts spielbar {{value}}"
+    },
     "landsInHand": "Durchschnittlich Länder auf der Starthand: {{value}}.",
     "turn": "Zug",
     "onCurve": "Landabwurf geschafft",
@@ -578,5 +584,53 @@
     "copySearch": "Link zu dieser Suche kopieren",
     "copied": "Link kopiert.",
     "share": "Teilen"
+  },
+  "nav": {
+    "label": "Navigation",
+    "back": "Zurück",
+    "home": "Startseite"
+  },
+  "mana": {
+    "heading": "Mana-Check",
+    "lands_one": "{{count}} Land (empfohlen etwa {{recommended}})",
+    "lands_other": "{{count}} Länder (empfohlen etwa {{recommended}})",
+    "sources": "{{color}}-Quellen {{have}}/{{need}}",
+    "ok": "Länderzahl, Farbquellen und Kurve sehen gut aus.",
+    "issues": {
+      "too_few_lands": "Zu wenige Länder: {{have}}, empfohlen etwa {{need}}.",
+      "too_many_lands": "Viele Länder: {{have}}, empfohlen etwa {{need}}.",
+      "too_few_sources": "Zu wenige {{color}}-Quellen: {{have}}, empfohlen {{need}} für deine {{color}}-Zauber.",
+      "few_early_plays": "Wenig frühe Züge: {{have}} Zauber kosten 2 oder weniger, besser mindestens {{need}}.",
+      "high_curve": "Hohe Kurve: durchschnittlicher Manawert {{have}} (mehr als {{need}})."
+    },
+    "fixes": {
+      "too_few_lands_one": "Vorschlag: Ersetze deinen teuersten Zauber durch ein Land.",
+      "too_few_lands_other": "Vorschlag: Ersetze {{count}} deiner teuersten Zauber durch Länder.",
+      "too_many_lands_one": "Vorschlag: Ersetze ein Land durch einen günstigen Zauber.",
+      "too_many_lands_other": "Vorschlag: Ersetze {{count}} Länder durch günstige Zauber.",
+      "swap_one": "Vorschlag: Tausche eine(n) {{from}} gegen eine(n) {{to}}.",
+      "swap_other": "Vorschlag: Tausche {{count}} × {{from}} gegen {{to}}.",
+      "fixing": "Vorschlag: Nimm Doppelländer, die {{color}} erzeugen, oder streiche Karten mit mehreren {{color}}-Symbolen.",
+      "few_early_plays_one": "Vorschlag: Tausche einen teuren Zauber gegen einen für 1 oder 2 Mana.",
+      "few_early_plays_other": "Vorschlag: Tausche {{count}} teure Zauber gegen welche für 1 oder 2 Mana.",
+      "high_curve_one": "Vorschlag: Streiche einige teure Zauber oder nimm Ramp dazu.",
+      "high_curve_other": "Vorschlag: Streiche einige teure Zauber oder nimm Ramp dazu."
+    },
+    "basics": {
+      "W": "Ebene",
+      "U": "Insel",
+      "B": "Sumpf",
+      "R": "Gebirge",
+      "G": "Wald"
+    }
+  },
+  "budget": {
+    "limit": "Budget-Grenze",
+    "none": "keine",
+    "hint": "(EUR pro Deck, Scryfall-Preise; Standardländer zählen als kostenlos)",
+    "within": "Preis {{price}}, im Budget.",
+    "over": "Preis {{price}}, über dem Budget von {{limit}}.",
+    "priciest": "Am teuersten: {{cards}}.",
+    "swapHint": "Budget-Modus: Der ⇄-Knopf neben einer Karte schlägt günstigere Karten für dieselbe Aufgabe vor."
   }
 }

@@ -9,6 +9,10 @@ export interface SimCard {
   name: string
   mana_value: number
   land: boolean
+  // Colored pips of the mana cost, e.g. ['G', 'G'] for {1}{G}{G}.
+  pips: string[]
+  // Lands: the colors of mana they make (empty for colorless or unknown).
+  produces: string[]
 }
 
 export interface DeckEntry {
@@ -16,6 +20,17 @@ export interface DeckEntry {
   quantity: number
   mana_value: number | null
   type_line: string | null
+  mana_cost?: string | null
+  produces?: string[]
+}
+
+const COLORS = 'WUBRG'
+
+/** Plain colored pips of a mana cost; hybrid and Phyrexian symbols are left out. */
+export function pips(manaCost: string | null | undefined): string[] {
+  return [...(manaCost ?? '').matchAll(/\{([^}]+)\}/g)]
+    .map((m) => m[1])
+    .filter((symbol) => symbol.length === 1 && COLORS.includes(symbol))
 }
 
 export type Random = () => number
@@ -35,6 +50,8 @@ export function library(entries: DeckEntry[]): SimCard[] {
       name: e.name,
       mana_value: e.mana_value ?? 0,
       land: isLand(e.type_line),
+      pips: pips(e.mana_cost),
+      produces: e.produces ?? [],
     })),
   )
 }
@@ -162,5 +179,107 @@ export function goldfish(
       manaAvailable: s.lands / n,
       spellsCast: s.spellsCast / n,
     })),
+  }
+}
+
+/**
+ * Whether `lands` can pay a spell's colored pips (each land pays one pip) and its
+ * total mana value. Lands without known colors still pay generic mana.
+ */
+export function canPay(spell: SimCard, lands: SimCard[]): boolean {
+  if (lands.length < Math.max(spell.mana_value, spell.pips.length)) return false
+  const used = new Array<boolean>(lands.length).fill(false)
+  // Match pips to lands, rarest producers first, with backtracking.
+  const order = [...spell.pips].sort(
+    (a, b) =>
+      lands.filter((l) => l.produces.includes(a)).length -
+      lands.filter((l) => l.produces.includes(b)).length,
+  )
+  function assign(i: number): boolean {
+    if (i === order.length) return true
+    for (let j = 0; j < lands.length; j++) {
+      if (!used[j] && lands[j].produces.includes(order[i])) {
+        used[j] = true
+        if (assign(i + 1)) return true
+        used[j] = false
+      }
+    }
+    return false
+  }
+  return assign(0)
+}
+
+export type HandProblem = 'fewLands' | 'manyLands' | 'colors' | 'nothingEarly'
+
+// Turn by which the opening hand should be able to cast a spell with its own lands.
+export const EARLY_TURN = 3
+
+/**
+ * Why an opening hand is not playable, or null when it is: two to five lands, and
+ * at least one spell it can cast by turn three with the colors of its own lands.
+ */
+export function handProblem(hand: SimCard[]): HandProblem | null {
+  const lands = hand.filter((c) => c.land)
+  const spells = hand.filter((c) => !c.land)
+  if (lands.length < 2) return 'fewLands'
+  if (lands.length > 5 || spells.length === 0) return 'manyLands'
+  const early = spells.filter((c) => c.mana_value <= Math.min(EARLY_TURN, lands.length))
+  if (early.length === 0) return 'nothingEarly'
+  return early.some((c) => canPay(c, lands)) ? null : 'colors'
+}
+
+/** Whether some six of these seven cards make a playable hand (London mulligan to six). */
+export function playableSix(hand: SimCard[]): boolean {
+  return hand.some((_, skip) => handProblem(hand.filter((__, i) => i !== skip)) === null)
+}
+
+export interface OpeningStats {
+  hands: number
+  // Share of seven-card hands that are playable.
+  playable: number
+  // Share of games with a playable hand after at most one mulligan.
+  withMulligan: number
+  problems: Record<HandProblem, number>
+}
+
+/** Deal many opening hands and count how often they are playable, and why not. */
+export function openingHands(
+  cards: SimCard[],
+  hands = 10000,
+  random: Random = Math.random,
+): OpeningStats {
+  const problems: Record<HandProblem, number> = {
+    fewLands: 0,
+    manyLands: 0,
+    colors: 0,
+    nothingEarly: 0,
+  }
+  // Without color data for the lands (e.g. unknown cards), check land counts only.
+  if (!cards.some((c) => c.land && c.produces.length > 0)) {
+    cards = cards.map((c) => ({ ...c, pips: [] }))
+  }
+  let playable = 0
+  let withMulligan = 0
+  for (let n = 0; n < hands; n++) {
+    const problem = handProblem(shuffle(cards, random).slice(0, HAND_SIZE))
+    if (problem === null) {
+      playable++
+      withMulligan++
+      continue
+    }
+    problems[problem]++
+    if (playableSix(shuffle(cards, random).slice(0, HAND_SIZE))) withMulligan++
+  }
+  const total = Math.max(hands, 1)
+  return {
+    hands,
+    playable: playable / total,
+    withMulligan: withMulligan / total,
+    problems: {
+      fewLands: problems.fewLands / total,
+      manyLands: problems.manyLands / total,
+      colors: problems.colors / total,
+      nothingEarly: problems.nothingEarly / total,
+    },
   }
 }

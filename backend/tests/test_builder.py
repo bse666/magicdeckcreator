@@ -3,11 +3,13 @@ from typing import Any
 
 import pytest
 from fastapi.testclient import TestClient
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from app.builder.build import build_decks, choose_colors
+from app.builder.build import Budget, alternatives, build_decks, choose_colors
 from app.builder.roles import functions
-from app.cards.models import Card
+from app.cards.models import Card, ScryfallCard
+from app.cards.prices import reset_prices
 from app.db import get_session
 from app.formats.rules import get_rules
 from app.main import create_app
@@ -158,6 +160,39 @@ def test_two_colors_get_dual_lands_and_split_basics() -> None:
     assert any(n.startswith("Cancel") for n in names)
 
 
+PRICES = {"Goblin Lord": 40.0, **{f"Goblin {i}": 3.0 for i in range(12)}, "Volcanic Spire": 9.0}
+
+
+def test_budget_drops_expensive_cards() -> None:
+    _, free = build_decks(
+        [Tag("type", "Goblin")], THEMES, CARDS, "modern", MODERN, archetypes=["aggro"]
+    )
+    budget = Budget(20.0, PRICES)
+    assert budget.total(free[0]) > 20
+    _, cheap = build_decks(
+        [Tag("type", "Goblin")],
+        THEMES,
+        CARDS,
+        "modern",
+        MODERN,
+        archetypes=["aggro"],
+        budget=budget,
+    )
+    deck = cheap[0]
+    assert deck.card_count == 60
+    assert budget.total(deck) <= 20
+    assert "Goblin Lord" not in {p.card.name for p in deck.picks}
+
+
+def test_cheaper_alternatives_only() -> None:
+    lord = next(c for c in CARDS if c.name == "Goblin Lord")
+    found = alternatives(
+        lord, [], [Tag("type", "Goblin")], THEMES, CARDS, "modern", ["R"], 20, None, (PRICES, 5.0)
+    )
+    assert found
+    assert all(PRICES.get(a.card.name, 99) <= 5.0 for a in found)
+
+
 pytestmark = pytest.mark.anyio
 
 
@@ -179,6 +214,44 @@ async def client(sessionmaker: async_sessionmaker[AsyncSession]) -> AsyncIterato
     with TestClient(app) as test_client:
         yield test_client
     reset_card_index()
+    reset_prices()
+
+
+async def test_build_api_budget_and_mana_check(
+    client: TestClient, sessionmaker: async_sessionmaker[AsyncSession]
+) -> None:
+    reset_prices()
+    async with sessionmaker() as session:
+        for name, price in PRICES.items():
+            card = await session.scalar(select(Card).where(Card.name == name))
+            assert card is not None
+            card.scryfall_oracle_id = f"oracle-{name}"
+            session.add(ScryfallCard(oracle_id=f"oracle-{name}", price_eur=str(price)))
+        await session.commit()
+    body = client.post(
+        "/api/builder/decks",
+        json={
+            "tags": [{"kind": "type", "value": "Goblin"}],
+            "format": "modern",
+            "archetypes": ["aggro"],
+            "budget_eur": 20,
+        },
+    ).json()
+    variant = body["variants"][0]
+    assert variant["stats"]["price_eur"] <= 20
+    assert variant["over_budget"] is False
+    mountain = next(c for c in variant["cards"] if c["name"] == "Mountain")
+    assert mountain["produces"] == ["R"]
+    mana = variant["overview"]["mana"]
+    assert mana["lands"] == 21
+    assert mana["sources"] == {"R": 21}
+
+    cheaper = client.post(
+        "/api/builder/alternatives",
+        json={"format": "modern", "card": "Goblin Lord", "cheaper": True, "limit": 20},
+    ).json()
+    assert cheaper["alternatives"]
+    assert all(a["price_eur"] is not None and a["price_eur"] < 40 for a in cheaper["alternatives"])
 
 
 async def test_build_api_returns_valid_variants(client: TestClient) -> None:

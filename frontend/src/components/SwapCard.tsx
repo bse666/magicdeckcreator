@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { type Tag, type TagMatch, sendJson } from '../api'
+import { euro } from '../money'
 
 export interface Alternative {
   name: string
@@ -11,6 +12,8 @@ export interface Alternative {
   functions: string[]
   theme: TagMatch[]
   score: number
+  price_eur?: number | null
+  produces?: string[]
 }
 
 interface Props {
@@ -20,14 +23,25 @@ interface Props {
   tags: Tag[]
   colors: string[]
   collection?: string | null
+  // Budget mode: only suggest cards cheaper than this one.
+  cheaper?: boolean
   onPick: (alternative: Alternative) => void
 }
 
 const REROLL_FROM = 5
 
 /** Buttons to swap a card for a similar one (chosen from a list) or a random good fit. */
-export default function SwapCard({ card, format, deck, tags, colors, collection, onPick }: Props) {
-  const { t } = useTranslation()
+export default function SwapCard({
+  card,
+  format,
+  deck,
+  tags,
+  colors,
+  collection,
+  cheaper = false,
+  onPick,
+}: Props) {
+  const { t, i18n } = useTranslation()
   const [options, setOptions] = useState<Alternative[] | null>(null)
   const [open, setOpen] = useState(false)
   const [failed, setFailed] = useState(false)
@@ -41,7 +55,7 @@ export default function SwapCard({ card, format, deck, tags, colors, collection,
       const result = await sendJson<{ alternatives: Alternative[] }>(
         '/api/builder/alternatives',
         'POST',
-        { format, card, deck, tags, colors, collection: collection ?? null },
+        { format, card, deck, tags, colors, collection: collection ?? null, cheaper },
       )
       setOptions(result.alternatives)
       return result.alternatives
@@ -104,6 +118,7 @@ export default function SwapCard({ card, format, deck, tags, colors, collection,
               </button>{' '}
               <span className="hint">
                 {option.mana_cost} {option.type_line}
+                {option.price_eur != null && ` · ${euro(option.price_eur, i18n.language)}`}
               </span>
             </li>
           ))}

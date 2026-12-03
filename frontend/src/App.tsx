@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { BrowserRouter, Link, Route, Routes } from 'react-router'
 import { type Health, getJson } from './api'
+import BackLink from './components/BackLink'
 import FloatingLayer from './components/FloatingLayer'
 import CollectionPage from './pages/CollectionPage'
 import DeckPage from './pages/DeckPage'
@@ -30,6 +31,7 @@ export default function App() {
               {t('app.title')}
             </Link>
           </h1>
+          <BackLink />
           <Routes>
             <Route path="/" element={<HomePage />} />
             <Route path="/decks/new" element={<DeckPage />} />

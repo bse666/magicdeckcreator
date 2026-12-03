@@ -2,8 +2,10 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
 import { type BuildResult, type BuiltCard, type Tag, type Variant } from '../api'
-import { useCardImages } from '../cardImages'
+import { type CardImages, useCardImages } from '../cardImages'
+import { useCardZoom } from '../cardZoom'
 import { createDeck } from '../createDeck'
+import { euro } from '../money'
 import CardGroups from './CardGroups'
 import CardName from './CardName'
 import GamePlan, { Curve } from './GamePlan'
@@ -16,8 +18,9 @@ function VariantView({
   format,
   tags,
   collection,
+  budget,
 }: Props & { variant: Variant }) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const navigate = useNavigate()
   const [saving, setSaving] = useState(false)
   const [failed, setFailed] = useState(false)
@@ -84,6 +87,14 @@ function VariantView({
           })}
         </li>
         <li>{t('builder.themeCards', { count: stats.theme_cards })}</li>
+        {stats.price_eur != null && (
+          <li className={variant.over_budget ? 'over-budget' : undefined}>
+            {t(variant.over_budget ? 'budget.over' : 'budget.within', {
+              price: euro(stats.price_eur, i18n.language),
+              limit: budget ? euro(budget, i18n.language) : '',
+            })}
+          </li>
+        )}
         <li>
           {Object.entries(stats.functions)
             .filter(([role]) => role !== 'creature')
@@ -114,6 +125,7 @@ function VariantView({
               tags={tags}
               colors={variant.colors}
               collection={collection}
+              cheaper={budget != null}
               onPick={(alternative) =>
                 setCards(
                   cards.map((c) =>
@@ -143,6 +155,46 @@ interface Props {
   tags: Tag[]
   // Build and swap only with cards of this collection.
   collection?: string | null
+  // Budget mode: price limit in EUR for the deck.
+  budget?: number | null
+}
+
+function CommanderChoice({
+  name,
+  images,
+  disabled,
+  onPick,
+}: {
+  name: string
+  images: CardImages | null | undefined
+  disabled?: boolean
+  onPick: () => void
+}) {
+  const { t } = useTranslation()
+  const zoom = useCardZoom(name, images)
+  return (
+    <button
+      type="button"
+      {...zoom}
+      disabled={disabled}
+      aria-label={t('builder.useCommander', { name })}
+      onClick={onPick}
+    >
+      {images?.local_name && images.local_name !== name ? images.local_name : name}
+    </button>
+  )
+}
+
+// A number per build result, so a new result (e.g. another commander) remounts the variant.
+const resultIds = new WeakMap<BuildResult, number>()
+let nextResultId = 1
+function resultId(result: BuildResult): number {
+  let id = resultIds.get(result)
+  if (id === undefined) {
+    id = nextResultId++
+    resultIds.set(result, id)
+  }
+  return id
 }
 
 interface VariantsProps extends Props {
@@ -157,6 +209,7 @@ export default function DeckVariants({ result, onCommander, busy, ...props }: Va
   const [active, setActive] = useState(0)
   const variant = result.variants[Math.min(active, result.variants.length - 1)]
   const others = result.commander_options.slice(1)
+  const optionImages = useCardImages(others.map((o) => o.name))
   return (
     <section className="variants" aria-labelledby="variants-heading">
       <h3 id="variants-heading">{t('builder.variantsHeading')}</h3>
@@ -166,14 +219,12 @@ export default function DeckVariants({ result, onCommander, busy, ...props }: Va
           <ul className="chips">
             {others.map((option) => (
               <li key={option.name}>
-                <button
-                  type="button"
+                <CommanderChoice
+                  name={option.name}
+                  images={optionImages.get(option.name)}
                   disabled={busy}
-                  aria-label={t('builder.useCommander', { name: option.name })}
-                  onClick={() => onCommander(option.name)}
-                >
-                  {option.name}
-                </button>
+                  onPick={() => onCommander(option.name)}
+                />
               </li>
             ))}
           </ul>
@@ -193,7 +244,11 @@ export default function DeckVariants({ result, onCommander, busy, ...props }: Va
         ))}
       </div>
       <div role="tabpanel">
-        <VariantView key={variant.archetype} variant={variant} {...props} />
+        <VariantView
+          key={`${resultId(result)}|${variant.archetype}`}
+          variant={variant}
+          {...props}
+        />
       </div>
     </section>
   )

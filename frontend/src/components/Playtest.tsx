@@ -6,15 +6,18 @@ import {
   type DeckEntry,
   type GoldfishStats,
   HAND_SIZE,
+  type OpeningStats,
   type SimCard,
   goldfish,
   handAfterMulligan,
   library,
+  openingHands,
   shuffle,
 } from '../goldfish'
 import CardImage from './CardImage'
 
 const GAMES = 1000
+const HANDS = 10000
 
 function percent(value: number, language: string): string {
   return new Intl.NumberFormat(language, { style: 'percent' }).format(value)
@@ -132,20 +135,42 @@ function SampleHand({ cards }: { cards: SimCard[] }) {
 function Goldfish({ cards }: { cards: SimCard[] }) {
   const { t, i18n } = useTranslation()
   const [stats, setStats] = useState<GoldfishStats | null>(null)
+  const [opening, setOpening] = useState<OpeningStats | null>(null)
+  const pct = (value: number) => percent(value, i18n.language)
   return (
     <div className="goldfish">
       <p>
-        <button type="button" onClick={() => setStats(goldfish(cards, GAMES))}>
+        <button
+          type="button"
+          onClick={() => {
+            setStats(goldfish(cards, GAMES))
+            setOpening(openingHands(cards, HANDS))
+          }}
+        >
           {t('playtest.goldfish', { count: GAMES })}
         </button>
       </p>
       <p className="hint">{t('playtest.goldfishHint')}</p>
+      {opening && (
+        <p className="opening">
+          <strong>
+            {t('playtest.playable', {
+              value: pct(opening.playable),
+              mulligan: pct(opening.withMulligan),
+              hands: opening.hands.toLocaleString(i18n.language),
+            })}
+          </strong>{' '}
+          {(['fewLands', 'manyLands', 'colors', 'nothingEarly'] as const)
+            .filter((problem) => opening.problems[problem] >= 0.005)
+            .map((problem) =>
+              t(`playtest.problems.${problem}`, { value: pct(opening.problems[problem]) }),
+            )
+            .join(' · ')}
+        </p>
+      )}
       {stats && (
         <>
-          <p>
-            {t('playtest.keepRate', { value: percent(stats.keepRate, i18n.language) })}{' '}
-            {t('playtest.landsInHand', { value: stats.averageLandsInHand.toFixed(1) })}
-          </p>
+          <p>{t('playtest.landsInHand', { value: stats.averageLandsInHand.toFixed(1) })}</p>
           <table className="goldfish-table">
             <thead>
               <tr>

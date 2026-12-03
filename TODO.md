@@ -68,3 +68,7 @@
 - [x] Tag explanations on hover and follow-up tag suggestions
 - [x] Card preview next to the pointer, always on screen
 - [x] Readable zoom for draft and hand images; ability hints under draft cards
+- [x] Mana check with suggestions (land count, color sources, curve)
+- [x] Budget mode: EUR price limit for built decks, cheaper alternatives
+- [x] Opening hand simulation (playable hands, with reasons)
+- [x] Back navigation on every page; hoverable commander choices

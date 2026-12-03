@@ -13,6 +13,7 @@ import {
   sendJson,
 } from '../api'
 import { type CardImages, useCardImages } from '../cardImages'
+import BudgetCheck from '../components/BudgetCheck'
 import CardName from '../components/CardName'
 import ExportLinks from '../components/ExportLinks'
 import GamePlan from '../components/GamePlan'
@@ -141,6 +142,16 @@ function DeckEditor({ deckId }: { deckId: string | undefined }) {
   const [error, setError] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
   const location = useLocation()
+  const budgetKey = `mdc.budget.${deckId ?? 'new'}`
+  const [budget, setBudgetState] = useState<number | null>(() => {
+    const stored = Number(localStorage.getItem(budgetKey))
+    return stored > 0 ? stored : null
+  })
+  function setBudget(value: number | null) {
+    setBudgetState(value)
+    if (value === null) localStorage.removeItem(budgetKey)
+    else localStorage.setItem(budgetKey, String(value))
+  }
   const [notice, setNotice] = useState<string | null>(() =>
     (location.state as { created?: boolean } | null)?.created ? t('decks.created') : null,
   )
@@ -225,6 +236,7 @@ function DeckEditor({ deckId }: { deckId: string | undefined }) {
         deck={deck.cards.map((c) => c.name)}
         tags={deck.tags}
         colors={[]}
+        cheaper={budget !== null}
         onPick={(alternative) => void swap(card, alternative.name)}
       />
     )
@@ -293,6 +305,8 @@ function DeckEditor({ deckId }: { deckId: string | undefined }) {
           <h3>{t('decks.main')}</h3>
           <CardTable cards={main} images={images} actions={swapActions} />
           <Prices cards={deck.cards} images={images} />
+          <BudgetCheck cards={deck.cards} images={images} budget={budget} onBudget={setBudget} />
+          {budget !== null && token && <p className="hint">{t('budget.swapHint')}</p>}
           {side.length > 0 && (
             <>
               <h3>{t('decks.sideboard')}</h3>

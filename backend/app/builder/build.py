@@ -16,7 +16,7 @@ every card is a single copy.
 
 import math
 import re
-from collections.abc import Iterable, Sequence
+from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass, field, replace
 from typing import Literal
 
@@ -460,6 +460,43 @@ def build_deck(
     return deck
 
 
+@dataclass(frozen=True)
+class Budget:
+    """A price limit in EUR for a whole deck; basic lands and unpriced cards count as free."""
+
+    limit: float
+    prices: Mapping[str, float]
+
+    def price(self, card: IndexedCard) -> float:
+        return 0.0 if is_basic(card) else self.prices.get(card.name, 0.0)
+
+    def total(self, deck: BuiltDeck) -> float:
+        picks = [*deck.picks, *([deck.commander] if deck.commander else [])]
+        return round(sum(self.price(p.card) * p.quantity for p in picks), 2)
+
+
+BUDGET_TRIES = 12
+BUDGET_STEP = 0.7
+
+
+def _within_budget(
+    budget: Budget | None, build: Callable[[Callable[[IndexedCard], bool]], BuiltDeck]
+) -> BuiltDeck:
+    """Build, then rebuild without the priciest cards until the deck fits the budget."""
+    deck = build(lambda _: True)
+    if budget is None:
+        return deck
+    for _ in range(BUDGET_TRIES):
+        if budget.total(deck) <= budget.limit:
+            break
+        priciest = max((budget.price(p.card) for p in deck.picks), default=0.0)
+        if priciest <= 0:
+            break
+        cap = priciest * BUDGET_STEP
+        deck = build(lambda card, cap=cap: budget.price(card) <= cap)  # type: ignore[misc]
+    return deck
+
+
 def build_decks(
     tags: Sequence[Tag],
     themes: dict[str, Theme],
@@ -469,13 +506,26 @@ def build_decks(
     colors: Sequence[str] | None = None,
     archetypes: Sequence[Archetype] = ARCHETYPES,
     owned: Owned = None,
+    budget: Budget | None = None,
 ) -> tuple[list[str], list[BuiltDeck]]:
     legal = [c for c in cards if usable(c, format_id, owned)]
     ranked_all = rank_cards(legal, tags, themes)
     chosen = sorted(colors, key=COLORS.index) if colors else choose_colors(ranked_all)
     pool = [c for c in legal if set(c.color_identity) <= set(chosen)]
     ranked = [s for s in ranked_all if set(s.card.color_identity) <= set(chosen)]
-    decks = [build_deck(a, chosen, ranked, pool, format_id, rules, owned=owned) for a in archetypes]
+
+    def builder(archetype: Archetype) -> Callable[[Callable[[IndexedCard], bool]], BuiltDeck]:
+        return lambda ok: build_deck(
+            archetype,
+            chosen,
+            [s for s in ranked if ok(s.card)],
+            [c for c in pool if ok(c)],
+            format_id,
+            rules,
+            owned=owned,
+        )
+
+    decks = [_within_budget(budget, builder(a)) for a in archetypes]
     return chosen, decks
 
 
@@ -493,6 +543,7 @@ def build_commander_decks(
     archetypes: Sequence[Archetype] = ARCHETYPES,
     commander_name: str | None = None,
     owned: Owned = None,
+    budget: Budget | None = None,
 ) -> tuple[list[str], list[BuiltDeck], list[IndexedCard]]:
     """Commander decks: the requested or best-fitting commander leads every variant.
 
@@ -516,9 +567,20 @@ def build_commander_decks(
     chosen = sorted(commander.color_identity, key=COLORS.index)
     pool = [c for c in legal if set(c.color_identity) <= set(chosen)]
     ranked = [s for s in ranked_all if set(s.card.color_identity) <= set(chosen)]
-    decks = [
-        build_deck(a, chosen, ranked, pool, format_id, rules, commander, owned) for a in archetypes
-    ]
+
+    def builder(archetype: Archetype) -> Callable[[Callable[[IndexedCard], bool]], BuiltDeck]:
+        return lambda ok: build_deck(
+            archetype,
+            chosen,
+            [s for s in ranked if ok(s.card)],
+            [c for c in pool if ok(c)],
+            format_id,
+            rules,
+            commander,
+            owned,
+        )
+
+    decks = [_within_budget(budget, builder(a)) for a in archetypes]
     return chosen, decks, options
 
 
@@ -547,9 +609,13 @@ def alternatives(
     colors: Sequence[str],
     limit: int = 8,
     owned: Owned = None,
+    max_price: tuple[Mapping[str, float], float] | None = None,
 ) -> list[Alternative]:
     """Cards that could replace ``target``: same job (functions, card type, mana value),
-    a good fit for the deck's tags, legal in the format and within its colors."""
+    a good fit for the deck's tags, legal in the format and within its colors.
+
+    ``max_price`` is (EUR prices by name, limit): only cards with a known price up to
+    the limit are suggested."""
     excluded = set(in_deck) | {target.name}
     allowed = set(colors)
     land = is_land(target)
@@ -561,6 +627,7 @@ def alternatives(
         and not is_basic(c)
         and is_land(c) == land
         and set(c.color_identity) <= allowed
+        and (max_price is None or max_price[0].get(c.name, math.inf) <= max_price[1])
     ]
     theme_by_name = {s.card.name: s for s in rank_cards(pool, tags, themes)} if tags else {}
     top_theme = max((s.score for s in theme_by_name.values()), default=1.0) or 1.0
