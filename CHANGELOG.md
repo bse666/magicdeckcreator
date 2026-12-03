@@ -6,6 +6,23 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.14.0] - 2026-12-03
+
+### Added
+- Card image cache: images are fetched from Scryfall once, on first view, and
+  kept in the new `image-cache` Docker volume (`/data/images`), so they survive
+  restarts and image updates. The app serves them at
+  `/api/cards/images/{oracle_id}/{small|normal|back}`.
+  - Fetches send a User-Agent, run four at a time with a short pause between
+    them, and failed images are not retried for ten minutes.
+  - Settings: `IMAGE_CACHE`, `IMAGE_CACHE_MAX_MB` (least recently viewed images
+    go first) and `IMAGE_CACHE_MAX_AGE_DAYS`.
+  - `/api/health` reports `image_cache`.
+
+### Fixed
+- Card images load lazily in the draft pack view, and a card image that fails
+  to load falls back to the card name or text.
+
 ## [0.13.0] - 2026-12-02
 
 ### Added

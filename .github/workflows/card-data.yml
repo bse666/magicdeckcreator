@@ -89,6 +89,34 @@ jobs:
             END IF;
           END $$;
           SQL
+      - name: Cache card images from Scryfall
+        run: |
+          uv run python - <<'PY'
+          import asyncio, tempfile
+          from pathlib import Path
+          from sqlalchemy import select
+          from app.cards.image_cache import ImageCache
+          from app.cards.models import ScryfallCard
+          from app.db import get_sessionmaker
+
+          async def main() -> None:
+              async with get_sessionmaker()() as session:
+                  urls = list(await session.scalars(
+                      select(ScryfallCard.image_small)
+                      .where(ScryfallCard.image_small.is_not(None)).limit(3)
+                  ))
+              cache = ImageCache(Path(tempfile.mkdtemp()), max_bytes=0, max_age_days=0,
+                                 user_agent="MagicDeckCreator-CI (+https://github.com/bse666/magicdeckcreator)")
+              for url in urls:
+                  image = await cache.get(url)
+                  print(url, image.media_type, image.path.stat().st_size)
+                  assert image.path.stat().st_size > 1000
+              assert (await cache.get(urls[0])).path.exists()
+              print("cached:", cache.usage())
+              await cache.close()
+
+          asyncio.run(main())
+          PY
       - name: Draft boosters on real data
         run: |
           uv run python -m app.cli import-sets
