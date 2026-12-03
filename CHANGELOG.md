@@ -6,6 +6,17 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.20.1] - 2026-12-03
+
+### Fixed
+- Docker Compose: the database did not start with PostgreSQL 19, which
+  refuses a volume at `/var/lib/postgresql/data`. The `db-data` volume is now
+  mounted at `/var/lib/postgresql`. Download `docker-compose.yml` again; the
+  existing volume is reused (no data could have been stored with the old
+  mount). The README explains PostgreSQL major upgrades with dump and restore.
+- CI starts the whole stack with Docker Compose, restarts it and checks the
+  health endpoint, so such start-up errors are caught before a release.
+
 ## [0.20.0] - 2026-12-03
 
 ### Added

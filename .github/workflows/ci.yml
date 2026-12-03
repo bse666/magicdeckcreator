@@ -66,5 +66,25 @@ jobs:
         with:
           context: .
           push: false
+          load: true
+          tags: ghcr.io/bse666/magicdeckcreator:ci
           cache-from: type=gha
           cache-to: type=gha,mode=max
+      - name: Start the stack with docker compose
+        env:
+          MDC_VERSION: ci
+          POSTGRES_PASSWORD: ci-password
+          SECRET_KEY: ci-secret
+          CARD_IMPORT_ON_START: "false"
+        run: |
+          docker compose up -d --no-build --wait --wait-timeout 120
+          curl --fail --silent --show-error --retry 30 --retry-delay 2 --retry-all-errors http://localhost:8000/api/health
+          docker compose restart
+          docker compose up -d --no-build --wait --wait-timeout 120
+          curl --fail --silent --show-error --retry 30 --retry-delay 2 --retry-all-errors http://localhost:8000/api/health
+      - name: Show logs on failure
+        if: failure()
+        run: docker compose logs --no-color
+      - name: Stop the stack
+        if: always()
+        run: docker compose down -v
