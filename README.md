@@ -54,6 +54,32 @@ Set `MDC_VERSION` in `.env` to pin a specific release instead of `latest`.
 Releases are listed on the
 [releases page](https://github.com/bse666/magicdeckcreator/releases).
 
+`docker compose pull` updates the images, not `docker-compose.yml` itself. When
+a release notes a change to the compose file, download it again (first command
+under [Run with Docker Compose](#run-with-docker-compose)) before `up -d`.
+
+### Database volume and PostgreSQL upgrades
+
+The `db` service mounts the `db-data` volume at `/var/lib/postgresql`;
+PostgreSQL 18 and later keep their data in a version folder below it
+(`19/docker`). Compose files before 0.20.1 mounted it at
+`/var/lib/postgresql/data`, which PostgreSQL 19 refuses to start with, so no
+data can have been stored that way: download the current compose file and run
+`docker compose up -d`; the existing volume is reused.
+
+A later PostgreSQL major version (for example 19 to 20) cannot read the old
+data folder. Back up first, then dump and restore:
+
+```sh
+docker compose exec -T db pg_dump -U mdc -Fc mdc > mdc.dump   # with the old version
+docker compose down
+# switch the db image to the new version in docker-compose.yml, then:
+docker volume rm <project>_db-data   # only after checking mdc.dump exists
+docker compose up -d db
+docker compose exec -T db pg_restore -U mdc -d mdc --clean --if-exists < mdc.dump
+docker compose up -d
+```
+
 ## Claude assistant (optional)
 
 Set `ANTHROPIC_API_KEY` in `.env` to enable two extra buttons:
