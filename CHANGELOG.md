@@ -17,6 +17,11 @@ and the project uses [Semantic Versioning](https://semver.org/).
 - CI starts the whole stack with Docker Compose, restarts it and checks the
   health endpoint, so such start-up errors are caught before a release.
 
+### Documentation
+- Terms review of external Magic data sources (EDHREC, MTGGoldfish,
+  Commander Spellbook, 17Lands) and a plan for MCP lookup tools that stay
+  within them (docs/EXTERNAL_DATA.md).
+
 ## [0.20.0] - 2026-12-03
 
 ### Added

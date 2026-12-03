@@ -57,7 +57,11 @@
 - [x] Swap or reroll single cards
 - [x] Collection import
 - [x] Sample hand and goldfish simulation
-- [ ] EDHREC / MTGGoldfish data
+- [x] EDHREC / MTGGoldfish data: terms reviewed, not built in (see docs/EXTERNAL_DATA.md)
+- [ ] MCP tool `external_links` (links to EDHREC, MTGGoldfish, Scryfall, Commander Spellbook)
+- [ ] MCP provider interface for external sources (lookups off by default)
+- [ ] Ask Commander Spellbook about API use, then MCP tool `find_combos`
+- [ ] Read 17Lands usage guidelines by hand before using draft data
 - [x] Share links
 - [x] Persistent card image cache (Docker volume)
 - [x] Localized card names and UI translations
