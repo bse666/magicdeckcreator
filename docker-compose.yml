@@ -35,7 +35,9 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
       POSTGRES_DB: mdc
     volumes:
-      - db-data:/var/lib/postgresql/data
+      # PostgreSQL 18+ keeps its data in a version folder below this path
+      # (/var/lib/postgresql/19/docker), so major upgrades can use pg_upgrade.
+      - db-data:/var/lib/postgresql
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U mdc -d mdc"]
       interval: 5s

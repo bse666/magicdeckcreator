@@ -30,7 +30,7 @@ COPY backend/migrations ./migrations
 COPY backend/app ./app
 COPY --from=frontend /frontend/dist ./static
 
-ARG APP_VERSION=0.20.0
+ARG APP_VERSION=0.20.1
 ENV APP_VERSION=${APP_VERSION}
 LABEL org.opencontainers.image.source="https://github.com/bse666/magicdeckcreator" \
       org.opencontainers.image.version="${APP_VERSION}"
