@@ -19,6 +19,8 @@ and the project uses [Semantic Versioning](https://semver.org/).
   - The suggestions come from `POST /api/builder/alternatives`.
 
 ### Fixed
+- Built decks with modal cards that have a land face (for example
+  "Spell // Land") had one card too many per such card.
 - The opening hand advice no longer shows a minimum above the maximum for
   decks with very many lands.
 

@@ -434,7 +434,8 @@ def build_deck(
     deck = BuiltDeck(archetype=archetype, colors=list(colors), picks=filler.fill())
     if commander:
         deck.commander = Pick(commander, 1, functions(commander), theme_by_name.get(commander.name))
-    _lands(deck, lands, rules, size - deck.spell_count)
+    # Count every pick: modal cards with a land face fill a spell slot but are no "spell".
+    _lands(deck, lands, rules, size - sum(p.quantity for p in deck.picks))
     return deck
 
 
