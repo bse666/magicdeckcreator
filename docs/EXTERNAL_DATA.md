@@ -98,7 +98,8 @@ sold. Ads, sponsorships and donations would be allowed.
 
 ## MCP lookup tools
 
-Planned extension points in the MCP server (`backend/app/mcp_server`):
+Extension points in the MCP server. Points 1 and 3 are built (0.21.0,
+`backend/app/external/sources.py`); point 2 waits for permission.
 
 1. **`external_links(card | commander | deck)`**: returns ready-made links to
    EDHREC, MTGGoldfish, Scryfall and Commander Spellbook for a card, a

@@ -44,6 +44,7 @@ async def test_lists_tools(server: Any) -> None:
         "build_deck",
         "explain_synergies",
         "export_deck",
+        "external_links",
     }
 
 
@@ -117,3 +118,25 @@ def test_disabled_without_token() -> None:
     client = TestClient(create_app())
     assert client.get("/api/health").json()["mcp_enabled"] is False
     assert client.post("/mcp", json={}).status_code in (404, 405)
+
+
+async def test_external_links(server: Any) -> None:
+    links = await call(
+        server,
+        "external_links",
+        cards=["goblin lord", "Not A Card"],
+        commander="Goblin Lord",
+        format="Modern",
+    )
+    assert links["unknown_cards"] == ["Not A Card"]
+    card = links["cards"][0]
+    assert card["name"] == "Goblin Lord"
+    urls = {link["source"]: link["url"] for link in card["links"]}
+    assert urls["EDHREC"] == "https://edhrec.com/cards/goblin-lord"
+    assert urls["Scryfall"] == "https://scryfall.com/search?q=%21%22Goblin+Lord%22"
+    assert urls["Commander Spellbook"].startswith("https://commanderspellbook.com/search/?q=")
+    commander = {link["source"]: link["url"] for link in links["commander"]["links"]}
+    assert commander["EDHREC"] == "https://edhrec.com/commanders/goblin-lord"
+    formats = {link["source"]: link["url"] for link in links["format"]}
+    assert formats["MTGGoldfish"] == "https://www.mtggoldfish.com/metagame/modern"
+    assert "does not fetch" in links["note"]
