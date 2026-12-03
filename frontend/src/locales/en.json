@@ -30,7 +30,8 @@
       "legacy": "Legacy",
       "vintage": "Vintage",
       "pauper": "Pauper",
-      "limited": "Limited (draft)"
+      "limited": "Limited (draft)",
+      "commander": "Commander"
     },
     "summaries": {
       "standard": "The most recent sets. Rotates once a year, so the card pool stays small and fresh.",
@@ -38,8 +39,13 @@
       "modern": "Sets from Eighth Edition (2003) onwards plus Modern Horizons sets. Does not rotate.",
       "legacy": "Cards from all of Magic's history, with a banned list.",
       "vintage": "Cards from all of Magic's history; the most powerful cards are restricted to one copy.",
-      "pauper": "Cards from all of Magic's history that were printed at common rarity."
-    }
+      "pauper": "Cards from all of Magic's history that were printed at common rarity.",
+      "commander": "100-card singleton decks led by a legendary creature, usually played by four players. Cards from all of Magic's history."
+    },
+    "commanderDeck": "Exactly {{count}} cards including the commander",
+    "commanderSingleton": "One copy of each card (basic lands excepted)",
+    "commanderIdentity": "Only cards within the commander's color identity",
+    "tournamentRules": "Tournament rules"
   },
   "footer": {
     "fanContent": "MagicDeckCreator is unofficial Fan Content permitted under the Fan Content Policy. Not approved/endorsed by Wizards. Portions of the materials used are property of Wizards of the Coast. ©Wizards of the Coast LLC.",
@@ -78,7 +84,14 @@
       "banned": "{{card}} is banned.",
       "restricted": "{{card}} is restricted to {{limit}} copy ({{count}} in deck).",
       "not_legal": "{{card}} is not legal in this format.",
-      "too_many_copies": "{{card}}: {{count}} copies, at most {{limit}} allowed."
+      "too_many_copies": "{{card}}: {{count}} copies, at most {{limit}} allowed.",
+      "main_too_large": "The deck has {{count}} cards; exactly {{limit}} are required.",
+      "no_commander": "The deck needs a commander (a \"Commander\" section in the decklist).",
+      "too_many_commanders": "{{count}} commanders; at most {{limit}} are allowed.",
+      "invalid_commander": "{{card}} cannot be a commander.",
+      "invalid_commander_pair": "These two commanders cannot lead a deck together.",
+      "commander_not_allowed": "Only Commander decks have a commander.",
+      "outside_color_identity": "{{card}} is outside the commander's color identity."
     },
     "errors": {
       "unknown_cards": "Unknown cards: {{cards}}",
@@ -88,7 +101,8 @@
       "deck_not_found": "This deck does not exist (any more).",
       "edit_token_invalid": "The edit link is not valid for this deck.",
       "generic": "Something went wrong. Please try again."
-    }
+    },
+    "commander": "Commander"
   },
   "themes": {
     "heading": "Themes and tags",
@@ -187,8 +201,12 @@
     "errors": {
       "no_cards": "No cards fit these tags in this format.",
       "unknown_format": "Unknown format.",
-      "generic": "Something went wrong. Please try again."
-    }
+      "generic": "Something went wrong. Please try again.",
+      "unknown_commander": "This card cannot be a commander in this format."
+    },
+    "commander": "Commander",
+    "otherCommanders": "Other commanders for these tags",
+    "useCommander": "Build with {{name}}"
   },
   "plan": {
     "heading": "Game plan",

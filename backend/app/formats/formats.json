@@ -1,6 +1,6 @@
 {
   "_comment": "Deck construction rules per format. Legal sets and banned/restricted cards come from the MTGJSON legalities in the card database, so they follow the official announcements with each data refresh. Ids match MTGJSON legality keys.",
-  "rules_updated": "2026-12-02",
+  "rules_updated": "2026-12-03",
   "banned_list_url": "https://magic.wizards.com/en/banned-restricted-list",
   "formats": [
     {
@@ -56,6 +56,17 @@
       "rarity": "common",
       "rotating": false,
       "official_url": "https://magic.wizards.com/en/formats/pauper"
+    },
+    {
+      "id": "commander",
+      "min_main_deck": 100,
+      "max_sideboard": 0,
+      "max_copies": 1,
+      "rarity": null,
+      "rotating": false,
+      "official_url": "https://magic.wizards.com/en/formats/commander",
+      "commander": true
     }
-  ]
+  ],
+  "tournament_rules_url": "https://magic.wizards.com/en/rules"
 }

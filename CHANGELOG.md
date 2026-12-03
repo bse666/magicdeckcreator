@@ -6,6 +6,27 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.15.0] - 2026-12-03
+
+### Added
+- Commander format: 100-card singleton decks with one commander (or two
+  with Partner, Friends forever, Choose a Background or Doctor's companion).
+  - Validation checks the exact deck size, the commander, the color identity,
+    single copies and the Commander banned list.
+  - Decks have a commander board (migration `0008`). Decklists read and write
+    a `Commander` section, as in MTGA exports.
+  - Exports put the commander where each client expects it: a Commander
+    section in Arena and .txt, the sideboard in MTGO, `[Commander{top}]` in
+    Archidekt, and first in the main deck elsewhere.
+- Commander deck builder: the legendary creature that fits the tags best leads
+  the deck, and its color identity sets the card pool. The deck has more ramp
+  and card draw, 34 to 37 lands with the dual lands in its colors and Command
+  Tower, and one copy of each card.
+  - Up to eight other fitting commanders are offered to rebuild around
+    (`commander` in `POST /api/builder/decks` and in the MCP `build_deck` tool).
+- Link to the Magic Tournament Rules next to the official format rules
+  (`tournament_rules_url` in `/api/formats`).
+
 ## [0.14.0] - 2026-12-03
 
 ### Added

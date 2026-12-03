@@ -23,7 +23,13 @@ from app.builder.api import build as build_decks_api
 from app.builder.build import Archetype
 from app.cards.api import CardSummary
 from app.cards.api import search_cards as search_cards_api
-from app.decks.decklist import DecklistError, Entry, format_decklist, parse_decklist
+from app.decks.decklist import (
+    DecklistError,
+    Entry,
+    board_order,
+    format_decklist,
+    parse_decklist,
+)
 from app.decks.exports import FORMATS, ExportCard
 from app.decks.service import load_cards, resolve_entries
 from app.decks.validation import Validation
@@ -53,6 +59,8 @@ class BuiltDeck(BaseModel):
     stats: DeckStats
     validation: Validation
     overview: Overview
+    # Commander format: other commanders that fit the tags.
+    other_commanders: list[str] = []
 
 
 class Explanation(BaseModel):
@@ -108,9 +116,14 @@ def create_mcp_server(sessions: Callable[[], async_sessionmaker[AsyncSession]]) 
         format: str,
         archetype: Archetype = "midrange",
         colors: Annotated[list[Color] | None, Field(min_length=1, max_length=3)] = None,
+        commander: Annotated[str | None, Field(max_length=200)] = None,
     ) -> BuiltDeck:
-        """Build a legal deck for the tags and format, with its game plan."""
-        request = BuildRequest(tags=tags, format=format, colors=colors, archetypes=[archetype])
+        """Build a legal deck for the tags and format, with its game plan. For the
+        commander format a 100-card singleton deck is built around `commander`
+        (or the legendary creature that fits the tags best)."""
+        request = BuildRequest(
+            tags=tags, format=format, colors=colors, archetypes=[archetype], commander=commander
+        )
         async with sessions()() as session:
             try:
                 result = await build_decks_api(session, request)
@@ -125,6 +138,7 @@ def create_mcp_server(sessions: Callable[[], async_sessionmaker[AsyncSession]]) 
             stats=variant.stats,
             validation=variant.validation,
             overview=variant.overview,
+            other_commanders=[c.name for c in result.commander_options[1:]],
         )
 
     @server.tool(annotations=READ_ONLY)
@@ -142,7 +156,7 @@ def create_mcp_server(sessions: Callable[[], async_sessionmaker[AsyncSession]]) 
         cards = [
             (index.by_name[e.name], e.quantity)
             for e in resolved.entries
-            if e.board == "main" and e.name in index.by_name
+            if e.board != "side" and e.name in index.by_name
         ]
         known = [Tag(t.kind, t.value) for t in tags if t.kind != "theme" or t.value in themes]
         return Explanation(
@@ -175,7 +189,7 @@ def create_mcp_server(sessions: Callable[[], async_sessionmaker[AsyncSession]]) 
                 mana_cost=cards[e.name].mana_cost if e.name in cards else None,
                 type_line=cards[e.name].type_line if e.name in cards else None,
             )
-            for e in sorted(resolved.entries, key=lambda e: (e.board != "main", e.name))
+            for e in sorted(resolved.entries, key=board_order)
         ]
         return export.render(name, export_cards)
 

@@ -3,8 +3,9 @@
 Accepted line forms: ``4 Lightning Bolt``, ``4x Lightning Bolt``,
 ``4 Lightning Bolt (2XM) 117`` (set and number are ignored), ``SB: 2 Duress``.
 A line ``Sideboard`` (or an empty line after main deck cards, as in MTGA
-exports) switches to the sideboard. ``Deck``, ``Main``, ``Companion`` headers
-and ``//`` or ``#`` comments are skipped.
+exports) switches to the sideboard. A ``Commander`` header starts the
+commander board, which ends at ``Deck``/``Main`` or an empty line. A
+``Companion`` header starts the sideboard. ``//`` or ``#`` comments are skipped.
 """
 
 import re
@@ -15,8 +16,9 @@ from dataclasses import dataclass
 QUANTITY = re.compile(r"(\d{1,4})(?:[xX])?(?=\s)")
 SET_CODE = re.compile(r"\([A-Za-z0-9]{1,10}\)")
 MAX_LINE_LENGTH = 200
-MAIN_HEADERS = {"deck", "main", "maindeck", "main deck", "companion", "commander"}
-SIDE_HEADERS = {"sideboard", "side", "sb"}
+MAIN_HEADERS = {"deck", "main", "maindeck", "main deck"}
+SIDE_HEADERS = {"sideboard", "side", "sb", "companion"}
+COMMANDER_HEADERS = {"commander", "commanders"}
 
 
 @dataclass(frozen=True)
@@ -66,14 +68,23 @@ def parse_decklist(text: str) -> list[Entry]:
     entries: dict[tuple[str, str], int] = {}
     board = "main"
     seen_main_card = False
+    seen_commander = False
     for number, raw in enumerate(text.splitlines(), start=1):
         line = raw.strip()
         lowered = line.lower().rstrip(":")
         if not line:
             if seen_main_card and board == "main":
                 board = "side"
+            elif seen_commander and board == "commander":
+                board = "main"
             continue
-        if line.startswith(("//", "#")) or lowered in MAIN_HEADERS:
+        if line.startswith(("//", "#")):
+            continue
+        if lowered in MAIN_HEADERS:
+            board = "main"
+            continue
+        if lowered in COMMANDER_HEADERS:
+            board = "commander"
             continue
         if lowered in SIDE_HEADERS:
             board = "side"
@@ -86,10 +97,23 @@ def parse_decklist(text: str) -> list[Entry]:
         entries[key] = entries.get(key, 0) + parsed.quantity
         if entry_board == "main":
             seen_main_card = True
+        elif entry_board == "commander":
+            seen_commander = True
     return [Entry(name, qty, b) for (name, b), qty in entries.items() if qty > 0]
 
 
 def format_decklist(entries: list[Entry]) -> str:
-    main = [f"{e.quantity} {e.name}" for e in entries if e.board == "main"]
-    side = [f"{e.quantity} {e.name}" for e in entries if e.board == "side"]
-    return "\n".join(main + (["", "Sideboard", *side] if side else [])) + "\n"
+    def lines(board: str) -> list[str]:
+        return [f"{e.quantity} {e.name}" for e in entries if e.board == board]
+
+    commander, main, side = lines("commander"), lines("main"), lines("side")
+    head = ["Commander", *commander, "", "Deck"] if commander else []
+    return "\n".join(head + main + (["", "Sideboard", *side] if side else [])) + "\n"
+
+
+BOARD_ORDER = ("commander", "main", "side")
+
+
+def board_order(entry: Entry) -> tuple[int, str]:
+    """Sort key: commanders, then main deck, then sideboard, each by name."""
+    return BOARD_ORDER.index(entry.board), entry.name

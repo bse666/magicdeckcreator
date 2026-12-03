@@ -201,6 +201,7 @@ function DeckEditor({ deckId }: { deckId: string | undefined }) {
   const origin = window.location.origin
   const viewLink = deck ? `${origin}/decks/${deck.id}` : null
   const editLink = deck && token ? `${viewLink}#edit=${encodeURIComponent(token)}` : null
+  const commanders = deck?.cards.filter((c) => c.board === 'commander') ?? []
   const main = deck?.cards.filter((c) => c.board === 'main') ?? []
   const side = deck?.cards.filter((c) => c.board === 'side') ?? []
   const images = useCardImages([...new Set(deck?.cards.map((c) => c.name) ?? [])])
@@ -235,6 +236,12 @@ function DeckEditor({ deckId }: { deckId: string | undefined }) {
           )}
           {deck.overview && <GamePlan overview={deck.overview} />}
           <ExportLinks query={`/api/decks/${encodeURIComponent(deck.id)}/export?`} />
+          {commanders.length > 0 && (
+            <>
+              <h3>{t('decks.commander')}</h3>
+              <CardTable cards={commanders} images={images} />
+            </>
+          )}
           <h3>{t('decks.main')}</h3>
           <CardTable cards={main} images={images} />
           <Prices cards={deck.cards} images={images} />

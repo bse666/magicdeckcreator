@@ -17,7 +17,13 @@ from app.builder.build import Archetype
 from app.cards.models import Card
 from app.config import get_settings
 from app.db import get_session
-from app.decks.decklist import DecklistError, Entry, format_decklist, parse_decklist
+from app.decks.decklist import (
+    DecklistError,
+    Entry,
+    board_order,
+    format_decklist,
+    parse_decklist,
+)
 from app.decks.exports import FORMATS, ExportCard, file_name
 from app.decks.models import Deck
 from app.decks.service import (
@@ -49,7 +55,7 @@ MAX_ENTRIES = 250
 class CardEntry(BaseModel):
     name: str = Field(min_length=1, max_length=200)
     quantity: int = Field(ge=1, le=250)
-    board: Literal["main", "side"] = "main"
+    board: Literal["main", "side", "commander"] = "main"
 
 
 class DeckInput(BaseModel):
@@ -157,7 +163,7 @@ async def _deck_out(session: AsyncSession, deck: Deck) -> DeckOut:
     known = [
         (index.by_name[e.name], e.quantity)
         for e in entries
-        if e.board == "main" and e.name in index.by_name
+        if e.board != "side" and e.name in index.by_name
     ]
     archetype: Archetype | None = (
         deck.archetype if deck.archetype in ("aggro", "midrange", "control") else None  # type: ignore[assignment]
@@ -287,7 +293,7 @@ async def export_deck(
             mana_cost=cards[e.name].mana_cost if e.name in cards else None,
             type_line=cards[e.name].type_line if e.name in cards else None,
         )
-        for e in sorted(entries, key=lambda e: (e.board != "main", e.name))
+        for e in sorted(entries, key=board_order)
     ]
     return Response(
         content=export.render(deck.name, export_cards),

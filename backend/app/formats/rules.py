@@ -23,11 +23,15 @@ class FormatRules(BaseModel):
     official_url: str
     # Limited decks (drafts) may use any card; only the deck size is checked.
     limited: bool = False
+    # Commander decks: exactly min_main_deck cards including one or two
+    # commanders, singleton, all cards within the commanders' color identity.
+    commander: bool = False
 
 
 class FormatCatalog(BaseModel):
     rules_updated: str
     banned_list_url: str
+    tournament_rules_url: str
     formats: list[FormatRules]
 
 

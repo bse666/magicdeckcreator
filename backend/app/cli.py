@@ -15,7 +15,7 @@ import asyncio
 import logging
 from pathlib import Path
 
-from app.builder.build import build_decks
+from app.builder.build import build_commander_decks, build_decks
 from app.cards.importer import load_file, run_import
 from app.cards.scryfall import load_scryfall_file, run_scryfall_import
 from app.config import get_settings
@@ -187,12 +187,19 @@ async def _build_deck(tags: list[Tag], format_id: str, colors: str | None) -> No
     try:
         async with get_sessionmaker()() as session:
             index = await get_card_index(session)
-        chosen, decks = build_decks(
-            tags, themes, index.cards, format_id, rules, list(colors.upper()) if colors else None
-        )
+        wanted = list(colors.upper()) if colors else None
+        if rules.commander:
+            chosen, decks, leaders = build_commander_decks(
+                tags, themes, index.cards, format_id, rules, wanted
+            )
+            print("Commanders:", ", ".join(c.name for c in leaders))
+        else:
+            chosen, decks = build_decks(tags, themes, index.cards, format_id, rules, wanted)
         print(f"Tags {', '.join(f'{t.kind}:{t.value}' for t in tags)} -> colors {''.join(chosen)}")
         for deck in decks:
             print(f"\n== {deck.archetype} ({deck.card_count} cards) ==")
+            if deck.commander:
+                print(f"Commander: {deck.commander.card.name}")
             for pick in sorted(deck.picks, key=lambda p: (p.card.mana_value, p.card.name)):
                 fit = "theme" if pick.theme else ""
                 roles = ",".join(sorted(pick.functions))

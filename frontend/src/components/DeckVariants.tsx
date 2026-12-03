@@ -2,8 +2,10 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
 import { type BuildResult, type Tag, type Variant } from '../api'
+import { useCardImages } from '../cardImages'
 import { createDeck } from '../createDeck'
 import CardGroups from './CardGroups'
+import CardName from './CardName'
 import GamePlan, { Curve } from './GamePlan'
 
 function VariantView({ variant, tagLabel, format, tags }: Props & { variant: Variant }) {
@@ -12,6 +14,8 @@ function VariantView({ variant, tagLabel, format, tags }: Props & { variant: Var
   const [saving, setSaving] = useState(false)
   const [failed, setFailed] = useState(false)
   const stats = variant.stats
+  const commander = variant.cards.find((c) => c.board === 'commander')
+  const commanderImages = useCardImages(commander ? [commander.name] : [])
 
   async function save() {
     setSaving(true)
@@ -41,6 +45,15 @@ function VariantView({ variant, tagLabel, format, tags }: Props & { variant: Var
 
   return (
     <div className="variant">
+      {commander && (
+        <p className="commander">
+          {t('builder.commander')}:{' '}
+          <strong>
+            <CardName name={commander.name} images={commanderImages.get(commander.name)} />
+          </strong>{' '}
+          {commander.mana_cost}
+        </p>
+      )}
       <p>{t(`builder.descriptions.${variant.archetype}`)}</p>
       <ul className="stats">
         <li>
@@ -73,7 +86,11 @@ function VariantView({ variant, tagLabel, format, tags }: Props & { variant: Var
       {variant.validation && !variant.validation.legal && (
         <p className="not-legal">{t('builder.notLegal')}</p>
       )}
-      <CardGroups cards={variant.cards.map((c) => ({ ...c, highlight: c.theme.length > 0 }))} />
+      <CardGroups
+        cards={variant.cards
+          .filter((c) => c.board !== 'commander')
+          .map((c) => ({ ...c, highlight: c.theme.length > 0 }))}
+      />
       <p className="hint">{t('builder.themeHint')}</p>
       <button type="button" className="button" disabled={saving} onClick={() => void save()}>
         {t('builder.save')}
@@ -89,13 +106,40 @@ interface Props {
   tags: Tag[]
 }
 
-export default function DeckVariants({ result, ...props }: Props & { result: BuildResult }) {
+interface VariantsProps extends Props {
+  result: BuildResult
+  // Rebuild around another commander (commander format only).
+  onCommander?: (name: string) => void
+  busy?: boolean
+}
+
+export default function DeckVariants({ result, onCommander, busy, ...props }: VariantsProps) {
   const { t } = useTranslation()
   const [active, setActive] = useState(0)
   const variant = result.variants[Math.min(active, result.variants.length - 1)]
+  const others = result.commander_options.slice(1)
   return (
     <section className="variants" aria-labelledby="variants-heading">
       <h3 id="variants-heading">{t('builder.variantsHeading')}</h3>
+      {onCommander && others.length > 0 && (
+        <div className="commander-options">
+          <p>{t('builder.otherCommanders')}</p>
+          <ul className="chips">
+            {others.map((option) => (
+              <li key={option.name}>
+                <button
+                  type="button"
+                  disabled={busy}
+                  aria-label={t('builder.useCommander', { name: option.name })}
+                  onClick={() => onCommander(option.name)}
+                >
+                  {option.name}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
       <div role="tablist" className="tabs">
         {result.variants.map((v, i) => (
           <button

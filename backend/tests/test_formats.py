@@ -13,11 +13,15 @@ from app.main import create_app
 FIXTURE = Path(__file__).parent / "fixtures" / "AtomicCards.sample.json"
 
 
-def test_catalog_has_sixty_card_formats() -> None:
+def test_catalog_has_sixty_card_formats_and_commander() -> None:
     catalog = load_catalog()
     ids = [f.id for f in catalog.formats]
-    assert ids == ["standard", "pioneer", "modern", "legacy", "vintage", "pauper"]
-    assert all(f.min_main_deck == 60 and f.max_sideboard == 15 for f in catalog.formats)
+    assert ids == ["standard", "pioneer", "modern", "legacy", "vintage", "pauper", "commander"]
+    sixty = [f for f in catalog.formats if not f.commander]
+    assert all(f.min_main_deck == 60 and f.max_sideboard == 15 for f in sixty)
+    commander = catalog.formats[-1]
+    assert (commander.min_main_deck, commander.max_sideboard, commander.max_copies) == (100, 0, 1)
+    assert catalog.tournament_rules_url.startswith("https://magic.wizards.com/")
     assert next(f for f in catalog.formats if f.id == "pauper").rarity == "common"
 
 
