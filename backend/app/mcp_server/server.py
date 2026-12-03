@@ -23,7 +23,13 @@ from app.builder.api import build as build_decks_api
 from app.builder.build import Archetype
 from app.cards.api import CardSummary
 from app.cards.api import search_cards as search_cards_api
-from app.decks.decklist import DecklistError, Entry, format_decklist, parse_decklist
+from app.decks.decklist import (
+    DecklistError,
+    Entry,
+    board_order,
+    format_decklist,
+    parse_decklist,
+)
 from app.decks.exports import FORMATS, ExportCard
 from app.decks.service import load_cards, resolve_entries
 from app.decks.validation import Validation
@@ -142,7 +148,7 @@ def create_mcp_server(sessions: Callable[[], async_sessionmaker[AsyncSession]]) 
         cards = [
             (index.by_name[e.name], e.quantity)
             for e in resolved.entries
-            if e.board == "main" and e.name in index.by_name
+            if e.board != "side" and e.name in index.by_name
         ]
         known = [Tag(t.kind, t.value) for t in tags if t.kind != "theme" or t.value in themes]
         return Explanation(
@@ -175,7 +181,7 @@ def create_mcp_server(sessions: Callable[[], async_sessionmaker[AsyncSession]]) 
                 mana_cost=cards[e.name].mana_cost if e.name in cards else None,
                 type_line=cards[e.name].type_line if e.name in cards else None,
             )
-            for e in sorted(resolved.entries, key=lambda e: (e.board != "main", e.name))
+            for e in sorted(resolved.entries, key=board_order)
         ]
         return export.render(name, export_cards)
 

@@ -49,7 +49,7 @@ class DeckCard(Base):
     __tablename__ = "deck_cards"
     __table_args__ = (
         CheckConstraint("quantity > 0", name="ck_deck_cards_quantity_positive"),
-        CheckConstraint("board IN ('main', 'side')", name="ck_deck_cards_board"),
+        CheckConstraint("board IN ('main', 'side', 'commander')", name="ck_deck_cards_board"),
     )
 
     deck_id: Mapped[uuid.UUID] = mapped_column(

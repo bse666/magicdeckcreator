@@ -17,6 +17,7 @@ Session = Annotated[AsyncSession, Depends(get_session)]
 class FormatList(BaseModel):
     rules_updated: str
     banned_list_url: str
+    tournament_rules_url: str
     formats: list[FormatDetails]
 
 
@@ -26,6 +27,7 @@ async def list_formats(session: Session) -> FormatList:
     return FormatList(
         rules_updated=catalog.rules_updated,
         banned_list_url=catalog.banned_list_url,
+        tournament_rules_url=catalog.tournament_rules_url,
         formats=[await format_details(session, rules) for rules in catalog.formats],
     )
 

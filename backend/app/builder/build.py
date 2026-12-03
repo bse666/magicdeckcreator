@@ -1,4 +1,4 @@
-"""Build 60-card decks from theme matches.
+"""Build 60-card decks (or 100-card commander decks) from theme matches.
 
 The builder is rule-based and deterministic:
 
@@ -8,12 +8,16 @@ The builder is rule-based and deterministic:
    draw, ...), then the best remaining cards, all within a mana curve.
 3. Add lands: dual lands for multicolor decks, basic lands split by the
    colored mana symbols of the spells.
+
+Commander decks first pick a commander (the best theme match that can lead
+a deck, or the one asked for); its color identity limits the card pool, and
+every card is a single copy.
 """
 
 import math
 import re
 from collections.abc import Iterable, Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import Literal
 
 from app.builder.roles import Function, functions
@@ -85,6 +89,27 @@ PROFILES: dict[Archetype, Profile] = {
 }
 
 
+COMMANDER_LANDS: dict[Archetype, int] = {"aggro": 34, "midrange": 36, "control": 37}
+COMMANDER_OPTIONS = 8
+
+
+def commander_profile(archetype: Archetype) -> Profile:
+    """A 100-card singleton version of an archetype profile, with more ramp and card draw."""
+    base = PROFILES[archetype]
+    quotas: dict[Function, int] = {role: round(n * 1.6) for role, n in base.quotas.items()}
+    quotas["ramp"] = max(quotas.get("ramp", 0), 10)
+    quotas["draw"] = max(quotas.get("draw", 0), 8)
+    quotas["removal"] = max(quotas.get("removal", 0), 8)
+    bonus = {**base.bonus, "ramp": base.bonus.get("ramp", 0.0) + 1.0}
+    return replace(
+        base,
+        lands=COMMANDER_LANDS[archetype],
+        quotas=quotas,
+        max_creatures=round(base.max_creatures * 1.6),
+        bonus=bonus,
+    )
+
+
 @dataclass
 class Pick:
     card: IndexedCard
@@ -99,6 +124,7 @@ class BuiltDeck:
     colors: list[str]
     picks: list[Pick] = field(default_factory=list)
     basics: dict[str, int] = field(default_factory=dict)
+    commander: Pick | None = None
 
     @property
     def spell_count(self) -> int:
@@ -106,7 +132,8 @@ class BuiltDeck:
 
     @property
     def card_count(self) -> int:
-        return sum(p.quantity for p in self.picks) + sum(self.basics.values())
+        own = 1 if self.commander else 0
+        return own + sum(p.quantity for p in self.picks) + sum(self.basics.values())
 
 
 def is_land(card: IndexedCard) -> bool:
@@ -137,6 +164,44 @@ def choose_colors(ranked: Sequence[CardScore], limit: int = 60) -> list[str]:
     if len(ordered) > 1 and weight[ordered[1]] >= 0.35 * weight[first]:
         return sorted(ordered[:2], key=COLORS.index)
     return [first]
+
+
+def can_lead(card: IndexedCard, format_id: str) -> bool:
+    """Whether the card can be a commander (legal legendary creature or says so)."""
+    if card.legalities.get(format_id) != "Legal":
+        return False
+    front = card.type_line.split(" // ")[0]
+    return ("Legendary" in front and "Creature" in front) or "can be your commander" in card.text
+
+
+def choose_commanders(
+    ranked: Sequence[CardScore],
+    legal: Sequence[IndexedCard],
+    format_id: str,
+    colors: Sequence[str] | None = None,
+) -> list[IndexedCard]:
+    """Commanders that fit the tags best, best first (most popular ones if none match)."""
+
+    def fits(card: IndexedCard) -> bool:
+        return not colors or set(card.color_identity) == set(colors)
+
+    seen: set[str] = set()
+    found: list[IndexedCard] = []
+    scored = sorted(
+        (s for s in ranked if can_lead(s.card, format_id) and fits(s.card)),
+        key=lambda s: (-(s.score + popularity(s.card)), s.card.name),
+    )
+    popular = sorted(
+        (c for c in legal if can_lead(c, format_id) and fits(c)),
+        key=lambda c: (c.edhrec_rank if c.edhrec_rank is not None else 10**9, c.name),
+    )
+    for card in [s.card for s in scored] + popular:
+        if card.name not in seen and buildable(card):
+            seen.add(card.name)
+            found.append(card)
+        if len(found) >= COMMANDER_OPTIONS:
+            break
+    return found
 
 
 def only_payoff(theme: CardScore) -> bool:
@@ -181,12 +246,14 @@ class _Filler:
         format_id: str,
         candidates: list[tuple[IndexedCard, frozenset[Function], CardScore | None]],
         top_score: float,
+        profile: Profile | None = None,
+        slots: int | None = None,
     ) -> None:
         self.archetype = archetype
-        self.profile = PROFILES[archetype]
+        self.profile = profile or PROFILES[archetype]
         self.rules = rules
         self.format_id = format_id
-        self.slots = rules.min_main_deck - self.profile.lands
+        self.slots = slots if slots is not None else rules.min_main_deck - self.profile.lands
         self.picks: dict[str, Pick] = {}
         self.top_score = top_score or 1.0
         self.candidates = sorted(
@@ -293,9 +360,23 @@ def _lands(
     colors = deck.colors
     duals: list[IndexedCard] = []
     if len(colors) > 1:
-        fitting = [
-            land for land in lands if set(land.color_identity) == set(colors) and not is_basic(land)
-        ]
+        if rules.commander:
+            # Every land that makes two or more of the commander's colors, plus Command Tower.
+            fitting = [
+                land
+                for land in lands
+                if not is_basic(land)
+                and (
+                    (len(land.color_identity) > 1 and set(land.color_identity) <= set(colors))
+                    or land.name == "Command Tower"
+                )
+            ]
+        else:
+            fitting = [
+                land
+                for land in lands
+                if set(land.color_identity) == set(colors) and not is_basic(land)
+            ]
         tapped_ok = deck.archetype != "aggro"
         fitting.sort(
             key=lambda land: (
@@ -304,7 +385,7 @@ def _lands(
                 land.name,
             )
         )
-        duals = fitting[: len(colors)]
+        duals = fitting[: min(4 * len(colors), 14) if rules.commander else len(colors)]
     remaining = total
     for land in duals:
         quantity = min(rules.max_copies, remaining - 2 * len(colors))
@@ -312,7 +393,7 @@ def _lands(
             break
         deck.picks.append(Pick(land, quantity, frozenset(), None))
         remaining -= quantity
-    pips = _pips(deck.picks, colors)
+    pips = _pips([*deck.picks, *([deck.commander] if deck.commander else [])], colors)
     weights = {c: pips.get(c, 0.0) + 1.0 for c in colors}
     shares = {c: remaining * weights[c] / sum(weights.values()) for c in colors}
     basics = {c: math.floor(shares[c]) for c in colors}
@@ -329,16 +410,27 @@ def build_deck(
     pool: Sequence[IndexedCard],
     format_id: str,
     rules: FormatRules,
+    commander: IndexedCard | None = None,
 ) -> BuiltDeck:
     """Build one deck from the theme ranking and the color-filtered card pool."""
     theme_by_name = {s.card.name: s for s in ranked}
-    spells = [c for c in pool if not is_land(c) and not is_basic(c)]
+    spells = [
+        c
+        for c in pool
+        if not is_land(c) and not is_basic(c) and (commander is None or c.name != commander.name)
+    ]
     lands = [c for c in pool if is_land(c)]
     candidates = [(c, functions(c), theme_by_name.get(c.name)) for c in spells]
     top_score = max((s.score for s in ranked), default=1.0)
-    filler = _Filler(archetype, rules, format_id, candidates, top_score)
+    size = rules.min_main_deck - (1 if commander else 0)
+    profile = commander_profile(archetype) if commander else PROFILES[archetype]
+    filler = _Filler(
+        archetype, rules, format_id, candidates, top_score, profile, size - profile.lands
+    )
     deck = BuiltDeck(archetype=archetype, colors=list(colors), picks=filler.fill())
-    _lands(deck, lands, rules, rules.min_main_deck - deck.spell_count)
+    if commander:
+        deck.commander = Pick(commander, 1, functions(commander), theme_by_name.get(commander.name))
+    _lands(deck, lands, rules, size - deck.spell_count)
     return deck
 
 
@@ -350,13 +442,19 @@ def build_decks(
     rules: FormatRules,
     colors: Sequence[str] | None = None,
     archetypes: Sequence[Archetype] = ARCHETYPES,
+    commander: IndexedCard | None = None,
 ) -> tuple[list[str], list[BuiltDeck]]:
     legal = [
         c for c in cards if c.legalities.get(format_id) in ("Legal", "Restricted") and buildable(c)
     ]
     ranked_all = rank_cards(legal, tags, themes)
-    chosen = sorted(colors, key=COLORS.index) if colors else choose_colors(ranked_all)
+    if commander is not None:
+        chosen = sorted(commander.color_identity, key=COLORS.index)
+    elif colors:
+        chosen = sorted(colors, key=COLORS.index)
+    else:
+        chosen = choose_colors(ranked_all)
     pool = [c for c in legal if set(c.color_identity) <= set(chosen)]
     ranked = [s for s in ranked_all if set(s.card.color_identity) <= set(chosen)]
-    decks = [build_deck(a, chosen, ranked, pool, format_id, rules) for a in archetypes]
+    decks = [build_deck(a, chosen, ranked, pool, format_id, rules, commander) for a in archetypes]
     return chosen, decks

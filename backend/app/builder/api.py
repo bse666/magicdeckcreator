@@ -35,7 +35,7 @@ class BuildRequest(BaseModel):
 class BuiltCard(BaseModel):
     name: str
     quantity: int
-    board: Literal["main", "side"] = "main"
+    board: Literal["main", "side", "commander"] = "main"
     mana_cost: str | None
     mana_value: float
     type_line: str

@@ -40,6 +40,15 @@ def _main(cards: list[ExportCard]) -> list[ExportCard]:
     return [c for c in cards if c.board == "main"]
 
 
+def _commander(cards: list[ExportCard]) -> list[ExportCard]:
+    return [c for c in cards if c.board == "commander"]
+
+
+def _deck(cards: list[ExportCard]) -> list[ExportCard]:
+    """Main deck with the commanders first, for clients without a commander zone."""
+    return _commander(cards) + _main(cards)
+
+
 def _side(cards: list[ExportCard]) -> list[ExportCard]:
     return [c for c in cards if c.board == "side"]
 
@@ -49,21 +58,23 @@ def _lines(cards: list[ExportCard], template: str = "{q} {n}") -> list[str]:
 
 
 def render_text(_: str, cards: list[ExportCard]) -> str:
-    lines = _lines(_main(cards))
+    commander = _lines(_commander(cards))
+    lines = (["Commander", *commander, "", "Deck"] if commander else []) + _lines(_main(cards))
     if _side(cards):
         lines += ["", "Sideboard", *_lines(_side(cards))]
     return "\n".join(lines) + "\n"
 
 
 def render_arena(_: str, cards: list[ExportCard]) -> str:
-    lines = ["Deck", *_lines(_main(cards))]
+    commander = _lines(_commander(cards))
+    lines = (["Commander", *commander, ""] if commander else []) + ["Deck", *_lines(_main(cards))]
     if _side(cards):
         lines += ["", "Sideboard", *_lines(_side(cards))]
     return "\n".join(lines) + "\n"
 
 
 def render_dec(name: str, cards: list[ExportCard]) -> str:
-    lines = [f"// {name}", *_lines(_main(cards)), *_lines(_side(cards), "SB: {q} {n}")]
+    lines = [f"// {name}", *_lines(_deck(cards)), *_lines(_side(cards), "SB: {q} {n}")]
     return "\n".join(lines) + "\n"
 
 
@@ -77,14 +88,15 @@ def render_cockatrice(name: str, cards: list[ExportCard]) -> str:
     return (
         '<?xml version="1.0" encoding="UTF-8"?>\n<cockatrice_deck version="1">'
         f"\n  <deckname>{escape(name)}</deckname>\n  <comments></comments>"
-        f"{zone('main', _main(cards))}{zone('side', _side(cards))}\n</cockatrice_deck>\n"
+        f"{zone('main', _deck(cards))}{zone('side', _side(cards))}\n</cockatrice_deck>\n"
     )
 
 
 def render_mtgo(_: str, cards: list[ExportCard]) -> str:
+    # MTGO expects the commander in the sideboard.
     rows = "".join(
         f'\n  <Cards CatID="0" Quantity="{c.quantity}" '
-        f'Sideboard="{"true" if c.board == "side" else "false"}" '
+        f'Sideboard="{"false" if c.board == "main" else "true"}" '
         f'Name={quoteattr(c.client_name)} Annotation="0" />'
         for c in cards
     )
@@ -107,14 +119,18 @@ def render_csv(_: str, cards: list[ExportCard]) -> str:
 
 
 def render_moxfield(_: str, cards: list[ExportCard]) -> str:
-    lines = _lines(_main(cards))
+    lines = _lines(_deck(cards))
     if _side(cards):
         lines += ["", "SIDEBOARD:", *_lines(_side(cards))]
     return "\n".join(lines) + "\n"
 
 
 def render_archidekt(_: str, cards: list[ExportCard]) -> str:
-    lines = _lines(_main(cards), "{q}x {n}") + _lines(_side(cards), "{q}x {n} [Sideboard]")
+    lines = (
+        _lines(_commander(cards), "{q}x {n} [Commander{{top}}]")
+        + _lines(_main(cards), "{q}x {n}")
+        + _lines(_side(cards), "{q}x {n} [Sideboard]")
+    )
     return "\n".join(lines) + "\n"
 
 
