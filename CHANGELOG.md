@@ -6,6 +6,17 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.17.0] - 2026-12-03
+
+### Added
+- Test the deck, on deck pages and for built decks:
+  - Draw a sample hand, take a mulligan or draw more cards.
+  - Play 1000 goldfish games, which are games without an opponent. Each turn
+    plays one land, then the most expensive spells the lands can pay for.
+    They show how often opening hands are keepable, and for turns 1 to 8 how
+    often the land drop was made, the lands in play, the mana used and the
+    spells cast.
+
 ## [0.16.0] - 2026-12-03
 
 ### Added

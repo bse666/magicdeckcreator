@@ -392,5 +392,23 @@
     "none": "Keine ähnlichen Karten gefunden.",
     "edited": "Du hast Karten getauscht: Statistik und Spielplan zeigen noch den ursprünglichen Bau. Das gespeicherte Deck wird neu geprüft.",
     "swapped": "{{old}} gegen {{card}} getauscht."
+  },
+  "playtest": {
+    "heading": "Deck testen",
+    "draw": "Testhand ziehen",
+    "mulligan": "Mulligan auf {{count}}",
+    "drawCard": "Karte ziehen",
+    "handInfo": "{{count}} Karten, {{lands}} Länder.",
+    "bottom_one": "Nach dem Mulligan {{count}} Karte unter die Bibliothek legen.",
+    "bottom_other": "Nach dem Mulligan {{count}} Karten unter die Bibliothek legen.",
+    "goldfish": "{{count}} Testspiele spielen",
+    "goldfishHint": "Testspiele ohne Gegner: ein Land pro Zug, dann die teuersten bezahlbaren Zauber (Farben werden ignoriert). Als Startspieler, ohne Mulligan.",
+    "keepRate": "Behaltbare Starthände (2–5 Länder): {{value}}.",
+    "landsInHand": "Durchschnittlich Länder auf der Starthand: {{value}}.",
+    "turn": "Zug",
+    "onCurve": "Landabwurf geschafft",
+    "lands": "Länder",
+    "manaUsed": "Mana genutzt",
+    "spells": "Gewirkte Zauber"
   }
 }

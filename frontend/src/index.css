@@ -149,3 +149,11 @@ tr.theme-card td:nth-child(2) { font-weight: 600; color: #7a4fd6; }
 .swap-options button { background: none; border: none; padding: 0; color: inherit; text-decoration: underline; cursor: pointer; }
 table.cards td.actions { width: 4.5rem; text-align: right; }
 .commander-options .chips button { cursor: pointer; }
+
+/* Sample hand and goldfish games */
+.hand { display: flex; flex-wrap: wrap; gap: 0.4rem; padding: 0; list-style: none; }
+.hand img { display: block; width: 146px; height: auto; border-radius: 6px; }
+.hand-card-text { display: flex; align-items: center; justify-content: center; width: 146px; height: 204px; padding: 0.5rem; text-align: center; border: 1px solid #8886; border-radius: 6px; }
+.goldfish-table { border-collapse: collapse; }
+.goldfish-table th, .goldfish-table td { padding: 0.15rem 0.75rem 0.15rem 0; text-align: right; }
+.goldfish-table th:first-child, .goldfish-table td:first-child { text-align: left; }

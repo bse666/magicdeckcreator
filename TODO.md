@@ -56,7 +56,7 @@
 - [x] Commander and tournament rules
 - [x] Swap or reroll single cards
 - [ ] Collection import
-- [ ] Sample hand and goldfish simulation
+- [x] Sample hand and goldfish simulation
 - [ ] EDHREC / MTGGoldfish data
 - [ ] Share links
 - [x] Persistent card image cache (Docker volume)

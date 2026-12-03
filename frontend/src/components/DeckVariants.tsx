@@ -7,6 +7,7 @@ import { createDeck } from '../createDeck'
 import CardGroups from './CardGroups'
 import CardName from './CardName'
 import GamePlan, { Curve } from './GamePlan'
+import Playtest from './Playtest'
 import SwapCard from './SwapCard'
 
 function VariantView({ variant, tagLabel, format, tags }: Props & { variant: Variant }) {
@@ -117,6 +118,7 @@ function VariantView({ variant, tagLabel, format, tags }: Props & { variant: Var
         }
       />
       <p className="hint">{t('builder.themeHint')}</p>
+      <Playtest entries={cards.filter((c) => c.board === 'main')} />
       <button type="button" className="button" disabled={saving} onClick={() => void save()}>
         {t('builder.save')}
       </button>
