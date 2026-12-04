@@ -176,3 +176,18 @@ table.cards td.actions { width: 4.5rem; text-align: right; }
 .budget-choice { display: block; margin: 0.5rem 0; }
 .over-budget { color: #d9534f; }
 .opening { margin: 0.4rem 0; }
+
+/* Mana symbols (public/mana, built from the Mana font's glyphs) */
+.mana-symbol {
+  width: 1.15em;
+  height: 1.15em;
+  vertical-align: -0.2em;
+  margin: 0 0.04em;
+}
+.mana-cost {
+  white-space: nowrap;
+}
+.color .mana-symbol,
+.mana-source .mana-symbol {
+  margin-right: 0.25em;
+}

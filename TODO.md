@@ -72,3 +72,4 @@
 - [x] Budget mode: EUR price limit for built decks, cheaper alternatives
 - [x] Opening hand simulation (playable hands, with reasons)
 - [x] Back navigation on every page; hoverable commander choices
+- [x] Colored mana symbols (SVG) in card lists, costs and texts

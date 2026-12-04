@@ -6,6 +6,19 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.25.0] - 2026-12-04
+
+### Added
+- Colored mana symbols instead of `{B}`-style text: mana costs in card lists,
+  the deck page, the theme finder, swap suggestions, commanders, drafts and
+  the game plan text from Claude show symbols for colors, generic numbers,
+  X, hybrid, Phyrexian, snow, tap/untap and more. Color names (color filter,
+  deck colors, mana check, Jumpstart packs, theme hints) get their symbol
+  too. Every symbol has a spoken name for screen readers and a tooltip.
+  Text exports stay plain text.
+- Symbols are bundled SVGs built from the Mana font by Andrew Gioia
+  (SIL OFL 1.1); see NOTICE.md.
+
 ## [0.24.0] - 2026-12-03
 
 ### Added

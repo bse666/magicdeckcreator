@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useCardImages } from '../cardImages'
 import CardName from './CardName'
+import { ManaCost } from './ManaSymbols'
 
 const GROUPS = ['creature', 'spell', 'other', 'land'] as const
 type Group = (typeof GROUPS)[number]
@@ -50,7 +51,9 @@ export default function CardGroups<T extends GroupedCard>({
                     <td>
                       <CardName name={card.name} images={images.get(card.name)} />
                     </td>
-                    <td>{card.mana_cost}</td>
+                    <td>
+                      <ManaCost cost={card.mana_cost} />
+                    </td>
                     {actions && <td className="actions">{actions(card)}</td>}
                   </tr>
                 ))}

@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { type Tag, type TagMatch, sendJson } from '../api'
 import { euro } from '../money'
+import { ManaCost } from './ManaSymbols'
 
 export interface Alternative {
   name: string
@@ -117,7 +118,7 @@ export default function SwapCard({
                 {option.name}
               </button>{' '}
               <span className="hint">
-                {option.mana_cost} {option.type_line}
+                <ManaCost cost={option.mana_cost} /> {option.type_line}
                 {option.price_eur != null && ` · ${euro(option.price_eur, i18n.language)}`}
               </span>
             </li>
