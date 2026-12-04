@@ -49,7 +49,7 @@
   },
   "footer": {
     "fanContent": "MagicDeckCreator is unofficial Fan Content permitted under the Fan Content Policy. Not approved/endorsed by Wizards. Portions of the materials used are property of Wizards of the Coast. ©Wizards of the Coast LLC.",
-    "sources": "Card data by MTGJSON. Card images and prices by Scryfall."
+    "sources": "Card data by MTGJSON. Card images and prices by Scryfall. Mana symbols based on the Mana font by Andrew Gioia (SIL OFL 1.1)."
   },
   "decks": {
     "myDecks": "My decks",
@@ -644,5 +644,29 @@
     "over": "Price {{price}}, over the budget of {{limit}}.",
     "priciest": "Most expensive: {{cards}}.",
     "swapHint": "Budget mode: the ⇄ button next to a card suggests cheaper cards for the same job."
+  },
+  "symbols": {
+    "colors": {
+      "W": "white mana",
+      "U": "blue mana",
+      "B": "black mana",
+      "R": "red mana",
+      "G": "green mana",
+      "C": "colorless mana"
+    },
+    "generic": "{{count}} generic mana",
+    "variable": "{{name}} generic mana",
+    "hybrid": "{{a}} or {{b}}",
+    "twobrid": "two generic mana or {{color}}",
+    "phyrexian": "{{color}} (Phyrexian: or 2 life)",
+    "phyrexianHybrid": "{{a}} or {{b}} (Phyrexian: or 2 life)",
+    "special": {
+      "S": "snow mana",
+      "T": "tap",
+      "Q": "untap",
+      "E": "energy",
+      "half": "half a generic mana",
+      "infinity": "infinite generic mana"
+    }
   }
 }

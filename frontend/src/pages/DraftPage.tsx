@@ -7,6 +7,7 @@ import CardImage from '../components/CardImage'
 import { useCardZoom } from '../cardZoom'
 import CardName from '../components/CardName'
 import { createDeck } from '../createDeck'
+import { ManaCost } from '../components/ManaSymbols'
 
 const COLORS = ['W', 'U', 'B', 'R', 'G'] as const
 const BASICS: Record<string, string> = {
@@ -89,7 +90,9 @@ function Pool({ cards }: { cards: DraftCard[] }) {
           <li key={card.name}>
             {count > 1 && `${count} `}
             <CardName name={card.name} images={images.get(card.name)} />{' '}
-            <span className="hint">{card.mana_cost}</span>
+            <span className="hint">
+              <ManaCost cost={card.mana_cost} />
+            </span>
           </li>
         ))}
       </ul>
@@ -213,7 +216,9 @@ function PackCard({
           fallback={
             <span className="draft-card-text">
               <strong>{card.name}</strong>
-              <span>{card.mana_cost}</span>
+              <span>
+                <ManaCost cost={card.mana_cost} />
+              </span>
               <span>{card.type_line}</span>
             </span>
           }
@@ -426,7 +431,9 @@ function DeckBuilder({ draft }: { draft: Draft }) {
               <td>
                 <CardName name={card.name} images={images.get(card.name)} />
               </td>
-              <td>{card.mana_cost}</td>
+              <td>
+                <ManaCost cost={card.mana_cost} />
+              </td>
               <td>
                 <button
                   type="button"

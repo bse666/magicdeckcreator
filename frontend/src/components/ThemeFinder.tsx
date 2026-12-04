@@ -21,6 +21,7 @@ import { useFloating } from '../floating'
 import { useTagDescription } from '../tagHint'
 import { useMyCollections } from '../useMyCollections'
 import DeckVariants from './DeckVariants'
+import { ManaCost, ManaSymbol } from './ManaSymbols'
 
 const COLORS = ['W', 'U', 'B', 'R', 'G'] as const
 const MAX_TAGS = 5
@@ -460,6 +461,7 @@ export default function ThemeFinder({ format }: Props) {
               checked={colors.includes(color)}
               onChange={() => toggleColor(color)}
             />
+            <ManaSymbol symbol={color} decorative />
             {t(`themes.colorNames.${color}`)}
           </label>
         ))}
@@ -556,7 +558,9 @@ export default function ThemeFinder({ format }: Props) {
                   <td>
                     <CardName name={card.name} images={images.get(card.name)} />
                   </td>
-                  <td>{card.mana_cost}</td>
+                  <td>
+                    <ManaCost cost={card.mana_cost} />
+                  </td>
                   <td>{card.type_line}</td>
                   <td>
                     {card.matches.map((m) => (

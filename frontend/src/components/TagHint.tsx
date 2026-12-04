@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { type Tag } from '../api'
 import { useFloating } from '../floating'
 import { useTagDescription, useTagInfo } from '../tagHint'
+import { ColorSymbols } from './ManaSymbols'
 
 /** What a theme, card type or keyword is, for the floating box. */
 export function TagHintContent({ tag, label }: { tag: Tag; label: string }) {
@@ -22,7 +23,8 @@ export function TagHintContent({ tag, label }: { tag: Tag; label: string }) {
       {kindLine && <span className="hint">{kindLine}</span>}
       {info && info.card_count > 0 && (
         <span className="hint">
-          {colors ? t('themes.hint.colors', { colors }) : t('themes.hint.colorless')}
+          {colors ? t('themes.hint.colors', { colors }) : t('themes.hint.colorless')}{' '}
+          <ColorSymbols colors={info.colors} />
         </span>
       )}
       {info && info.examples.length > 0 && (

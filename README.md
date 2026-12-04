@@ -186,6 +186,11 @@ This project is developed with the help of
 [Claude Code](https://claude.com/claude-code) by Anthropic. Commits it
 contributed to carry a `Co-Authored-By: Claude` trailer.
 
+The mana symbols are built from the glyphs of the
+[Mana font](https://mana.andrewgioia.com) by Andrew Gioia (SIL Open Font
+License 1.1); card data comes from MTGJSON and card images from Scryfall.
+See [NOTICE.md](NOTICE.md) for all notices.
+
 ## License
 
 The code is licensed under the [MIT License](LICENSE). Card data, images

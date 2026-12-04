@@ -11,6 +11,7 @@ import CardName from './CardName'
 import GamePlan, { Curve } from './GamePlan'
 import Playtest from './Playtest'
 import SwapCard from './SwapCard'
+import { ColorSymbols, ManaCost } from './ManaSymbols'
 
 function VariantView({
   variant,
@@ -64,7 +65,7 @@ function VariantView({
           <strong>
             <CardName name={commander.name} images={commanderImages.get(commander.name)} />
           </strong>{' '}
-          {commander.mana_cost}
+          <ManaCost cost={commander.mana_cost} />
         </p>
       )}
       <p>{t(`builder.descriptions.${variant.archetype}`)}</p>
@@ -72,7 +73,8 @@ function VariantView({
         <li>
           {t('builder.colors', {
             colors: variant.colors.map((c) => t(`themes.colorNames.${c}`)).join(', '),
-          })}
+          })}{' '}
+          <ColorSymbols colors={variant.colors} />
         </li>
         <li>
           {t('builder.counts', {

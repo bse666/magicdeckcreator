@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { type Overview, type PlanText, type Tag, errorCode, sendJson } from '../api'
 import { assistantLanguage, useAssistantEnabled } from '../assistant'
 import ManaCheck from './ManaCheck'
+import { ManaText } from './ManaSymbols'
 
 export function Curve({ curve }: { curve: Record<string, number> }) {
   const { t } = useTranslation()
@@ -52,7 +53,9 @@ function ClaudePlan({ overview }: { overview: Overview }) {
       {state.paragraphs ? (
         <>
           {state.paragraphs.map((paragraph, i) => (
-            <p key={i}>{paragraph}</p>
+            <p key={i}>
+              <ManaText text={paragraph} />
+            </p>
           ))}
           <p className="hint">{t('assistant.generated')}</p>
         </>

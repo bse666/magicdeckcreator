@@ -13,6 +13,7 @@ import {
 import CardGroups from '../components/CardGroups'
 import ExportLinks from '../components/ExportLinks'
 import GamePlan from '../components/GamePlan'
+import { ColorSymbols } from '../components/ManaSymbols'
 
 const MAX_PACKS = 3
 const MAX_PLAYERS = 16
@@ -25,6 +26,7 @@ function Colors({ colors }: { colors: string[] }) {
   const { t } = useTranslation()
   return (
     <span className="hint">
+      <ColorSymbols colors={colors} />{' '}
       {colors.map((c) => t(`themes.colorNames.${c}`)).join(', ') || t('jumpstart.colorless')}
     </span>
   )

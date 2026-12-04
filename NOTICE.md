@@ -29,6 +29,13 @@ This project is not produced by or endorsed by Scryfall. Following the
 Card data is provided by [MTGJSON](https://mtgjson.com).
 This project is not produced by or endorsed by MTGJSON.
 
+## Mana symbols
+
+The colored mana symbols (`frontend/public/mana/`) are built from the glyphs of
+the [Mana font](https://mana.andrewgioia.com) by Andrew Gioia, licensed under
+the [SIL Open Font License 1.1](frontend/public/mana/LICENSE.txt). The mana and
+tap symbols themselves are property of Wizards of the Coast (see above).
+
 ## Other sources
 
 MagicDeckCreator does not fetch or copy data from EDHREC, MTGGoldfish or other

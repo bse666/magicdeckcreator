@@ -632,5 +632,29 @@
     "over": "Preis {{price}}, über dem Budget von {{limit}}.",
     "priciest": "Am teuersten: {{cards}}.",
     "swapHint": "Budget-Modus: Der ⇄-Knopf neben einer Karte schlägt günstigere Karten für dieselbe Aufgabe vor."
+  },
+  "symbols": {
+    "colors": {
+      "W": "weißes Mana",
+      "U": "blaues Mana",
+      "B": "schwarzes Mana",
+      "R": "rotes Mana",
+      "G": "grünes Mana",
+      "C": "farbloses Mana"
+    },
+    "generic": "{{count}} generisches Mana",
+    "variable": "{{name}} generisches Mana",
+    "hybrid": "{{a}} oder {{b}}",
+    "twobrid": "zwei generische Mana oder {{color}}",
+    "phyrexian": "{{color}} (phyrexianisch: oder 2 Lebenspunkte)",
+    "phyrexianHybrid": "{{a}} oder {{b}} (phyrexianisch: oder 2 Lebenspunkte)",
+    "special": {
+      "S": "Schnee-Mana",
+      "T": "tappen",
+      "Q": "enttappen",
+      "E": "Energie",
+      "half": "ein halbes generisches Mana",
+      "infinity": "unendlich viel generisches Mana"
+    }
   }
 }

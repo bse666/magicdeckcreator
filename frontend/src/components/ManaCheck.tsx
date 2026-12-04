@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { type ManaCheck as Check, type ManaIssue } from '../api'
+import { ManaSymbol } from './ManaSymbols'
 
 const COLORS = 'WUBRG'
 
@@ -41,15 +42,17 @@ export default function ManaCheck({ check }: { check: Check }) {
       <p>
         {t('mana.lands', { count: check.lands, recommended: check.recommended_lands })}
         {colors.length > 0 && ' · '}
-        {colors
-          .map((c) =>
-            t('mana.sources', {
+        {colors.map((c, i) => (
+          <span key={c} className="mana-source">
+            {i > 0 && ' · '}
+            <ManaSymbol symbol={c} decorative />
+            {t('mana.sources', {
               color: t(`themes.colorNames.${c}`),
               have: check.sources[c] ?? 0,
               need: check.required_sources[c] ?? 0,
-            }),
-          )
-          .join(' · ')}
+            })}
+          </span>
+        ))}
       </p>
       {check.issues.length === 0 ? (
         <p className="hint">{t('mana.ok')}</p>

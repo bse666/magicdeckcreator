@@ -21,6 +21,7 @@ import Playtest from '../components/Playtest'
 import SwapCard from '../components/SwapCard'
 import { createDeck } from '../createDeck'
 import { forgetDeck, rememberDeck, tokenFor, tokenFromHash } from '../myDecks'
+import { ManaCost } from '../components/ManaSymbols'
 
 const EMPTY: DeckInput = {
   name: '',
@@ -80,7 +81,9 @@ function CardTable({
             <td>
               <CardName name={card.name} images={images.get(card.name)} />
             </td>
-            <td>{card.mana_cost}</td>
+            <td>
+              <ManaCost cost={card.mana_cost} />
+            </td>
             <td className="hint">{card.type_line}</td>
             {actions && <td className="actions">{actions(card)}</td>}
           </tr>
