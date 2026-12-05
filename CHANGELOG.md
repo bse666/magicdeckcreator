@@ -6,6 +6,15 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.25.1] - 2026-12-05
+
+### Security
+- Runtime image ships OpenSSL 3.5.10 (Debian security update for
+  CVE-2026-107494 and CVE-2026-124709).
+- The security scan now builds the image without the build cache, and
+  releases always rebuild the runtime stage, so a cached `apt-get upgrade`
+  layer can no longer hide new Debian security fixes.
+
 ## [0.25.0] - 2026-12-04
 
 ### Added
