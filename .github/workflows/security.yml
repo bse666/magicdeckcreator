@@ -51,7 +51,10 @@ jobs:
           context: .
           load: true
           tags: magicdeckcreator:scan
-          cache-from: type=gha
+          # Build from scratch: a cached "apt-get upgrade" layer would hide
+          # Debian security fixes released since the cache was written.
+          no-cache: true
+          pull: true
       - uses: aquasecurity/trivy-action@v0.36.0
         with:
           image-ref: magicdeckcreator:scan

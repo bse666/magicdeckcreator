@@ -63,6 +63,10 @@ jobs:
           labels: ${{ steps.meta.outputs.labels }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
+          # Always rebuild the runtime stage so published images get the
+          # current Debian security updates instead of a cached apt layer.
+          no-cache-filters: runtime
+          pull: true
 
       - name: Start the published image with docker compose
         env:
