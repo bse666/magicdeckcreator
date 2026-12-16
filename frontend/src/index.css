@@ -151,9 +151,10 @@ tr.theme-card td:nth-child(2) { font-weight: 600; color: #7a4fd6; }
 .swap { position: relative; white-space: nowrap; }
 .swap button.icon { padding: 0 0.3rem; margin-left: 0.15rem; font-size: 0.85rem; background: none; border: 1px solid transparent; cursor: pointer; }
 .swap button.icon:hover, .swap button.icon:focus-visible { border-color: currentColor; border-radius: 0.25rem; }
-.swap-options { position: absolute; right: 0; z-index: 5; min-width: 16rem; margin: 0.25rem 0 0; padding: 0.4rem 0.6rem; list-style: none; background: Canvas; color: CanvasText; border: 1px solid #8884; border-radius: 0.4rem; box-shadow: 0 4px 12px #0003; white-space: normal; }
-.swap-options li { margin: 0.2rem 0; }
-.swap-options button { background: none; border: none; padding: 0; color: inherit; text-decoration: underline; cursor: pointer; }
+.swap-options { position: fixed; z-index: 40; width: max-content; max-width: min(28rem, calc(100vw - 16px)); max-height: min(24rem, calc(100vh - 16px)); overflow-y: auto; margin: 0; padding: 0.4rem 0.6rem; list-style: none; background: Canvas; color: CanvasText; border: 1px solid #8884; border-radius: 0.4rem; box-shadow: 0 4px 12px #0003; white-space: normal; text-align: left; font-size: 0.9rem; }
+.swap-options li { margin: 0.3rem 0; }
+.swap-options li .hint { display: block; font-size: 0.8rem; }
+.swap-options button { background: none; border: none; padding: 0; color: inherit; font: inherit; font-weight: 600; text-align: left; text-decoration: underline; cursor: pointer; }
 table.cards td.actions { width: 4.5rem; text-align: right; }
 .commander-options .chips button { cursor: pointer; }
 
