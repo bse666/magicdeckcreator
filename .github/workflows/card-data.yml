@@ -24,7 +24,8 @@ jobs:
     runs-on: ubuntu-latest
     services:
       postgres:
-        image: postgres:19-alpine
+        # Docker Hub's postgres image via Google's mirror (avoids Docker Hub rate limits).
+        image: mirror.gcr.io/library/postgres:19-alpine
         env:
           POSTGRES_USER: mdc
           POSTGRES_PASSWORD: mdc
