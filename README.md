@@ -167,7 +167,8 @@ cd frontend
 pnpm install
 pnpm dev   # proxies /api to http://localhost:8000
 pnpm test
-# Layout checks in a phone-sized browser (390 px and 320 px) with a mocked API:
+# Browser checks with a mocked API: phone layout (390 px and 320 px) and
+# form field contrast in light and dark mode:
 pnpm build
 pnpm exec playwright install chromium
 pnpm test:e2e

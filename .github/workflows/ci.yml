@@ -14,7 +14,8 @@ jobs:
     runs-on: ubuntu-latest
     services:
       postgres:
-        image: postgres:19-alpine
+        # Docker Hub's postgres image via Google's mirror (avoids Docker Hub rate limits).
+        image: mirror.gcr.io/library/postgres:19-alpine
         env:
           POSTGRES_USER: mdc
           POSTGRES_PASSWORD: mdc
@@ -70,6 +71,13 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: docker/setup-buildx-action@v4
+        with:
+          # Docker Hub rate-limits shared runners (429); pull BuildKit and the
+          # Docker Hub base images through Google's public pull-through mirror.
+          driver-opts: image=mirror.gcr.io/moby/buildkit:buildx-stable-1
+          buildkitd-config-inline: |
+            [registry."docker.io"]
+              mirrors = ["mirror.gcr.io"]
       - uses: docker/build-push-action@v7
         with:
           context: .
@@ -78,6 +86,13 @@ jobs:
           tags: ghcr.io/bse666/magicdeckcreator:ci
           cache-from: type=gha
           cache-to: type=gha,mode=max
+      - name: Pull Docker Hub images of the stack through mirror.gcr.io
+        run: |
+          for image in $(docker compose config --images | grep -v '^ghcr.io/'); do
+            case "$image" in */*) ref="$image" ;; *) ref="library/$image" ;; esac
+            docker pull "mirror.gcr.io/$ref"
+            docker tag "mirror.gcr.io/$ref" "$image"
+          done
       - name: Start the stack with docker compose
         run: |
           docker compose up -d --no-build --wait --wait-timeout 120
