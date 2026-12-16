@@ -80,3 +80,4 @@
 - [x] Decks remember their collection; unowned cards marked in the deck
 - [x] Mobile layout for the rest of the app (builder, draft, collection pages)
 - [x] Rarity-colored frames, badges and legend for draft cards
+- [x] Readable form fields in dark mode (WCAG AA contrast in both themes)
