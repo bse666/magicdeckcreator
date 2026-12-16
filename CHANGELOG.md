@@ -20,9 +20,8 @@ and the project uses [Semantic Versioning](https://semver.org/).
 - Browser test that checks form field contrast in light and dark mode.
 
 ### Changed
-- CI, security scan and release builds pull BuildKit, Postgres and the
-  Docker Hub images (base images and the compose stack) through Google's
-  public mirror (mirror.gcr.io),
+- CI, security scan and release builds pull all Docker Hub images (BuildKit,
+  base images, Postgres) through Google's public mirror (mirror.gcr.io),
   because Docker Hub rate-limits GitHub's shared runners.
 
 ## [0.27.1] - 2026-12-16
