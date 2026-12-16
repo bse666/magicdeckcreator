@@ -6,6 +6,19 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.27.2] - 2026-12-16
+
+### Fixed
+- In dark mode, search fields, selects and text areas now stand out from the
+  page: they get their own background, a clearly visible border, readable
+  placeholder text and a purple focus ring. Contrast meets WCAG AA in light
+  and dark mode (borders at least 3:1 against the page, text and
+  placeholders at least 4.5:1). Red warnings and highlighted card names are
+  brighter in dark mode so they stay readable.
+
+### Added
+- Browser test that checks form field contrast in light and dark mode.
+
 ## [0.27.1] - 2026-12-16
 
 ### Fixed
