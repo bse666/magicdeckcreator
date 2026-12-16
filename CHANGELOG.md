@@ -6,6 +6,22 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.27.1] - 2026-12-16
+
+### Fixed
+- Phones (e.g. iPhone 13, 390 px wide) no longer need zooming out: every
+  page now fits the screen without horizontal scrolling. The main column
+  used to grow to the width of its widest content; it now takes the screen
+  width and long card names, tables, form fields and the game plan wrap.
+- The game plan's phase list stacks under its headings on small screens,
+  format rules open full width below the format buttons, and mana symbols
+  in draft cards without an image keep their normal size.
+
+### Added
+- Browser layout tests (Playwright, Chromium) that open every page at
+  390 px and 320 px with a mocked API and fail on horizontal overflow;
+  they run in CI.
+
 ## [0.27.0] - 2026-12-16
 
 ### Added

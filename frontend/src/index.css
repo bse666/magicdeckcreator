@@ -4,7 +4,9 @@
 }
 body { margin: 0; }
 .page { min-height: 100vh; display: flex; flex-direction: column; }
-main { flex: 1; max-width: 48rem; margin: 0 auto; padding: 2rem 1rem; }
+/* A column flex item with auto margins shrinks to its content; give main the full
+   width (up to 48rem) so wide content wraps instead of widening the page. */
+main { flex: 1; box-sizing: border-box; width: 100%; max-width: 48rem; min-width: 0; margin: 0 auto; padding: 2rem 1rem; overflow-wrap: break-word; }
 footer { font-size: 0.75rem; opacity: 0.7; padding: 1rem; text-align: center; }
 .status { opacity: 0.7; }
 
@@ -134,8 +136,8 @@ tr.theme-card td:nth-child(2) { font-weight: 600; color: #7a4fd6; }
 .draft-pack { display: grid; grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr)); gap: 0.5rem; list-style: none; padding: 0; }
 .draft-pack button { display: grid; gap: 0.2rem; width: 100%; padding: 0.25rem; border: 1px solid rgb(128 128 128 / 0.4); border-radius: 0.5rem; background: transparent; color: inherit; font: inherit; cursor: pointer; }
 .draft-pack button:hover, .draft-pack button:focus-visible { border-color: #7a4fd6; outline: 2px solid #7a4fd6; }
-.draft-pack img { width: 100%; height: auto; border-radius: 0.4rem; }
-.draft-card-text { display: grid; gap: 0.2rem; min-height: 8rem; text-align: left; font-size: 0.85rem; }
+.draft-pack img:not(.mana-symbol) { width: 100%; height: auto; border-radius: 0.4rem; }
+.draft-card-text { overflow-wrap: anywhere; display: grid; gap: 0.2rem; min-height: 8rem; text-align: left; font-size: 0.85rem; }
 .rarity { font-size: 0.75rem; }
 .card-meta { font-size: 0.75rem; line-height: 1.3; text-align: left; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .draft-hints-toggle { display: block; margin: 0 0 0.5rem; }
@@ -247,4 +249,23 @@ tr.not-owned td:nth-child(2) { font-style: italic; }
   .edit-type { display: block; margin-left: 0; }
   .edit-actions { flex: 1 1 100%; }
   .edit-actions button { flex: 1; }
+}
+
+/* Small screens (phones): nothing may be wider than the viewport. */
+input, select, textarea { max-width: 100%; box-sizing: border-box; }
+table td, table th { overflow-wrap: anywhere; }
+/* Grid and flex items default to their content's width; let them shrink instead. */
+.deck-form > *, .deck-form label, .deck-form label > *, .edit-collection > label { min-width: 0; max-width: 100%; }
+.game-plan dl { grid-template-columns: minmax(0, max-content) minmax(0, 1fr); }
+@media (max-width: 40rem) {
+  main { padding: 1.25rem 0.75rem; }
+  .edit-bar { margin: 1rem -0.75rem 0; padding-left: 0.75rem; padding-right: 0.75rem; }
+  .game-plan { padding: 0.75rem; }
+  .game-plan dl { display: block; }
+  .game-plan dd { margin: 0 0 0.5rem; }
+  /* Format rules open below the whole row of formats, full width. */
+  .format-options { position: relative; }
+  .format-option { position: static; }
+  .tooltip { left: 0; right: 0; width: auto; }
+  .card-names { columns: 1; }
 }

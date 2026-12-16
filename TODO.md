@@ -78,4 +78,4 @@
 - [x] Interactive deck editing: counts, swaps, sideboard moves, save bar
 - [x] Edit suggestions after each change (needs, cards to add and cut)
 - [x] Decks remember their collection; unowned cards marked in the deck
-- [ ] Mobile layout for the rest of the app (builder, draft, collection pages)
+- [x] Mobile layout for the rest of the app (builder, draft, collection pages)
