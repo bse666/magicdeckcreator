@@ -73,3 +73,5 @@
 - [x] Opening hand simulation (playable hands, with reasons)
 - [x] Back navigation on every page; hoverable commander choices
 - [x] Colored mana symbols (SVG) in card lists, costs and texts
+- [x] Collection builds: theme matches and follow-up tags from the collection
+- [x] Collection builds: optionally suggest unowned cards, marked as missing

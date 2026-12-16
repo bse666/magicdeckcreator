@@ -3,6 +3,7 @@
 import math
 import uuid
 from collections import Counter
+from collections.abc import Mapping
 from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, HTTPException
@@ -50,6 +51,9 @@ class BuildRequest(BaseModel):
     commander: str | None = Field(default=None, min_length=1, max_length=200)
     # Build only from the cards of this collection (basic lands are always available).
     collection: uuid.UUID | None = None
+    # With a collection: also use cards it lacks where they improve the deck
+    # (owned cards are still preferred); such cards are marked as missing.
+    suggest_unowned: bool = False
     # Price limit in EUR for each deck (Scryfall prices; basic lands count as free).
     budget_eur: float | None = Field(default=None, gt=0, le=100_000)
 
@@ -66,6 +70,8 @@ class BuiltCard(BaseModel):
     theme: list[TagMatchOut]
     # Lands: the colors of mana they make.
     produces: list[str] = []
+    # Building from a collection with suggestions: copies that are not in the collection.
+    missing: int = 0
 
 
 class DeckStats(BaseModel):
@@ -87,6 +93,9 @@ class Variant(BaseModel):
     missing_cards: int = 0
     # The deck still costs more than the requested budget.
     over_budget: bool = False
+    # Copies not in the collection (only when suggesting unowned cards) and their EUR price.
+    unowned_cards: int = 0
+    unowned_price_eur: float | None = None
     cards: list[BuiltCard]
     stats: DeckStats
     validation: Validation
@@ -109,7 +118,13 @@ class BuildResult(BaseModel):
     commander_options: list[CommanderOption] = []
 
 
-def _cards(deck: BuiltDeck, basics: dict[str, BuiltCard]) -> list[BuiltCard]:
+def _missing(name: str, quantity: int, owned: dict[str, int] | None) -> int:
+    return 0 if owned is None else max(quantity - owned.get(name, 0), 0)
+
+
+def _cards(
+    deck: BuiltDeck, basics: dict[str, BuiltCard], owned: dict[str, int] | None = None
+) -> list[BuiltCard]:
     picks: list[tuple[Pick, Literal["main", "commander"]]] = [(p, "main") for p in deck.picks]
     if deck.commander:
         picks.insert(0, (deck.commander, "commander"))
@@ -128,6 +143,7 @@ def _cards(deck: BuiltDeck, basics: dict[str, BuiltCard]) -> list[BuiltCard]:
                 for m in (p.theme.matches if p.theme else ())
             ],
             produces=land_colors(p.card),
+            missing=_missing(p.card.name, p.quantity, owned),
         )
         for p, board in picks
     ]
@@ -150,6 +166,11 @@ def _cards(deck: BuiltDeck, basics: dict[str, BuiltCard]) -> list[BuiltCard]:
 
 
 COLOR_OF_BASIC = {"Plains": "W", "Island": "U", "Swamp": "B", "Mountain": "R", "Forest": "G"}
+
+
+def _unowned_price(cards: list[BuiltCard], prices: Mapping[str, float]) -> float:
+    """EUR price of the copies a player still needs (cards with a known price)."""
+    return round(sum(prices.get(c.name, 0.0) * c.missing for c in cards), 2)
 
 
 def _stats(deck: BuiltDeck, budget: Budget | None) -> DeckStats:
@@ -198,9 +219,14 @@ async def build(session: Session, request: BuildRequest) -> BuildResult:
         raise HTTPException(status_code=422, detail={"code": "unknown_themes", "themes": unknown})
     tags = list(dict.fromkeys(Tag(t.kind, t.value) for t in request.tags))
     owned = await owned_cards(session, request.collection) if request.collection else None
+    # Suggesting unowned cards: the collection only marks and favors cards, not limits them.
+    preferred = owned if request.suggest_unowned else None
+    if preferred is not None:
+        owned = None
     index = await get_card_index(session)
     prices = await eur_prices(session, index.key)
-    budget = Budget(request.budget_eur or math.inf, prices)
+    # With a collection, the cards you own are free: the budget counts what you still need.
+    budget = Budget(request.budget_eur or math.inf, prices, owned or preferred or {})
     archetypes = list(dict.fromkeys(request.archetypes))
     options: list[CommanderOption] = []
     if rules.commander:
@@ -216,8 +242,19 @@ async def build(session: Session, request: BuildRequest) -> BuildResult:
                 commander_name=request.commander,
                 owned=owned,
                 budget=budget if request.budget_eur else None,
+                preferred=preferred,
             )
         except UnknownCommanderError as error:
+            if owned is not None and str(error) and owned.get(str(error), 0) <= 0:
+                raise HTTPException(
+                    status_code=422,
+                    detail={"code": "commander_not_owned", "commander": str(error)},
+                ) from error
+            if owned is not None and not str(error):
+                # The collection holds no card that can lead a deck in this format.
+                raise HTTPException(
+                    status_code=422, detail={"code": "no_commander_in_collection"}
+                ) from error
             raise HTTPException(
                 status_code=422, detail={"code": "unknown_commander", "commander": str(error)}
             ) from error
@@ -242,9 +279,11 @@ async def build(session: Session, request: BuildRequest) -> BuildResult:
             archetypes=archetypes,
             owned=owned,
             budget=budget if request.budget_eur else None,
+            preferred=preferred,
         )
     if not any(d.picks for d in decks):
-        raise HTTPException(status_code=422, detail={"code": "no_cards"})
+        code = "no_cards_in_collection" if owned is not None else "no_cards"
+        raise HTTPException(status_code=422, detail={"code": code})
     basics = {c.name: c for c in index.cards if c.type_line.startswith("Basic Land")}
     basic_cards = {
         name: BuiltCard(
@@ -259,6 +298,7 @@ async def build(session: Session, request: BuildRequest) -> BuildResult:
         )
         for name, card in basics.items()
     }
+    built = [(deck, _cards(deck, basic_cards, preferred)) for deck in decks]
     return BuildResult(
         format=rules.id,
         colors=colors,
@@ -268,7 +308,9 @@ async def build(session: Session, request: BuildRequest) -> BuildResult:
                 colors=deck.colors,
                 missing_cards=deck.missing,
                 over_budget=budget.total(deck) > budget.limit,
-                cards=_cards(deck, basic_cards),
+                unowned_cards=sum(c.missing for c in cards),
+                unowned_price_eur=_unowned_price(cards, prices) if preferred is not None else None,
+                cards=cards,
                 stats=_stats(deck, budget),
                 validation=await _validate(session, deck, rules),
                 overview=analyze(
@@ -284,7 +326,7 @@ async def build(session: Session, request: BuildRequest) -> BuildResult:
                     deck.archetype,
                 ),
             )
-            for deck in decks
+            for deck, cards in built
         ],
         commander_options=options,
     )
@@ -300,6 +342,8 @@ class AlternativesRequest(BaseModel):
     colors: list[Color] = Field(default=[], max_length=5)
     limit: int = Field(default=8, ge=1, le=20)
     collection: uuid.UUID | None = None
+    # With a collection: also suggest cards it lacks (owned ones rank higher).
+    suggest_unowned: bool = False
     # Budget mode: only suggest cards with a known EUR price below the card's own price.
     cheaper: bool = False
 
@@ -315,6 +359,8 @@ class AlternativeOut(BaseModel):
     score: float
     price_eur: float | None = None
     produces: list[str] = []
+    # Copies in the collection (None when no collection was given).
+    owned: int | None = None
 
 
 class AlternativesResult(BaseModel):
@@ -328,7 +374,8 @@ async def card_alternatives(session: Session, request: AlternativesRequest) -> A
     rules = get_rules(request.format)
     if rules is None or rules.limited:
         raise HTTPException(status_code=422, detail={"code": "unknown_format"})
-    owned = await owned_cards(session, request.collection) if request.collection else None
+    collection = await owned_cards(session, request.collection) if request.collection else None
+    owned = None if request.suggest_unowned else collection
     index = await get_card_index(session)
     target = index.by_name.get(request.card)
     if target is None:
@@ -356,6 +403,7 @@ async def card_alternatives(session: Session, request: AlternativesRequest) -> A
         request.limit,
         owned,
         cap,
+        collection if request.suggest_unowned else None,
     )
     return AlternativesResult(
         card=target.name,
@@ -376,6 +424,7 @@ async def card_alternatives(session: Session, request: AlternativesRequest) -> A
                 score=a.score,
                 price_eur=prices.get(a.card.name),
                 produces=land_colors(a.card),
+                owned=None if collection is None else collection.get(a.card.name, 0),
             )
             for a in found
         ],

@@ -190,6 +190,8 @@ export interface BuiltCard {
   produces?: string[]
   functions: string[]
   theme: TagMatch[]
+  // Copies not in the collection (when cards it lacks may be suggested).
+  missing?: number
 }
 
 export interface DeckStats {
@@ -208,6 +210,8 @@ export interface Variant {
   colors: string[]
   missing_cards: number
   over_budget?: boolean
+  unowned_cards: number
+  unowned_price_eur?: number | null
   cards: BuiltCard[]
   stats: DeckStats
   validation: Deck['validation']

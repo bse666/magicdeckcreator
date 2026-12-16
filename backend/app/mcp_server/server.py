@@ -66,6 +66,8 @@ class BuiltDeck(BaseModel):
     overview: Overview
     # Commander format: other commanders that fit the tags.
     other_commanders: list[str] = []
+    # With `suggest_unowned`: cards (and copies) the collection does not hold yet.
+    not_owned: dict[str, int] = {}
 
 
 class CardLinks(BaseModel):
@@ -125,9 +127,13 @@ def create_mcp_server(sessions: Callable[[], async_sessionmaker[AsyncSession]]) 
         format: str | None = None,
         colors: list[Color] | None = None,
         limit: Annotated[int, Field(ge=1, le=100)] = 30,
+        collection: uuid.UUID | None = None,
     ) -> MatchResult:
-        """Cards that fit the tags best, with their role (member, enabler, payoff)."""
-        request = MatchRequest(tags=tags, format=format, colors=colors, limit=limit)
+        """Cards that fit the tags best, with their role (member, enabler, payoff).
+        With `collection` only cards of that imported collection are searched."""
+        request = MatchRequest(
+            tags=tags, format=format, colors=colors, limit=limit, collection=collection
+        )
         async with sessions()() as session:
             try:
                 return await match_cards_api(session, request)
@@ -142,11 +148,14 @@ def create_mcp_server(sessions: Callable[[], async_sessionmaker[AsyncSession]]) 
         colors: Annotated[list[Color] | None, Field(min_length=1, max_length=3)] = None,
         commander: Annotated[str | None, Field(max_length=200)] = None,
         collection: uuid.UUID | None = None,
+        suggest_unowned: bool = False,
     ) -> BuiltDeck:
         """Build a legal deck for the tags and format, with its game plan. For the
         commander format a 100-card singleton deck is built around `commander`
         (or the legendary creature that fits the tags best). With `collection` (the id
-        of an imported collection) only owned cards and basic lands are used."""
+        of an imported collection) only owned cards and basic lands are used; with
+        `suggest_unowned` other cards may be added where they improve the deck (owned
+        cards still come first) and are listed in `not_owned`."""
         request = BuildRequest(
             tags=tags,
             format=format,
@@ -154,6 +163,7 @@ def create_mcp_server(sessions: Callable[[], async_sessionmaker[AsyncSession]]) 
             archetypes=[archetype],
             commander=commander,
             collection=collection,
+            suggest_unowned=suggest_unowned,
         )
         async with sessions()() as session:
             try:
@@ -170,6 +180,7 @@ def create_mcp_server(sessions: Callable[[], async_sessionmaker[AsyncSession]]) 
             validation=variant.validation,
             overview=variant.overview,
             other_commanders=[c.name for c in result.commander_options[1:]],
+            not_owned={c.name: c.missing for c in variant.cards if c.missing > 0},
         )
 
     @server.tool(annotations=READ_ONLY)

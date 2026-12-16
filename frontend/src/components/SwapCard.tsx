@@ -15,6 +15,8 @@ export interface Alternative {
   score: number
   price_eur?: number | null
   produces?: string[]
+  // Copies in the collection (null without a collection).
+  owned?: number | null
 }
 
 interface Props {
@@ -24,6 +26,8 @@ interface Props {
   tags: Tag[]
   colors: string[]
   collection?: string | null
+  // Also suggest cards the collection lacks.
+  suggestUnowned?: boolean
   // Budget mode: only suggest cards cheaper than this one.
   cheaper?: boolean
   onPick: (alternative: Alternative) => void
@@ -39,6 +43,7 @@ export default function SwapCard({
   tags,
   colors,
   collection,
+  suggestUnowned = false,
   cheaper = false,
   onPick,
 }: Props) {
@@ -56,7 +61,16 @@ export default function SwapCard({
       const result = await sendJson<{ alternatives: Alternative[] }>(
         '/api/builder/alternatives',
         'POST',
-        { format, card, deck, tags, colors, collection: collection ?? null, cheaper },
+        {
+          format,
+          card,
+          deck,
+          tags,
+          colors,
+          collection: collection ?? null,
+          suggest_unowned: Boolean(collection) && suggestUnowned,
+          cheaper,
+        },
       )
       setOptions(result.alternatives)
       return result.alternatives
@@ -120,6 +134,7 @@ export default function SwapCard({
               <span className="hint">
                 <ManaCost cost={option.mana_cost} /> {option.type_line}
                 {option.price_eur != null && ` · ${euro(option.price_eur, i18n.language)}`}
+                {option.owned === 0 && ` · ${t('collections.notOwned')}`}
               </span>
             </li>
           ))}

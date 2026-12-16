@@ -32,6 +32,8 @@ BASIC_FOR_COLOR = {"W": "Plains", "U": "Island", "B": "Swamp", "R": "Mountain", 
 ANY_NUMBER = "A deck can have any number of cards named"
 THEME_SHARE = 0.45  # share of spell slots reserved for the best theme cards
 POPULARITY_SCALE = 20000
+# Extended collection builds: how much an owned card is preferred over an unowned one.
+OWNED_BONUS = 4.0
 ENTERS_TAPPED = re.compile(r"\benters (?:the battlefield )?tapped\b(?! unless)", re.IGNORECASE)
 
 
@@ -152,13 +154,24 @@ def playable(card: IndexedCard, format_id: str, colors: Iterable[str]) -> bool:
     ) <= set(colors)
 
 
-def choose_colors(ranked: Sequence[CardScore], limit: int = 60) -> list[str]:
-    """Pick one or two colors that the best theme cards share."""
+def choose_colors(
+    ranked: Sequence[CardScore], limit: int = 60, fallback: Sequence[IndexedCard] = ()
+) -> list[str]:
+    """Pick one or two colors that the best theme cards share.
+
+    Without colored theme cards, the colors of the ``fallback`` cards (e.g. the
+    spells a collection holds) decide."""
     weight: dict[str, float] = {}
     for scored in [s for s in ranked if not is_land(s.card)][:limit]:
         identity = scored.card.color_identity
         for color in identity:
             weight[color] = weight.get(color, 0.0) + scored.score / len(identity)
+    if not weight:
+        for card in fallback:
+            if is_land(card):
+                continue
+            for color in card.color_identity:
+                weight[color] = weight.get(color, 0.0) + 1 / len(card.color_identity)
     if not weight:
         return ["R"]
     ordered = sorted(weight, key=lambda c: (-weight[c], COLORS.index(c)))
@@ -169,6 +182,11 @@ def choose_colors(ranked: Sequence[CardScore], limit: int = 60) -> list[str]:
 
 
 Owned = dict[str, int] | None
+
+
+def owns(owned: Owned, card: IndexedCard) -> bool:
+    """Whether a collection holds the card (basic lands are always at hand)."""
+    return owned is not None and (is_basic(card) or owned.get(card.name, 0) > 0)
 
 
 def usable(card: IndexedCard, format_id: str, owned: Owned = None) -> bool:
@@ -191,8 +209,11 @@ def choose_commanders(
     legal: Sequence[IndexedCard],
     format_id: str,
     colors: Sequence[str] | None = None,
+    preferred: Owned = None,
 ) -> list[IndexedCard]:
-    """Commanders that fit the tags best, best first (most popular ones if none match)."""
+    """Commanders that fit the tags best, best first (most popular ones if none match).
+
+    With ``preferred`` (a collection), owned commanders come first."""
 
     def fits(card: IndexedCard) -> bool:
         return not colors or set(card.color_identity) == set(colors)
@@ -201,11 +222,18 @@ def choose_commanders(
     found: list[IndexedCard] = []
     scored = sorted(
         (s for s in ranked if can_lead(s.card, format_id) and fits(s.card)),
-        key=lambda s: (-(s.score + popularity(s.card)), s.card.name),
+        key=lambda s: (
+            -(s.score + popularity(s.card) + (OWNED_BONUS if owns(preferred, s.card) else 0)),
+            s.card.name,
+        ),
     )
     popular = sorted(
         (c for c in legal if can_lead(c, format_id) and fits(c)),
-        key=lambda c: (c.edhrec_rank if c.edhrec_rank is not None else 10**9, c.name),
+        key=lambda c: (
+            not owns(preferred, c),
+            c.edhrec_rank if c.edhrec_rank is not None else 10**9,
+            c.name,
+        ),
     )
     for card in [s.card for s in scored] + popular:
         if card.name not in seen and buildable(card):
@@ -261,8 +289,10 @@ class _Filler:
         profile: Profile | None = None,
         slots: int | None = None,
         owned: Owned = None,
+        preferred: Owned = None,
     ) -> None:
         self.owned = owned
+        self.preferred = preferred
         self.archetype = archetype
         self.profile = profile or PROFILES[archetype]
         self.rules = rules
@@ -281,6 +311,8 @@ class _Filler:
         value = 8.0 * (theme.score / self.top_score) if theme else 0.0
         value += sum(profile.bonus.get(role, 0.0) for role in roles)
         value += popularity(card)
+        if owns(self.preferred, card):
+            value += OWNED_BONUS
         excess = card.mana_value - profile.penalty_from
         if excess > 0:
             value -= profile.mana_value_penalty * excess
@@ -373,6 +405,7 @@ def _lands(
     rules: FormatRules,
     total: int,
     owned: Owned = None,
+    preferred: Owned = None,
 ) -> None:
     colors = deck.colors
     if not colors:
@@ -401,6 +434,7 @@ def _lands(
         tapped_ok = deck.archetype != "aggro"
         fitting.sort(
             key=lambda land: (
+                preferred is not None and not owns(preferred, land),
                 bool(ENTERS_TAPPED.search(land.text)) and not tapped_ok,
                 land.edhrec_rank if land.edhrec_rank is not None else 10**9,
                 land.name,
@@ -435,8 +469,11 @@ def build_deck(
     rules: FormatRules,
     commander: IndexedCard | None = None,
     owned: Owned = None,
+    preferred: Owned = None,
 ) -> BuiltDeck:
-    """Build one deck from the theme ranking and the color-filtered card pool."""
+    """Build one deck from the theme ranking and the color-filtered card pool.
+
+    ``owned`` limits the deck to a collection; ``preferred`` only favors its cards."""
     theme_by_name = {s.card.name: s for s in ranked}
     spells = [
         c
@@ -449,30 +486,51 @@ def build_deck(
     size = rules.min_main_deck - (1 if commander else 0)
     profile = commander_profile(archetype) if commander else PROFILES[archetype]
     filler = _Filler(
-        archetype, rules, format_id, candidates, top_score, profile, size - profile.lands, owned
+        archetype,
+        rules,
+        format_id,
+        candidates,
+        top_score,
+        profile,
+        size - profile.lands,
+        owned,
+        preferred,
     )
     deck = BuiltDeck(archetype=archetype, colors=list(colors), picks=filler.fill())
     deck.missing = max(filler.slots - filler.used, 0)
     if commander:
         deck.commander = Pick(commander, 1, functions(commander), theme_by_name.get(commander.name))
     # Count every pick: modal cards with a land face fill a spell slot but are no "spell".
-    _lands(deck, lands, rules, size - sum(p.quantity for p in deck.picks), owned)
+    _lands(deck, lands, rules, size - sum(p.quantity for p in deck.picks), owned, preferred)
     return deck
 
 
 @dataclass(frozen=True)
 class Budget:
-    """A price limit in EUR for a whole deck; basic lands and unpriced cards count as free."""
+    """A price limit in EUR for a whole deck; basic lands and unpriced cards count as free,
+    and so do the copies a collection (``owned``) already holds."""
 
     limit: float
     prices: Mapping[str, float]
+    owned: Mapping[str, int] = field(default_factory=dict)
 
     def price(self, card: IndexedCard) -> float:
-        return 0.0 if is_basic(card) else self.prices.get(card.name, 0.0)
+        """Price of one more copy; owned cards cost nothing (the builder caps or marks
+        copies beyond the owned ones)."""
+        if is_basic(card) or self.owned.get(card.name, 0) > 0:
+            return 0.0
+        return self.prices.get(card.name, 0.0)
 
     def total(self, deck: BuiltDeck) -> float:
         picks = [*deck.picks, *([deck.commander] if deck.commander else [])]
-        return round(sum(self.price(p.card) * p.quantity for p in picks), 2)
+        return round(
+            sum(
+                (0.0 if is_basic(p.card) else self.prices.get(p.card.name, 0.0))
+                * max(p.quantity - self.owned.get(p.card.name, 0), 0)
+                for p in picks
+            ),
+            2,
+        )
 
 
 BUDGET_TRIES = 12
@@ -507,10 +565,14 @@ def build_decks(
     archetypes: Sequence[Archetype] = ARCHETYPES,
     owned: Owned = None,
     budget: Budget | None = None,
+    preferred: Owned = None,
 ) -> tuple[list[str], list[BuiltDeck]]:
     legal = [c for c in cards if usable(c, format_id, owned)]
     ranked_all = rank_cards(legal, tags, themes)
-    chosen = sorted(colors, key=COLORS.index) if colors else choose_colors(ranked_all)
+    owned_pool = legal if owned is not None else ()
+    chosen = (
+        sorted(colors, key=COLORS.index) if colors else choose_colors(ranked_all, 60, owned_pool)
+    )
     pool = [c for c in legal if set(c.color_identity) <= set(chosen)]
     ranked = [s for s in ranked_all if set(s.card.color_identity) <= set(chosen)]
 
@@ -523,6 +585,7 @@ def build_decks(
             format_id,
             rules,
             owned=owned,
+            preferred=preferred,
         )
 
     decks = [_within_budget(budget, builder(a)) for a in archetypes]
@@ -544,6 +607,7 @@ def build_commander_decks(
     commander_name: str | None = None,
     owned: Owned = None,
     budget: Budget | None = None,
+    preferred: Owned = None,
 ) -> tuple[list[str], list[BuiltDeck], list[IndexedCard]]:
     """Commander decks: the requested or best-fitting commander leads every variant.
 
@@ -551,7 +615,7 @@ def build_commander_decks(
     """
     legal = [c for c in cards if usable(c, format_id, owned)]
     ranked_all = rank_cards(legal, tags, themes)
-    options = choose_commanders(ranked_all, legal, format_id, colors)
+    options = choose_commanders(ranked_all, legal, format_id, colors, preferred)
     if commander_name is not None:
         commander = next(
             (c for c in legal if c.name == commander_name and can_lead(c, format_id)), None
@@ -578,6 +642,7 @@ def build_commander_decks(
             rules,
             commander,
             owned,
+            preferred,
         )
 
     decks = [_within_budget(budget, builder(a)) for a in archetypes]
@@ -610,6 +675,7 @@ def alternatives(
     limit: int = 8,
     owned: Owned = None,
     max_price: tuple[Mapping[str, float], float] | None = None,
+    preferred: Owned = None,
 ) -> list[Alternative]:
     """Cards that could replace ``target``: same job (functions, card type, mana value),
     a good fit for the deck's tags, legal in the format and within its colors.
@@ -643,6 +709,8 @@ def alternatives(
         score += 1.5 if _primary_type(card) == kind else 0.0
         score -= 0.6 * abs(card.mana_value - target.mana_value)
         score += popularity(card)
+        if owns(preferred, card):
+            score += OWNED_BONUS
         if land:
             # Lands: prefer ones that make the deck's colors.
             score += 2.0 * len(set(card.color_identity) & allowed)

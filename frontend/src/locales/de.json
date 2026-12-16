@@ -118,7 +118,6 @@
       "R": "Rot",
       "G": "Grün"
     },
-    "noFormat": "Wähle oben ein Format, um nur dort legale Karten zu sehen.",
     "resultCount": "{{count}} passende Karten, die besten {{shown}} werden angezeigt.",
     "card": "Karte",
     "cost": "Kosten",
@@ -244,7 +243,9 @@
       "Protection": "Schutz",
       "Toxic": "Giftig",
       "Proliferate": "Wuchern"
-    }
+    },
+    "noTags": "Wähle mindestens einen Tag (Thema, Kreaturentyp oder Schlüsselwort), um Decks zu bauen.",
+    "noFormatBuild": "Wähle oben ein Format, um Decks zu bauen; bis dahin werden Karten aller Formate gezeigt."
   },
   "builder": {
     "build": "Decks bauen",
@@ -289,13 +290,17 @@
       "unknown_format": "Unbekanntes Format.",
       "generic": "Etwas ist schiefgelaufen. Bitte versuche es erneut.",
       "unknown_commander": "Diese Karte kann in diesem Format kein Kommandant sein.",
-      "collection_not_found": "Diese Sammlung gibt es nicht (mehr)."
+      "collection_not_found": "Diese Sammlung gibt es nicht (mehr).",
+      "no_cards_in_collection": "Deine Sammlung hat keine Karten, die in diesem Format legal sind und zu diesen Farben passen.",
+      "no_commander_in_collection": "Deine Sammlung hat keine Karte, die in diesem Format Commander sein kann.",
+      "commander_not_owned": "Dieser Commander ist nicht in deiner Sammlung. Schalte „Auch Karten vorschlagen, die ich nicht besitze“ ein, um trotzdem mit ihm zu bauen."
     },
     "commander": "Kommandant",
     "otherCommanders": "Weitere Kommandanten für diese Tags",
     "useCommander": "Mit {{name}} bauen",
     "missingCards_one": "Für {{count}} Platz fehlte eine passende Karte; ein Standardland füllt ihn.",
-    "missingCards_other": "Für {{count}} Plätze fehlten passende Karten; Standardländer füllen sie."
+    "missingCards_other": "Für {{count}} Plätze fehlten passende Karten; Standardländer füllen sie.",
+    "noThemeCards": "Keine der verwendeten Karten passt zu deinen Tags; probier andere Tags oder Farben."
   },
   "plan": {
     "heading": "Spielplan",
@@ -578,7 +583,15 @@
       "edit_token_invalid": "Der Bearbeiten-Link ist ungültig.",
       "too_large": "Die Datei ist zu groß (höchstens 3 MB).",
       "generic": "Etwas ist schiefgelaufen. Bitte versuche es noch einmal."
-    }
+    },
+    "suggestUnowned": "Auch Karten vorschlagen, die ich nicht besitze",
+    "suggestUnownedHint": "Deine eigenen Karten haben Vorrang; andere Karten kommen nur dazu, wenn sie das Deck verbessern, und werden markiert.",
+    "notOwned": "nicht in deiner Sammlung",
+    "notOwnedCopies_one": "{{count}} Exemplar fehlt",
+    "notOwnedCopies_other": "{{count}} Exemplare fehlen",
+    "unownedSummary_one": "{{count}} Karte dieses Decks hast du noch nicht in deiner Sammlung.",
+    "unownedSummary_other": "{{count}} Karten dieses Decks hast du noch nicht in deiner Sammlung.",
+    "unownedPrice": "Sie kosten zusammen etwa {{price}}."
   },
   "share": {
     "copySearch": "Link zu dieser Suche kopieren",
@@ -631,7 +644,9 @@
     "within": "Preis {{price}}, im Budget.",
     "over": "Preis {{price}}, über dem Budget von {{limit}}.",
     "priciest": "Am teuersten: {{cards}}.",
-    "swapHint": "Budget-Modus: Der ⇄-Knopf neben einer Karte schlägt günstigere Karten für dieselbe Aufgabe vor."
+    "swapHint": "Budget-Modus: Der ⇄-Knopf neben einer Karte schlägt günstigere Karten für dieselbe Aufgabe vor.",
+    "withinOwned": "Noch zu kaufen: {{price}}, im Budget.",
+    "overOwned": "Noch zu kaufen: {{price}}, über dem Budget von {{limit}}."
   },
   "symbols": {
     "colors": {

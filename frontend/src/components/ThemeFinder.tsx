@@ -326,7 +326,12 @@ export default function ThemeFinder({ format }: Props) {
   const [searchParams, setSearchParams] = useSearchParams()
   const linked = searchParams.get('collection')
   const collections = useMyCollections(linked)
-  const [collection, setCollection] = useState<string>(linked ?? '')
+  const [chosenCollection, setCollection] = useState<string>(linked ?? '')
+  // With a collection: also suggest cards that are not in it (marked in the deck).
+  const [suggestUnowned, setSuggestUnowned] = useState(() => searchParams.get('unowned') === '1')
+  // Ignore a collection that no longer exists (deleted, or from an old link).
+  const collection =
+    collections && !collections.some((c) => c.id === chosenCollection) ? '' : chosenCollection
   const [copied, setCopied] = useState(false)
   // Budget mode: price limit in EUR per deck (empty for no limit).
   const [budget, setBudget] = useState('')
@@ -344,6 +349,8 @@ export default function ThemeFinder({ format }: Props) {
     format,
     colors: colors.length > 0 ? colors : null,
     limit: 60,
+    // Matches and follow-up tags come from the collection's cards only.
+    collection: collection && !suggestUnowned ? collection : null,
   }
   const key = JSON.stringify(request)
 
@@ -354,6 +361,7 @@ export default function ThemeFinder({ format }: Props) {
     linkState.set('tags', tags.map((tag) => `${tag.kind}:${tag.value}`).join(','))
   if (colors.length > 0) linkState.set('colors', colors.join(''))
   if (collection) linkState.set('collection', collection)
+  if (collection && suggestUnowned) linkState.set('unowned', '1')
   const linkQuery = linkState.toString()
   useEffect(() => {
     if (linkQuery !== searchParams.toString()) {
@@ -385,7 +393,7 @@ export default function ThemeFinder({ format }: Props) {
     error?: string
   }>()
   const [building, setBuilding] = useState(false)
-  const buildKey = `${key}|${budgetEur ?? ''}`
+  const buildKey = `${key}|${budgetEur ?? ''}|${collection}|${suggestUnowned}`
   const builtShown = build?.key === buildKey ? build : null
   const tagLabel = tags.map((tag) => label(tag)).join(', ')
 
@@ -398,6 +406,7 @@ export default function ThemeFinder({ format }: Props) {
         colors: request.colors,
         commander: commander ?? null,
         collection: collection || null,
+        suggest_unowned: Boolean(collection) && suggestUnowned,
         budget_eur: budgetEur,
       })
       setBuild({ key: buildKey, data })
@@ -480,6 +489,17 @@ export default function ThemeFinder({ format }: Props) {
           </select>
         </label>
       )}
+      {collection && (
+        <label className="unowned-choice">
+          <input
+            type="checkbox"
+            checked={suggestUnowned}
+            onChange={(e) => setSuggestUnowned(e.target.checked)}
+          />{' '}
+          {t('collections.suggestUnowned')}
+          <span className="hint"> {t('collections.suggestUnownedHint')}</span>
+        </label>
+      )}
       <label className="budget-choice">
         {t('budget.limit')}{' '}
         <input
@@ -493,13 +513,16 @@ export default function ThemeFinder({ format }: Props) {
         />{' '}
         €<span className="hint"> {t('budget.hint')}</span>
       </label>
-      {!format && tags.length > 0 && <p className="hint">{t('themes.noFormat')}</p>}
-      {tags.length > 0 && (
+      {!format && (tags.length > 0 || collection) && (
+        <p className="hint">{t('themes.noFormatBuild')}</p>
+      )}
+      {tags.length === 0 && collection && <p className="hint">{t('themes.noTags')}</p>}
+      {(tags.length > 0 || collection) && (
         <p>
           <button
             type="button"
             className="button"
-            disabled={!format || building}
+            disabled={!format || tags.length === 0 || building}
             onClick={() => void buildDecks()}
           >
             {building ? t('builder.building') : t('builder.build')}
@@ -530,6 +553,7 @@ export default function ThemeFinder({ format }: Props) {
           tags={request.tags}
           busy={building}
           collection={collection || null}
+          suggestUnowned={Boolean(collection) && suggestUnowned}
           budget={budgetEur}
           onCommander={(name) => void buildDecks(name)}
         />
