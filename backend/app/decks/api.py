@@ -16,6 +16,7 @@ from app.builder.analysis import Overview, analyze
 from app.builder.build import Archetype
 from app.builder.mana import land_colors
 from app.cards.models import Card
+from app.collections.models import Collection
 from app.config import get_settings
 from app.db import get_session
 from app.decks.decklist import (
@@ -70,6 +71,11 @@ class DeckInput(BaseModel):
     archetype: Archetype | None = None
     # Create the deck inside this open game (the browser must have joined it).
     game_code: str | None = Field(default=None, max_length=12)
+    # The collection the deck is built from; on update, leaving it out keeps the stored one
+    # and null clears it.
+    collection_id: uuid.UUID | None = None
+    # With a collection: suggest cards it lacks too. None on update keeps the stored value.
+    suggest_unowned: bool | None = None
 
     @model_validator(mode="after")
     def one_card_source(self) -> DeckInput:
@@ -88,6 +94,8 @@ class DeckCardOut(BaseModel):
     scryfall_oracle_id: str | None
     # Lands: the colors of mana they make, for the opening hand simulation.
     produces: list[str] = []
+    # Decks with a collection: copies the collection holds (basic lands count as owned).
+    owned: int | None = None
 
 
 class DeckOut(BaseModel):
@@ -105,6 +113,9 @@ class DeckOut(BaseModel):
     overview: Overview | None
     game_code: str | None = None
     game_name: str | None = None
+    collection_id: uuid.UUID | None = None
+    collection_name: str | None = None
+    suggest_unowned: bool = False
 
 
 class DeckCreated(DeckOut):
@@ -148,6 +159,15 @@ async def _deck_out(session: AsyncSession, deck: Deck) -> DeckOut:
     cards = await load_cards(session, {e.name for e in entries})
     rules = get_rules(deck.format)
     validation = validate(entries, cards, rules) if rules else None
+    collection = await session.get(Collection, deck.collection_id) if deck.collection_id else None
+    owned = {c.card_name: c.quantity for c in collection.cards} if collection else None
+
+    def owned_copies(entry: Entry, card: Card | None) -> int | None:
+        if owned is None:
+            return None
+        if card is not None and card.type_line.startswith(("Basic ", "Basic Snow ")):
+            return entry.quantity
+        return owned.get(entry.name, 0)
 
     def card_out(entry: Entry) -> DeckCardOut:
         card: Card | None = cards.get(entry.name)
@@ -160,6 +180,7 @@ async def _deck_out(session: AsyncSession, deck: Deck) -> DeckOut:
             type_line=card.type_line if card else None,
             scryfall_oracle_id=card.scryfall_oracle_id if card else None,
             produces=land_colors(index.by_name[entry.name]) if entry.name in index.by_name else [],
+            owned=owned_copies(entry, card),
         )
 
     tags = [TagIn.model_validate(t) for t in deck.tags]
@@ -198,6 +219,9 @@ async def _deck_out(session: AsyncSession, deck: Deck) -> DeckOut:
         overview=overview,
         game_code=game.code if game else None,
         game_name=game.name if game else None,
+        collection_id=collection.id if collection else None,
+        collection_name=collection.name if collection else None,
+        suggest_unowned=deck.suggest_unowned,
     )
 
 
@@ -208,6 +232,11 @@ async def _editable(session: AsyncSession, deck_id: uuid.UUID, token: str | None
     if not token_matches(deck, token):
         raise HTTPException(status_code=403, detail={"code": "edit_token_invalid"})
     return deck
+
+
+async def _check_collection(session: AsyncSession, collection_id: uuid.UUID | None) -> None:
+    if collection_id is not None and await session.get(Collection, collection_id) is None:
+        raise HTTPException(status_code=404, detail={"code": "collection_not_found"})
 
 
 @router.post("", status_code=201)
@@ -222,6 +251,7 @@ async def create_deck(data: DeckInput, session: Session, request: Request) -> De
             raise HTTPException(status_code=403, detail={"code": "not_game_member"})
         touch(game)
     entries = await _entries_from_input(session, data)
+    await _check_collection(session, data.collection_id)
     token, token_hash = new_edit_token()
     deck = Deck(
         name=data.name,
@@ -232,6 +262,8 @@ async def create_deck(data: DeckInput, session: Session, request: Request) -> De
         archetype=data.archetype,
         game_id=game.id if game else None,
         player_id=player.id if player else None,
+        collection_id=data.collection_id,
+        suggest_unowned=bool(data.suggest_unowned),
     )
     set_cards(deck, entries)
     session.add(deck)
@@ -317,6 +349,11 @@ async def update_deck(
         deck.tags = [t.model_dump() for t in data.tags]
     if data.archetype is not None:
         deck.archetype = data.archetype
+    if "collection_id" in data.model_fields_set:
+        await _check_collection(session, data.collection_id)
+        deck.collection_id = data.collection_id
+    if data.suggest_unowned is not None:
+        deck.suggest_unowned = data.suggest_unowned
     set_cards(deck, entries)
     await session.commit()
     await session.refresh(deck)

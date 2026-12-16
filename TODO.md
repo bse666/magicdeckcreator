@@ -75,3 +75,7 @@
 - [x] Colored mana symbols (SVG) in card lists, costs and texts
 - [x] Collection builds: theme matches and follow-up tags from the collection
 - [x] Collection builds: optionally suggest unowned cards, marked as missing
+- [x] Interactive deck editing: counts, swaps, sideboard moves, save bar
+- [x] Edit suggestions after each change (needs, cards to add and cut)
+- [x] Decks remember their collection; unowned cards marked in the deck
+- [ ] Mobile layout for the rest of the app (builder, draft, collection pages)

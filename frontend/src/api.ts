@@ -41,6 +41,8 @@ export interface DeckCard {
   scryfall_oracle_id: string | null
   // Lands: the colors of mana they make.
   produces?: string[]
+  // Decks with a collection: copies the collection holds.
+  owned?: number | null
 }
 
 export interface Issue {
@@ -70,6 +72,9 @@ export interface Deck {
   overview: Overview | null
   game_code: string | null
   game_name: string | null
+  collection_id?: string | null
+  collection_name?: string | null
+  suggest_unowned?: boolean
 }
 
 export interface DeckCreated extends Deck {
@@ -415,4 +420,58 @@ export interface Collection extends CollectionSummary {
 
 export interface CollectionCreated extends Collection {
   edit_token: string
+}
+
+export type EditRole = 'creature' | 'removal' | 'sweeper' | 'counter' | 'draw' | 'ramp' | 'threat'
+
+export interface EditNeed {
+  code: 'cards_missing' | 'cards_over' | 'lands_short' | 'lands_over' | 'role_short'
+  have: number
+  need: number
+  role: EditRole | null
+}
+
+export interface EditReason {
+  code:
+    | 'theme'
+    | 'synergy'
+    | 'role'
+    | 'land'
+    | 'off_theme'
+    | 'high_cost'
+    | 'unowned'
+    | 'extra_land'
+  value: string | null
+}
+
+export interface EditAddition {
+  name: string
+  mana_cost: string | null
+  mana_value: number
+  type_line: string
+  scryfall_oracle_id: string | null
+  functions: EditRole[]
+  score: number
+  reasons: EditReason[]
+  price_eur: number | null
+  produces: string[]
+  owned: number | null
+}
+
+export interface EditCut {
+  name: string
+  quantity: number
+  reasons: EditReason[]
+}
+
+export interface EditSuggestions {
+  archetype: Archetype
+  colors: string[]
+  target_size: number
+  main_count: number
+  lands: number
+  target_lands: number
+  needs: EditNeed[]
+  add: EditAddition[]
+  cut: EditCut[]
 }

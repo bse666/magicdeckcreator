@@ -671,5 +671,65 @@
       "half": "ein halbes generisches Mana",
       "infinity": "unendlich viel generisches Mana"
     }
+  },
+  "editing": {
+    "empty": "Noch keine Karten.",
+    "count": "Anzahl von {{card}}",
+    "less": "Ein Exemplar weniger von {{card}}",
+    "more": "Ein Exemplar mehr von {{card}}",
+    "remove": "{{card}} entfernen",
+    "toSide": "{{card}} ins Sideboard verschieben",
+    "toMain": "{{card}} ins Hauptdeck verschieben",
+    "bar": "Deckänderungen",
+    "main_one": "{{count}} Karte",
+    "main_other": "{{count}} Karten",
+    "mainOf": "{{count}}/{{target}} Karten",
+    "lands_one": "{{count}} Land",
+    "lands_other": "{{count}} Länder",
+    "landsOf": "{{count}}/{{target}} Länder",
+    "side": "Sideboard {{count}}",
+    "missing_one": "{{count}} Exemplar fehlt",
+    "missing_other": "{{count}} Exemplare fehlen",
+    "save": "Änderungen speichern",
+    "saving": "Speichert…",
+    "discard": "Verwerfen",
+    "saveFirst": "Speichere oder verwirf erst die Kartenänderungen oben, bevor du die Liste als Text bearbeitest.",
+    "collection": "Sammlung",
+    "noCollection": "keine (alle Karten)",
+    "fromCollection": "Aus der Sammlung „{{name}}“ gebaut.",
+    "suggestions": "Vorschläge",
+    "updating": "wird aktualisiert…",
+    "balanced": "Das Deck hat die richtige Größe, genug Länder und die üblichen Rollen.",
+    "addHeading": "Karten zum Hinzufügen",
+    "cutHeading": "Karten zum Rausnehmen",
+    "addOne": "Ein Exemplar von {{card}} hinzufügen",
+    "cutOne": "Ein Exemplar von {{card}} entfernen",
+    "noAdditions": "Keine passenden Karten gefunden.",
+    "needs": {
+      "cards_missing": "{{have}}/{{need}} Karten: mehr hinzufügen",
+      "cards_over": "{{have}}/{{need}} Karten: einige rausnehmen",
+      "lands_short": "Nur {{have}} Länder, etwa {{need}} empfohlen",
+      "lands_over": "{{have}} Länder, etwa {{need}} empfohlen",
+      "role_short": "{{role}}: {{have}} von etwa {{need}}"
+    },
+    "reasons": {
+      "theme": "passt zu den Tags des Decks",
+      "synergy": "passt zu {{card}}",
+      "role": "bringt {{role}}",
+      "land": "Land in den Farben des Decks",
+      "off_theme": "passt nicht zum Thema",
+      "high_cost": "teuer zu wirken",
+      "unowned": "nicht in deiner Sammlung",
+      "extra_land": "überzähliges Land"
+    },
+    "roles": {
+      "creature": "Kreaturen",
+      "removal": "Removal",
+      "sweeper": "Board Wipes",
+      "counter": "Counterspells",
+      "draw": "Kartenziehen",
+      "ramp": "Ramp",
+      "threat": "Finisher"
+    }
   }
 }

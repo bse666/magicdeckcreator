@@ -6,6 +6,32 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.27.0] - 2026-12-16
+
+### Added
+- Interactive deck editing: on a deck you can edit, every card has large,
+  touch-friendly buttons to change its count (− / +), swap it (⇄ or 🎲),
+  move it between main deck and sideboard, or remove it. Changes stay local
+  until you save; a bar at the bottom of the screen shows the live card and
+  land counts (and copies you don't own) with "Save changes" and "Discard".
+  The page warns before leaving with unsaved changes.
+- Suggestions after every change: the editor shows what the deck needs now
+  (cards missing or too many, too few or too many lands, roles such as
+  removal or card draw below the archetype's usual count), cards to add
+  with the reason (fits the tags, works with a card you just added, adds a
+  missing role, land in the deck's colors) and, for oversized decks, the
+  weakest cards to cut. One tap adds or removes a copy.
+  - API: `POST /api/builder/edit-suggestions`.
+- Decks remember the collection they were built from (`collection_id`,
+  `suggest_unowned` on decks; migration 0010). Owned cards come first in
+  suggestions and swaps, and cards you don't own are marked in the deck,
+  also on the read-only view. The collection can be chosen or changed in
+  the editor.
+
+### Changed
+- The deck page layout adapts to small screens: card rows wrap into name
+  and controls, buttons are at least 44 px on touch screens.
+
 ## [0.26.1] - 2026-12-16
 
 ### Fixed

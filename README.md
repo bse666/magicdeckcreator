@@ -11,6 +11,8 @@ build only from cards you own (or let it suggest the cards you still need), set 
 alternatives, check the mana base (land count, color sources, curve) with
 suggestions, test decks with sample hands, goldfish games and an opening hand
 simulation,
+edit saved decks by hand (counts, swaps, sideboard; touch-friendly) with
+suggestions after every change,
 open a game and share its
 code or link to work on decks together, shuffle
 Jumpstart packs, or run a booster draft with friends (bots fill empty seats)
