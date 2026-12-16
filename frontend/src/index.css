@@ -195,3 +195,55 @@ tr.not-owned td:nth-child(2) { font-style: italic; }
 .mana-source .mana-symbol {
   margin-right: 0.25em;
 }
+
+/* Deck editing: touch-friendly rows, suggestions and a sticky save bar. */
+.edit-collection { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; align-items: center; margin: 0.75rem 0; }
+.edit-collection select { font: inherit; padding: 0.3rem; max-width: 100%; }
+.edit-list { list-style: none; margin: 0; padding: 0; }
+.edit-row {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.5rem;
+  padding: 0.3rem 0; border-bottom: 1px solid rgb(128 128 128 / 0.2);
+}
+.edit-card { flex: 1 1 14rem; min-width: 0; }
+.edit-type { margin-left: 0.4rem; }
+.edit-controls { display: flex; align-items: center; gap: 0.25rem; margin-left: auto; }
+.deck-page .edit-controls button, .deck-page .suggestion-action {
+  min-width: 2.25rem; min-height: 2.25rem; padding: 0 0.4rem; border: 1px solid rgb(128 128 128 / 0.5);
+  border-radius: 0.4rem; background: transparent; color: inherit; line-height: 1;
+}
+.deck-page .edit-controls .swap button.icon { margin-left: 0; }
+.deck-page .edit-controls button.edit-remove { color: #c0392b; }
+.stepper { display: inline-flex; align-items: center; gap: 0.15rem; }
+.stepper output { min-width: 2ch; text-align: center; font-weight: 600; font-variant-numeric: tabular-nums; }
+.badge { display: inline-block; margin-left: 0.4rem; padding: 0 0.45rem; border-radius: 999px; font-size: 0.75rem; white-space: nowrap; }
+.badge.missing { border: 1px solid #c0392b; color: #c0392b; }
+.edit-suggestions { margin: 1rem 0; padding: 0.75rem 1rem; border: 1px solid rgb(128 128 128 / 0.4); border-radius: 0.5rem; }
+.edit-suggestions h3 { margin-top: 0; }
+.edit-suggestions h4 { margin: 0.75rem 0 0.25rem; }
+.needs { list-style: none; display: flex; flex-wrap: wrap; gap: 0.35rem; margin: 0; padding: 0; }
+.needs li { padding: 0.15rem 0.6rem; border-radius: 999px; font-size: 0.85rem; color: inherit; background: rgb(192 57 43 / 0.15); border: 1px solid rgb(192 57 43 / 0.5); }
+.needs li::first-letter { text-transform: uppercase; }
+.suggestion-list { list-style: none; margin: 0; padding: 0; }
+.suggestion { display: flex; align-items: flex-start; gap: 0.6rem; padding: 0.3rem 0; }
+.suggestion-text { min-width: 0; }
+.suggestion-reasons { display: block; }
+.edit-bar {
+  position: sticky; bottom: 0; z-index: 4; display: flex; flex-wrap: wrap; align-items: center;
+  justify-content: space-between; gap: 0.5rem 1rem; margin: 1rem -1rem 0;
+  padding: 0.5rem 1rem calc(0.5rem + env(safe-area-inset-bottom)); background: Canvas; color: CanvasText;
+  border-top: 1px solid rgb(128 128 128 / 0.4);
+}
+.edit-bar.dirty { box-shadow: 0 -4px 12px rgb(0 0 0 / 0.15); }
+.edit-counts { display: flex; flex-wrap: wrap; gap: 0.2rem 0.8rem; margin: 0; font-variant-numeric: tabular-nums; }
+.edit-counts .off { color: #c0392b; font-weight: 600; }
+.edit-actions { display: flex; gap: 0.5rem; margin: 0; }
+.deck-page .edit-bar button.primary { background: #7a4fd6; color: #fff; }
+@media (pointer: coarse) {
+  .deck-page .edit-controls button, .deck-page .suggestion-action { min-width: 2.75rem; min-height: 2.75rem; }
+}
+@media (max-width: 40rem) {
+  .edit-controls { width: 100%; justify-content: flex-end; }
+  .edit-type { display: block; margin-left: 0; }
+  .edit-actions { flex: 1 1 100%; }
+  .edit-actions button { flex: 1; }
+}

@@ -1,12 +1,15 @@
-import { type FormEvent, type ReactNode, useEffect, useState } from 'react'
+import { type FormEvent, useEffect, useMemo, useState } from 'react'
 import { type TFunction } from 'i18next'
 import { useTranslation } from 'react-i18next'
 import { Link, useLocation, useNavigate, useParams } from 'react-router'
 import {
   ApiError,
+  type Collection,
   type Deck,
   type DeckCard,
   type DeckInput,
+  type EditAddition,
+  type EditSuggestions,
   type FormatList,
   type Issue,
   getJson,
@@ -18,8 +21,21 @@ import CardName from '../components/CardName'
 import ExportLinks from '../components/ExportLinks'
 import GamePlan from '../components/GamePlan'
 import Playtest from '../components/Playtest'
-import SwapCard from '../components/SwapCard'
+import { type Alternative } from '../components/SwapCard'
+import { EditBar, EditSuggestionsPanel, EditableCardList } from '../components/DeckEditing'
 import { createDeck } from '../createDeck'
+import {
+  type Board,
+  type DraftCard,
+  addCard,
+  countCards,
+  missingCopies,
+  moveCard,
+  sameCards,
+  setQuantity,
+  swapCard,
+} from '../deckDraft'
+import { useMyCollections } from '../useMyCollections'
 import { forgetDeck, rememberDeck, tokenFor, tokenFromHash } from '../myDecks'
 import { ManaCost } from '../components/ManaSymbols'
 
@@ -66,31 +82,45 @@ function IssueList({ issues }: { issues: Issue[] }) {
 function CardTable({
   cards,
   images,
-  actions,
 }: {
   cards: DeckCard[]
   images: Map<string, CardImages | null>
-  actions?: (card: DeckCard) => ReactNode
 }) {
+  const { t } = useTranslation()
   return (
     <table className="cards">
       <tbody>
-        {cards.map((card) => (
-          <tr key={`${card.board}-${card.name}`}>
-            <td>{card.quantity}</td>
-            <td>
-              <CardName name={card.name} images={images.get(card.name)} />
-            </td>
-            <td>
-              <ManaCost cost={card.mana_cost} />
-            </td>
-            <td className="hint">{card.type_line}</td>
-            {actions && <td className="actions">{actions(card)}</td>}
-          </tr>
-        ))}
+        {cards.map((card) => {
+          const missing = missingCopies(card)
+          return (
+            <tr key={`${card.board}-${card.name}`}>
+              <td>{card.quantity}</td>
+              <td>
+                <CardName name={card.name} images={images.get(card.name)} />
+                {missing > 0 && (
+                  <span className="badge missing">
+                    {card.owned === 0
+                      ? t('collections.notOwned')
+                      : t('collections.notOwnedCopies', { count: missing })}
+                  </span>
+                )}
+              </td>
+              <td>
+                <ManaCost cost={card.mana_cost} />
+              </td>
+              <td className="hint">{card.type_line}</td>
+            </tr>
+          )
+        })}
       </tbody>
     </table>
   )
+}
+
+const MAX_RECENT = 5
+
+function draftOf(deck: Deck): DraftCard[] {
+  return deck.cards.map((card) => ({ ...card }))
 }
 
 function Prices({ cards, images }: { cards: DeckCard[]; images: Map<string, CardImages | null> }) {
@@ -158,6 +188,22 @@ function DeckEditor({ deckId }: { deckId: string | undefined }) {
   const [notice, setNotice] = useState<string | null>(() =>
     (location.state as { created?: boolean } | null)?.created ? t('decks.created') : null,
   )
+  // Card changes not saved yet, and the cards just added (for synergy suggestions).
+  const [draft, setDraft] = useState<DraftCard[]>([])
+  const [recent, setRecent] = useState<string[]>([])
+  const [collectionId, setCollectionId] = useState<string | null>(null)
+  const [suggestUnowned, setSuggestUnowned] = useState(false)
+  const [targets, setTargets] = useState<EditSuggestions | null>(null)
+  const [savingCards, setSavingCards] = useState(false)
+  const collections = useMyCollections(deck?.collection_id ?? null)
+
+  function loadDeck(loaded: Deck) {
+    setDeck(loaded)
+    setDraft(draftOf(loaded))
+    setRecent([])
+    setCollectionId(loaded.collection_id ?? null)
+    setSuggestUnowned(loaded.suggest_unowned ?? false)
+  }
 
   useEffect(() => {
     getJson<FormatList>('/api/formats')
@@ -169,7 +215,7 @@ function DeckEditor({ deckId }: { deckId: string | undefined }) {
     if (deckId === undefined) return
     getJson<Deck>(`/api/decks/${deckId}`)
       .then((loaded) => {
-        setDeck(loaded)
+        loadDeck(loaded)
         setForm({
           name: loaded.name,
           format: loaded.format,
@@ -181,6 +227,135 @@ function DeckEditor({ deckId }: { deckId: string | undefined }) {
   }, [deckId, t])
 
   const canEdit = isNew || token !== null
+  const editing = deck !== null && token !== null
+
+  // Copies owned per card of the chosen collection, to mark missing cards while editing.
+  const [ownedFor, setOwnedFor] = useState<{ id: string; cards: Map<string, number> } | null>(
+    null,
+  )
+  const owned = ownedFor !== null && ownedFor.id === collectionId ? ownedFor.cards : null
+  useEffect(() => {
+    if (!editing || collectionId === null) return
+    let current = true
+    getJson<Collection>(`/api/collections/${collectionId}`)
+      .then((found) => {
+        if (current)
+          setOwnedFor({ id: collectionId, cards: new Map(found.cards.map((c) => [c.name, c.quantity])) })
+      })
+      .catch(() => undefined)
+    return () => {
+      current = false
+    }
+  }, [editing, collectionId])
+
+  const cards: DraftCard[] = useMemo(
+    () =>
+      draft.map((card) => ({
+        ...card,
+        owned: collectionId === null ? null : owned ? (owned.get(card.name) ?? 0) : card.owned,
+      })),
+    [draft, owned, collectionId],
+  )
+  const dirty =
+    deck !== null &&
+    (!sameCards(draft, deck.cards) ||
+      collectionId !== (deck.collection_id ?? null) ||
+      suggestUnowned !== (deck.suggest_unowned ?? false))
+
+  useEffect(() => {
+    if (!dirty) return
+    const warn = (event: BeforeUnloadEvent) => event.preventDefault()
+    window.addEventListener('beforeunload', warn)
+    return () => window.removeEventListener('beforeunload', warn)
+  }, [dirty])
+
+  function remember(name: string) {
+    setRecent((current) => [name, ...current.filter((n) => n !== name)].slice(0, MAX_RECENT))
+  }
+
+  function changeQuantity(card: DraftCard, quantity: number) {
+    setDraft((current) => setQuantity(current, card.name, card.board, quantity))
+  }
+
+  function swapIn(card: DraftCard, alternative: Alternative) {
+    setDraft((current) =>
+      swapCard(current, card.name, card.board, {
+        name: alternative.name,
+        mana_cost: alternative.mana_cost,
+        mana_value: alternative.mana_value,
+        type_line: alternative.type_line,
+        scryfall_oracle_id: alternative.scryfall_oracle_id,
+        produces: alternative.produces ?? [],
+        owned: alternative.owned ?? null,
+      }),
+    )
+    remember(alternative.name)
+  }
+
+  function move(card: DraftCard, to: Board) {
+    setDraft((current) => moveCard(current, card.name, card.board, to))
+  }
+
+  function add(addition: EditAddition) {
+    setDraft((current) =>
+      addCard(current, {
+        name: addition.name,
+        quantity: 1,
+        board: 'main',
+        mana_cost: addition.mana_cost,
+        mana_value: addition.mana_value,
+        type_line: addition.type_line,
+        scryfall_oracle_id: addition.scryfall_oracle_id,
+        produces: addition.produces,
+        owned: addition.owned,
+      }),
+    )
+    remember(addition.name)
+  }
+
+  function cut(name: string) {
+    setDraft((current) => {
+      const found = current.find((c) => c.name === name && c.board === 'main')
+      return found ? setQuantity(current, name, 'main', found.quantity - 1) : current
+    })
+  }
+
+  function discard() {
+    if (!deck) return
+    setDraft(draftOf(deck))
+    setRecent([])
+    setCollectionId(deck.collection_id ?? null)
+    setSuggestUnowned(deck.suggest_unowned ?? false)
+  }
+
+  async function saveCards() {
+    if (!deck || !token) return
+    setSavingCards(true)
+    setError(null)
+    setNotice(null)
+    try {
+      const updated = await sendJson<Deck>(
+        `/api/decks/${deck.id}`,
+        'PUT',
+        {
+          name: deck.name,
+          format: deck.format,
+          notes: deck.notes,
+          cards: draft.map(({ name, quantity, board }) => ({ name, quantity, board })),
+          collection_id: collectionId,
+          suggest_unowned: suggestUnowned,
+        },
+        token,
+      )
+      loadDeck(updated)
+      setForm((current) => ({ ...current, decklist: updated.decklist }))
+      setNotice(t('decks.saved'))
+    } catch (caught) {
+      setError(errorMessage(t, caught))
+    } finally {
+      setSavingCards(false)
+    }
+  }
 
   async function save(event: FormEvent) {
     event.preventDefault()
@@ -193,7 +368,7 @@ function DeckEditor({ deckId }: { deckId: string | undefined }) {
         void navigate(`/decks/${created.id}`)
       } else if (token) {
         const updated = await sendJson<Deck>(`/api/decks/${deckId}`, 'PUT', form, token)
-        setDeck(updated)
+        loadDeck(updated)
         setForm((current) => ({ ...current, decklist: updated.decklist }))
         setNotice(t('decks.saved'))
       }
@@ -202,47 +377,6 @@ function DeckEditor({ deckId }: { deckId: string | undefined }) {
     } finally {
       setSaving(false)
     }
-  }
-
-  async function swap(old: DeckCard, replacement: string) {
-    if (!deck || !token) return
-    setError(null)
-    setNotice(null)
-    const cards = deck.cards.map((c) => ({
-      name: c.board === old.board && c.name === old.name ? replacement : c.name,
-      quantity: c.quantity,
-      board: c.board,
-    }))
-    try {
-      const updated = await sendJson<Deck>(
-        `/api/decks/${deck.id}`,
-        'PUT',
-        { name: deck.name, format: deck.format, notes: deck.notes, cards },
-        token,
-      )
-      setDeck(updated)
-      setForm((current) => ({ ...current, decklist: updated.decklist }))
-      setNotice(t('swap.swapped', { old: old.name, card: replacement }))
-    } catch (caught) {
-      setError(errorMessage(t, caught))
-    }
-  }
-
-  function swapActions(card: DeckCard): ReactNode {
-    if (!deck || !token || deck.format === 'limited' || card.board === 'commander') return null
-    if ((card.type_line ?? '').startsWith('Basic')) return null
-    return (
-      <SwapCard
-        key={card.name}
-        card={card.name}
-        format={deck.format}
-        deck={deck.cards.map((c) => c.name)}
-        tags={deck.tags}
-        colors={[]}
-        cheaper={budget !== null}
-        onPick={(alternative) => void swap(card, alternative.name)}
-      />
-    )
   }
 
   async function remove() {
@@ -264,10 +398,35 @@ function DeckEditor({ deckId }: { deckId: string | undefined }) {
   const origin = window.location.origin
   const viewLink = deck ? `${origin}/decks/${deck.id}` : null
   const editLink = deck && token ? `${viewLink}#edit=${encodeURIComponent(token)}` : null
-  const commanders = deck?.cards.filter((c) => c.board === 'commander') ?? []
-  const main = deck?.cards.filter((c) => c.board === 'main') ?? []
-  const side = deck?.cards.filter((c) => c.board === 'side') ?? []
-  const images = useCardImages([...new Set(deck?.cards.map((c) => c.name) ?? [])])
+  const shown: DeckCard[] = editing ? cards : (deck?.cards ?? [])
+  const commanders = shown.filter((c) => c.board === 'commander')
+  const main = shown.filter((c) => c.board === 'main')
+  const side = shown.filter((c) => c.board === 'side')
+  const counts = countCards(cards)
+  const extraNames = [
+    ...(targets?.add.map((a) => a.name) ?? []),
+    ...(targets?.cut.map((c) => c.name) ?? []),
+  ]
+  const images = useCardImages([...new Set([...shown.map((c) => c.name), ...extraNames])])
+  const swapContext =
+    deck && editing
+      ? {
+          format: deck.format,
+          tags: deck.tags,
+          collection: collectionId,
+          suggestUnowned,
+          cheaper: budget !== null,
+        }
+      : null
+  const deckNames = cards.map((c) => c.name)
+  const listProps = {
+    deckNames,
+    images,
+    swap: swapContext,
+    onQuantity: changeQuantity,
+    onSwap: swapIn,
+    onMove: move,
+  }
 
   return (
     <article className="deck-page">
@@ -299,21 +458,84 @@ function DeckEditor({ deckId }: { deckId: string | undefined }) {
           )}
           {deck.overview && <GamePlan overview={deck.overview} />}
           <ExportLinks query={`/api/decks/${encodeURIComponent(deck.id)}/export?`} />
+          {editing && (
+            <div className="edit-collection">
+              <label>
+                {t('editing.collection')}{' '}
+                <select
+                  value={collectionId ?? ''}
+                  onChange={(e) => setCollectionId(e.target.value || null)}
+                >
+                  <option value="">{t('editing.noCollection')}</option>
+                  {(collections ?? []).map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.name}
+                    </option>
+                  ))}
+                  {collectionId !== null &&
+                    collections !== null &&
+                    !collections.some((c) => c.id === collectionId) && (
+                      <option value={collectionId}>{deck.collection_name ?? collectionId}</option>
+                    )}
+                </select>
+              </label>
+              {collectionId !== null && (
+                <label>
+                  <input
+                    type="checkbox"
+                    checked={suggestUnowned}
+                    onChange={(e) => setSuggestUnowned(e.target.checked)}
+                  />{' '}
+                  {t('collections.suggestUnowned')}
+                </label>
+              )}
+            </div>
+          )}
+          {!editing && deck.collection_name && (
+            <p className="hint">{t('editing.fromCollection', { name: deck.collection_name })}</p>
+          )}
           {commanders.length > 0 && (
             <>
               <h3>{t('decks.commander')}</h3>
-              <CardTable cards={commanders} images={images} />
+              {editing ? (
+                <EditableCardList cards={commanders} board="commander" {...listProps} />
+              ) : (
+                <CardTable cards={commanders} images={images} />
+              )}
             </>
           )}
           <h3>{t('decks.main')}</h3>
-          <CardTable cards={main} images={images} actions={swapActions} />
-          <Prices cards={deck.cards} images={images} />
-          <BudgetCheck cards={deck.cards} images={images} budget={budget} onBudget={setBudget} />
+          {editing ? (
+            <EditableCardList cards={main} board="main" {...listProps} />
+          ) : (
+            <CardTable cards={main} images={images} />
+          )}
+          {editing && (
+            <EditSuggestionsPanel
+              format={deck.format}
+              cards={cards}
+              tags={deck.tags}
+              archetype={deck.archetype}
+              changed={recent}
+              collection={collectionId}
+              suggestUnowned={suggestUnowned}
+              images={images}
+              onResult={setTargets}
+              onAdd={add}
+              onCut={cut}
+            />
+          )}
+          <Prices cards={shown} images={images} />
+          <BudgetCheck cards={shown} images={images} budget={budget} onBudget={setBudget} />
           {budget !== null && token && <p className="hint">{t('budget.swapHint')}</p>}
-          {side.length > 0 && (
+          {(side.length > 0 || editing) && (
             <>
               <h3>{t('decks.sideboard')}</h3>
-              <CardTable cards={side} images={images} actions={swapActions} />
+              {editing ? (
+                <EditableCardList cards={side} board="side" {...listProps} />
+              ) : (
+                <CardTable cards={side} images={images} />
+              )}
             </>
           )}
           <Playtest entries={main} />
@@ -343,6 +565,18 @@ function DeckEditor({ deckId }: { deckId: string | undefined }) {
             )}
           </p>
           {editLink && <p className="hint">{t('decks.editLinkHint')}</p>}
+          {editing && (
+            <EditBar
+              counts={counts}
+              target={targets?.target_size !== undefined ? targets.target_size + counts.commander : null}
+              targetLands={targets?.target_lands ?? null}
+              dirty={dirty}
+              saving={savingCards}
+              showMissing={collectionId !== null}
+              onSave={() => void saveCards()}
+              onDiscard={discard}
+            />
+          )}
         </section>
       )}
 
@@ -389,7 +623,7 @@ function DeckEditor({ deckId }: { deckId: string | undefined }) {
             />
           </label>
           <p>
-            <button type="submit" disabled={saving}>
+            <button type="submit" disabled={saving || dirty}>
               {t('decks.save')}
             </button>{' '}
             {!isNew && (
@@ -400,6 +634,7 @@ function DeckEditor({ deckId }: { deckId: string | undefined }) {
           </p>
         </form>
       )}
+      {dirty && <p className="hint">{t('editing.saveFirst')}</p>}
       {!canEdit && deck && <p className="hint">{t('decks.readOnly')}</p>}
     </article>
   )

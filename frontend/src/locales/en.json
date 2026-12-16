@@ -683,5 +683,65 @@
       "half": "half a generic mana",
       "infinity": "infinite generic mana"
     }
+  },
+  "editing": {
+    "empty": "No cards yet.",
+    "count": "Copies of {{card}}",
+    "less": "One copy less of {{card}}",
+    "more": "One copy more of {{card}}",
+    "remove": "Remove {{card}}",
+    "toSide": "Move {{card}} to the sideboard",
+    "toMain": "Move {{card}} to the main deck",
+    "bar": "Deck changes",
+    "main_one": "{{count}} card",
+    "main_other": "{{count}} cards",
+    "mainOf": "{{count}}/{{target}} cards",
+    "lands_one": "{{count}} land",
+    "lands_other": "{{count}} lands",
+    "landsOf": "{{count}}/{{target}} lands",
+    "side": "Sideboard {{count}}",
+    "missing_one": "{{count}} copy not owned",
+    "missing_other": "{{count}} copies not owned",
+    "save": "Save changes",
+    "saving": "Saving…",
+    "discard": "Discard",
+    "saveFirst": "Save or discard the card changes above before editing the list as text.",
+    "collection": "Collection",
+    "noCollection": "none (all cards)",
+    "fromCollection": "Built from the collection “{{name}}”.",
+    "suggestions": "Suggestions",
+    "updating": "updating…",
+    "balanced": "The deck has the right size, enough lands and the usual roles.",
+    "addHeading": "Cards to add",
+    "cutHeading": "Cards to cut",
+    "addOne": "Add one copy of {{card}}",
+    "cutOne": "Remove one copy of {{card}}",
+    "noAdditions": "No fitting cards found.",
+    "needs": {
+      "cards_missing": "{{have}}/{{need}} cards: add more",
+      "cards_over": "{{have}}/{{need}} cards: cut some",
+      "lands_short": "Only {{have}} lands, about {{need}} recommended",
+      "lands_over": "{{have}} lands, about {{need}} recommended",
+      "role_short": "{{role}}: {{have}} of about {{need}}"
+    },
+    "reasons": {
+      "theme": "fits the deck's tags",
+      "synergy": "works with {{card}}",
+      "role": "adds {{role}}",
+      "land": "land in the deck's colors",
+      "off_theme": "off-theme",
+      "high_cost": "expensive to cast",
+      "unowned": "not in your collection",
+      "extra_land": "extra land"
+    },
+    "roles": {
+      "creature": "creatures",
+      "removal": "removal",
+      "sweeper": "board wipes",
+      "counter": "counterspells",
+      "draw": "card draw",
+      "ramp": "ramp",
+      "threat": "finishers"
+    }
   }
 }

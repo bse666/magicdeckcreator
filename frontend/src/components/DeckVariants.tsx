@@ -50,6 +50,8 @@ function VariantView({
         })),
         tags,
         archetype: variant.archetype,
+        collection_id: collection ?? null,
+        suggest_unowned: Boolean(collection) && suggestUnowned,
       })
       void navigate(`/decks/${created.id}`)
     } catch {

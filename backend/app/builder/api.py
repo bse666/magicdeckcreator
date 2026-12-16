@@ -23,6 +23,7 @@ from app.builder.build import (
     build_commander_decks,
     build_decks,
 )
+from app.builder.edit import NeedCode, ReasonCode, suggest_edits
 from app.builder.mana import land_colors
 from app.builder.roles import Function
 from app.cards.prices import eur_prices
@@ -427,5 +428,141 @@ async def card_alternatives(session: Session, request: AlternativesRequest) -> A
                 owned=None if collection is None else collection.get(a.card.name, 0),
             )
             for a in found
+        ],
+    )
+
+
+class EditCard(BaseModel):
+    name: str = Field(min_length=1, max_length=200)
+    quantity: int = Field(ge=1, le=250)
+    board: Literal["main", "side", "commander"] = "main"
+
+
+class EditRequest(BaseModel):
+    format: str
+    # The deck as it is now, including changes that are not saved yet.
+    cards: list[EditCard] = Field(default=[], max_length=250)
+    tags: list[TagIn] = Field(default=[], max_length=5)
+    archetype: Archetype | None = None
+    # Cards just added or swapped in; suggestions include cards that work with them.
+    changed: list[str] = Field(default=[], max_length=10)
+    limit: int = Field(default=10, ge=1, le=30)
+    collection: uuid.UUID | None = None
+    # With a collection: also suggest cards it lacks (owned ones rank higher).
+    suggest_unowned: bool = False
+
+
+class NeedOut(BaseModel):
+    code: NeedCode
+    have: int
+    need: int
+    role: Function | None = None
+
+
+class ReasonOut(BaseModel):
+    code: ReasonCode
+    value: str | None = None
+
+
+class AddOut(BaseModel):
+    name: str
+    mana_cost: str | None
+    mana_value: float
+    type_line: str
+    scryfall_oracle_id: str | None
+    functions: list[Function]
+    score: float
+    reasons: list[ReasonOut]
+    price_eur: float | None = None
+    produces: list[str] = []
+    # Copies in the collection (None without a collection).
+    owned: int | None = None
+
+
+class CutOut(BaseModel):
+    name: str
+    quantity: int
+    reasons: list[ReasonOut]
+
+
+class EditResult(BaseModel):
+    archetype: Archetype
+    colors: list[str]
+    target_size: int
+    main_count: int
+    lands: int
+    target_lands: int
+    needs: list[NeedOut]
+    add: list[AddOut]
+    cut: list[CutOut]
+
+
+@router.post("/edit-suggestions")
+async def edit_suggestions(session: Session, request: EditRequest) -> EditResult:
+    """What a deck being edited needs now: gaps, cards to add and cards to cut."""
+    rules = get_rules(request.format)
+    if rules is None or rules.limited:
+        raise HTTPException(status_code=422, detail={"code": "unknown_format"})
+    collection = await owned_cards(session, request.collection) if request.collection else None
+    index = await get_card_index(session)
+    themes = {t.id: t for t in load_themes().themes}
+    tags = [Tag(t.kind, t.value) for t in request.tags if t.kind != "theme" or t.value in themes]
+    counts: Counter[str] = Counter()
+    commanders = []
+    for entry in request.cards:
+        card = index.by_name.get(entry.name)
+        if card is None:
+            continue
+        if entry.board == "commander":
+            commanders.append(card)
+        elif entry.board == "main":
+            counts[card.name] += entry.quantity
+    main = [(index.by_name[name], n) for name, n in counts.items()]
+    changed = [index.by_name[name] for name in request.changed if name in index.by_name]
+    result = suggest_edits(
+        main,
+        commanders,
+        tags,
+        themes,
+        index.cards,
+        rules,
+        request.archetype,
+        changed,
+        owned=None if request.suggest_unowned else collection,
+        preferred=collection if request.suggest_unowned else None,
+        limit=request.limit,
+    )
+    prices = await eur_prices(session, index.key)
+    return EditResult(
+        archetype=result.archetype,
+        colors=result.colors,
+        target_size=result.target_size,
+        main_count=result.main_count,
+        lands=result.lands,
+        target_lands=result.target_lands,
+        needs=[NeedOut(code=n.code, have=n.have, need=n.need, role=n.role) for n in result.needs],
+        add=[
+            AddOut(
+                name=a.card.name,
+                mana_cost=a.card.mana_cost,
+                mana_value=a.card.mana_value,
+                type_line=a.card.type_line,
+                scryfall_oracle_id=a.card.scryfall_oracle_id,
+                functions=sorted(a.functions),
+                score=a.score,
+                reasons=[ReasonOut(code=r.code, value=r.value) for r in a.reasons],
+                price_eur=prices.get(a.card.name),
+                produces=land_colors(a.card),
+                owned=None if collection is None else collection.get(a.card.name, 0),
+            )
+            for a in result.add
+        ],
+        cut=[
+            CutOut(
+                name=c.card.name,
+                quantity=c.quantity,
+                reasons=[ReasonOut(code=r.code, value=r.value) for r in c.reasons],
+            )
+            for c in result.cut
         ],
     )

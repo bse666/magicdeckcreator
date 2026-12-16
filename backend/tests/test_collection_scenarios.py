@@ -28,6 +28,14 @@ GOBLIN = [{"kind": "type", "value": "Goblin"}]
 
 @pytest.fixture
 async def client(sessionmaker: async_sessionmaker[AsyncSession]) -> AsyncIterator[TestClient]:
+    async for test_client in seeded_client(sessionmaker):
+        yield test_client
+
+
+async def seeded_client(
+    sessionmaker: async_sessionmaker[AsyncSession],
+) -> AsyncIterator[TestClient]:
+    """An app client with the synthetic card pool (modern and commander legal)."""
     reset_card_index()
     async with sessionmaker() as session:
         for values in commander_specs():
