@@ -86,6 +86,13 @@ jobs:
           tags: ghcr.io/bse666/magicdeckcreator:ci
           cache-from: type=gha
           cache-to: type=gha,mode=max
+      - name: Pull Docker Hub images of the stack through mirror.gcr.io
+        run: |
+          for image in $(docker compose config --images | grep -v '^ghcr.io/'); do
+            case "$image" in */*) ref="$image" ;; *) ref="library/$image" ;; esac
+            docker pull "mirror.gcr.io/$ref"
+            docker tag "mirror.gcr.io/$ref" "$image"
+          done
       - name: Start the stack with docker compose
         run: |
           docker compose up -d --no-build --wait --wait-timeout 120

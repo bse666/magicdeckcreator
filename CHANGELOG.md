@@ -21,7 +21,8 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ### Changed
 - CI, security scan and release builds pull BuildKit, Postgres and the
-  Docker Hub base images through Google's public mirror (mirror.gcr.io),
+  Docker Hub images (base images and the compose stack) through Google's
+  public mirror (mirror.gcr.io),
   because Docker Hub rate-limits GitHub's shared runners.
 
 ## [0.27.1] - 2026-12-16
