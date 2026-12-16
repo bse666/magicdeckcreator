@@ -8,6 +8,8 @@ import { useCardZoom } from '../cardZoom'
 import CardName from '../components/CardName'
 import { createDeck } from '../createDeck'
 import { ManaCost } from '../components/ManaSymbols'
+import { RarityBadge, RarityLegend } from '../components/Rarity'
+import { rarityKey, raritiesIn } from '../rarity'
 
 const COLORS = ['W', 'U', 'B', 'R', 'G'] as const
 const BASICS: Record<string, string> = {
@@ -89,7 +91,7 @@ function Pool({ cards }: { cards: DraftCard[] }) {
         {counted(cards).map(({ card, count }) => (
           <li key={card.name}>
             {count > 1 && `${count} `}
-            <CardName name={card.name} images={images.get(card.name)} />{' '}
+            <RarityBadge rarity={card.rarity} /> <CardName name={card.name} images={images.get(card.name)} />{' '}
             <span className="hint">
               <ManaCost cost={card.mana_cost} />
             </span>
@@ -205,9 +207,16 @@ function PackCard({
     ...card.roles.map((role) => t(`draft.roles.${role}`)),
     ...card.keywords.map((k) => t(`themes.keywordNames.${k}`, { defaultValue: k })),
   ]
+  const rarity = rarityKey(card.rarity)
   return (
     <li>
-      <button type="button" {...zoom} disabled={disabled} onClick={onPick}>
+      <button
+        type="button"
+        className={`rarity-frame rarity-${rarity}`}
+        {...zoom}
+        disabled={disabled}
+        onClick={onPick}
+      >
         <CardImage
           src={images?.normal}
           alt={card.name}
@@ -224,9 +233,7 @@ function PackCard({
           }
         />
         <span className="card-meta">
-          <span className={`rarity rarity-${card.rarity}`}>
-            {t(`draft.rarity.${card.rarity}`, { defaultValue: card.rarity })}
-          </span>
+          <span className="rarity">{t(`draft.rarity.${rarity}`)}</span>
           {hints && abilities.length > 0 && <> · {abilities.join(', ')}</>}
         </span>
       </button>
@@ -301,6 +308,7 @@ function Picking({
             <input type="checkbox" checked={hints} onChange={(e) => setHints(e.target.checked)} />{' '}
             {t('draft.showHints')}
           </label>
+          <RarityLegend rarities={raritiesIn(pack.cards)} />
           <ul className="draft-pack">
             {pack.cards.map((card, i) => (
               <PackCard
@@ -429,6 +437,7 @@ function DeckBuilder({ draft }: { draft: Draft }) {
                 {main[card.name] ?? 0}/{count}
               </td>
               <td>
+                <RarityBadge rarity={card.rarity} />{' '}
                 <CardName name={card.name} images={images.get(card.name)} />
               </td>
               <td>

@@ -6,6 +6,18 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.28.0] - 2026-12-16
+
+### Added
+- Draft cards show their rarity at a glance: each card in the pack has a
+  frame in the rarity's color (common gray, uncommon blue, rare gold,
+  mythic orange with a glow, special teal, bonus pink), the rarity's name
+  stays written under the card, and a small legend above the pack lists
+  the colors. Your picks and the deck builder show a colored letter badge
+  (C/U/R/M/S/B) with the full name on hover and for screen readers.
+- All rarity colors meet a 4.5:1 contrast in the light and the dark theme;
+  a browser test checks the frames in both schemes.
+
 ## [0.27.1] - 2026-12-16
 
 ### Fixed

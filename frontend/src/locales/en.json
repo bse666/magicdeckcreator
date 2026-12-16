@@ -489,8 +489,19 @@
       "common": "Common",
       "uncommon": "Uncommon",
       "rare": "Rare",
-      "mythic": "Mythic"
+      "mythic": "Mythic",
+      "special": "Special",
+      "bonus": "Bonus"
     },
+    "rarityShort": {
+      "common": "C",
+      "uncommon": "U",
+      "rare": "R",
+      "mythic": "M",
+      "special": "S",
+      "bonus": "B"
+    },
+    "rarityLegend": "Rarity colors",
     "buildHeading": "Build your deck",
     "buildHint": "Add cards from your picks with + and fill up with basic lands; a draft deck usually has {{size}} cards with about {{lands}} lands. Cards you leave out go to the sideboard.",
     "deckCount": "{{count}} of {{size}} cards",

@@ -135,15 +135,36 @@ tr.theme-card td:nth-child(2) { font-weight: 600; color: #7a4fd6; }
 .draft-seats .me { font-weight: 600; }
 .draft-pack { display: grid; grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr)); gap: 0.5rem; list-style: none; padding: 0; }
 .draft-pack button { display: grid; gap: 0.2rem; width: 100%; padding: 0.25rem; border: 1px solid rgb(128 128 128 / 0.4); border-radius: 0.5rem; background: transparent; color: inherit; font: inherit; cursor: pointer; }
-.draft-pack button:hover, .draft-pack button:focus-visible { border-color: #7a4fd6; outline: 2px solid #7a4fd6; }
+.draft-pack button:hover, .draft-pack button:focus-visible { outline: 2px solid #7a4fd6; outline-offset: 2px; }
 .draft-pack img:not(.mana-symbol) { width: 100%; height: auto; border-radius: 0.4rem; }
 .draft-card-text { overflow-wrap: anywhere; display: grid; gap: 0.2rem; min-height: 8rem; text-align: left; font-size: 0.85rem; }
 .rarity { font-size: 0.75rem; }
 .card-meta { font-size: 0.75rem; line-height: 1.3; text-align: left; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .draft-hints-toggle { display: block; margin: 0 0 0.5rem; }
-.rarity-rare { color: #b8860b; }
-.rarity-mythic { color: #d2541e; }
-.rarity-uncommon { color: #708090; }
+/* Rarity colors: each meets 4.5:1 against the light and the dark page background,
+   and the text is always shown too, so color is never the only hint. */
+.rarity-common { --rarity: light-dark(#5f6b76, #b0bac4); }
+.rarity-uncommon { --rarity: light-dark(#2f6a99, #8cc4ee); }
+.rarity-rare { --rarity: light-dark(#8a6200, #f2c14e); }
+.rarity-mythic { --rarity: light-dark(#c03a0a, #ff8f5e); }
+.rarity-special { --rarity: light-dark(#0d7368, #4fd6c8); }
+.rarity-bonus { --rarity: light-dark(#a0216b, #f58ac6); }
+.draft-pack .rarity-frame { border: 3px solid var(--rarity); }
+.draft-pack .rarity-frame.rarity-common { border-width: 2px; }
+.draft-pack .rarity-frame.rarity-mythic { box-shadow: 0 0 0.6rem var(--rarity); }
+.rarity-frame .rarity { color: var(--rarity); font-weight: 600; }
+.rarity-badge {
+  display: inline-block; min-width: 1.15rem; padding: 0 0.2rem; border-radius: 0.25rem;
+  background: var(--rarity); color: light-dark(#fff, #121212);
+  font-size: 0.7rem; font-weight: 700; line-height: 1.15rem; text-align: center; vertical-align: 0.1em;
+}
+.rarity-legend { display: flex; flex-wrap: wrap; gap: 0.25rem 0.9rem; margin: 0 0 0.5rem; padding: 0; list-style: none; font-size: 0.8rem; }
+.rarity-legend li { display: inline-flex; align-items: center; gap: 0.3rem; }
+.rarity-swatch { width: 0.8rem; height: 0.8rem; border-radius: 50%; background: var(--rarity); }
+.visually-hidden {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0;
+}
 .draft-build td:last-child { white-space: nowrap; }
 .draft-build button { min-width: 1.8rem; margin-left: 0.2rem; }
 .draft-lands { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; align-items: center; margin: 1rem 0; }

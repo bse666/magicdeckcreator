@@ -79,3 +79,4 @@
 - [x] Edit suggestions after each change (needs, cards to add and cut)
 - [x] Decks remember their collection; unowned cards marked in the deck
 - [x] Mobile layout for the rest of the app (builder, draft, collection pages)
+- [x] Rarity-colored frames, badges and legend for draft cards
