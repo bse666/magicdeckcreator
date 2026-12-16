@@ -8,3 +8,10 @@ __pycache__/
 .pytest_cache/
 backend/static/
 backend/image-cache/
+
+# Private collection exports (ManaBox, Moxfield, ...): never commit real
+# collections. Tests use small synthetic files in backend/tests/fixtures.
+private-testdata/
+*Collection*.csv
+*collection*.csv
+!backend/tests/fixtures/*.sample.csv

@@ -1,0 +1,14 @@
+Binder Name,Binder Type,Name,Set code,Set name,Collector number,Foil,Rarity,Quantity,ManaBox ID,Scryfall ID,Purchase price,Misprint,Altered,Signed,Condition,Language,Proxy,Purchase price currency,Added
+Red,binder,Goblin 0,TST,Test Set,1,normal,common,2,1,00000000-0000-0000-0000-000000000001,0.10,false,false,false,near_mint,en,false,EUR,2026-01-01T00:00:00.000Z
+Red,binder,Goblin 0,TST,Test Set,1,foil,common,1,2,00000000-0000-0000-0000-000000000001,0.30,false,false,false,near_mint,de,false,EUR,2026-01-01T00:00:00.000Z
+Red,binder,Goblin 1,TST,Test Set,2,normal,common,1,3,00000000-0000-0000-0000-000000000002,0.10,false,false,false,near_mint,en,false,EUR,2026-01-01T00:00:00.000Z
+Red,binder,Goblin 2,TST,Test Set,3,normal,common,1,4,00000000-0000-0000-0000-000000000003,0.10,false,false,false,near_mint,en,false,EUR,2026-01-01T00:00:00.000Z
+Red,binder,Goblin 3,TST,Test Set,4,normal,uncommon,2,5,00000000-0000-0000-0000-000000000004,0.20,false,false,false,near_mint,en,false,EUR,2026-01-01T00:00:00.000Z
+Red,binder,Goblin Lord,TST,Test Set,5,normal,rare,1,6,00000000-0000-0000-0000-000000000005,1.50,false,false,false,near_mint,en,false,EUR,2026-01-01T00:00:00.000Z
+Red,binder,Shock 0,TST,Test Set,6,normal,common,4,7,00000000-0000-0000-0000-000000000006,0.10,false,false,false,near_mint,en,false,EUR,2026-01-01T00:00:00.000Z
+Red,binder,Shock 1,TST,Test Set,7,normal,common,2,8,00000000-0000-0000-0000-000000000007,0.10,false,false,false,near_mint,en,false,EUR,2026-01-01T00:00:00.000Z
+Red,binder,Bear 0,TST,Test Set,8,normal,common,3,9,00000000-0000-0000-0000-000000000008,0.05,false,false,false,near_mint,en,false,EUR,2026-01-01T00:00:00.000Z
+Red,binder,Bear 1,TST,Test Set,9,normal,common,3,10,00000000-0000-0000-0000-000000000009,0.05,false,false,false,near_mint,en,false,EUR,2026-01-01T00:00:00.000Z
+Blue,binder,Divination 0,TST,Test Set,10,normal,common,2,11,00000000-0000-0000-0000-000000000010,0.05,false,false,false,near_mint,en,false,EUR,2026-01-01T00:00:00.000Z
+Lands,box,Mountain,TST,Test Set,11,normal,common,20,12,00000000-0000-0000-0000-000000000011,0.01,false,false,false,near_mint,en,false,EUR,2026-01-01T00:00:00.000Z
+Tokens,box,Goblin Token,TTST,Test Set Tokens,1,normal,common,5,13,00000000-0000-0000-0000-000000000012,0.01,false,false,false,near_mint,en,false,EUR,2026-01-01T00:00:00.000Z

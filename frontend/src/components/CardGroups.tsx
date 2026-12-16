@@ -13,6 +13,8 @@ export interface GroupedCard {
   mana_cost: string | null
   type_line: string | null
   highlight?: boolean
+  // Short marker shown next to the card, e.g. "not in your collection".
+  note?: string
 }
 
 function groupOf(card: GroupedCard): Group {
@@ -46,10 +48,18 @@ export default function CardGroups<T extends GroupedCard>({
             <table className="cards">
               <tbody>
                 {shown.map((card) => (
-                  <tr key={card.name} className={card.highlight ? 'theme-card' : undefined}>
+                  <tr
+                    key={card.name}
+                    className={
+                      [card.highlight && 'theme-card', card.note && 'not-owned']
+                        .filter(Boolean)
+                        .join(' ') || undefined
+                    }
+                  >
                     <td>{card.quantity}</td>
                     <td>
                       <CardName name={card.name} images={images.get(card.name)} />
+                      {card.note && <span className="owned-note">{card.note}</span>}
                     </td>
                     <td>
                       <ManaCost cost={card.mana_cost} />

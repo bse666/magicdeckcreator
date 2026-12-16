@@ -130,7 +130,6 @@
       "R": "Red",
       "G": "Green"
     },
-    "noFormat": "Choose a format above to see only cards legal in it.",
     "resultCount": "{{count}} matching cards, showing the best {{shown}}.",
     "card": "Card",
     "cost": "Cost",
@@ -256,7 +255,9 @@
       "Protection": "Protection",
       "Toxic": "Toxic",
       "Proliferate": "Proliferate"
-    }
+    },
+    "noTags": "Add at least one tag (theme, creature type or keyword) to build decks.",
+    "noFormatBuild": "Choose a format above to build decks; until then cards of all formats are shown."
   },
   "builder": {
     "build": "Build decks",
@@ -301,13 +302,17 @@
       "unknown_format": "Unknown format.",
       "generic": "Something went wrong. Please try again.",
       "unknown_commander": "This card cannot be a commander in this format.",
-      "collection_not_found": "This collection does not exist (any more)."
+      "collection_not_found": "This collection does not exist (any more).",
+      "no_cards_in_collection": "Your collection has no cards that are legal in this format and fit these colors.",
+      "no_commander_in_collection": "Your collection has no card that can be a commander in this format.",
+      "commander_not_owned": "This commander is not in your collection. Turn on “Also suggest cards I don't own” to build with it anyway."
     },
     "commander": "Commander",
     "otherCommanders": "Other commanders for these tags",
     "useCommander": "Build with {{name}}",
     "missingCards_one": "Only enough fitting cards for all but {{count}} slot; a basic land fills it.",
-    "missingCards_other": "Not enough fitting cards for {{count}} slots; basic lands fill them."
+    "missingCards_other": "Not enough fitting cards for {{count}} slots; basic lands fill them.",
+    "noThemeCards": "None of the cards used fit your tags; try other tags or colors."
   },
   "plan": {
     "heading": "Game plan",
@@ -590,7 +595,15 @@
       "edit_token_invalid": "The edit link is not valid.",
       "too_large": "The file is too large (at most 3 MB).",
       "generic": "Something went wrong. Please try again."
-    }
+    },
+    "suggestUnowned": "Also suggest cards I don't own",
+    "suggestUnownedHint": "Your own cards come first; other cards are only added where they improve the deck and are marked.",
+    "notOwned": "not in your collection",
+    "notOwnedCopies_one": "{{count}} copy missing",
+    "notOwnedCopies_other": "{{count}} copies missing",
+    "unownedSummary_one": "{{count}} card of this deck is not in your collection yet.",
+    "unownedSummary_other": "{{count}} cards of this deck are not in your collection yet.",
+    "unownedPrice": "Buying them costs about {{price}}."
   },
   "share": {
     "copySearch": "Copy link to this search",
@@ -643,7 +656,9 @@
     "within": "Price {{price}}, within the budget.",
     "over": "Price {{price}}, over the budget of {{limit}}.",
     "priciest": "Most expensive: {{cards}}.",
-    "swapHint": "Budget mode: the ⇄ button next to a card suggests cheaper cards for the same job."
+    "swapHint": "Budget mode: the ⇄ button next to a card suggests cheaper cards for the same job.",
+    "withinOwned": "Still to buy: {{price}}, within budget.",
+    "overOwned": "Still to buy: {{price}}, over the budget of {{limit}}."
   },
   "symbols": {
     "colors": {

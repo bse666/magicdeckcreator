@@ -7,7 +7,7 @@ key synergies and the usual export formats (.txt, .dec, Cockatrice .cod,
 MTGO .dek, MTGA, CSV).
 
 Build Commander decks around a fitting commander, import your collection and
-build only from cards you own, set a budget in euros and get cheaper
+build only from cards you own (or let it suggest the cards you still need), set a budget in euros and get cheaper
 alternatives, check the mana base (land count, color sources, curve) with
 suggestions, test decks with sample hands, goldfish games and an opening hand
 simulation,

@@ -6,6 +6,45 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.26.0] - 2026-12-16
+
+### Added
+- Building from a collection can also suggest cards you do not own yet
+  ("Also suggest cards I don't own"). Your own cards come first; other cards
+  are only added where they improve the deck. Every card you lack is marked
+  "not in your collection" (or how many copies are missing), and the deck
+  shows how many cards you still need and roughly what they cost. Swap
+  suggestions follow the same choice and mark unowned cards.
+  - API: `suggest_unowned` in `POST /api/builder/decks` and
+    `/api/builder/alternatives`; cards get `missing`, variants
+    `unowned_cards` and `unowned_price_eur`, alternatives `owned`.
+  - MCP: `build_deck` takes `suggest_unowned` and lists `not_owned` cards;
+    `find_cards` takes `collection`.
+
+### Fixed
+- Building from an imported collection now uses the collection everywhere:
+  the matching cards list and the follow-up tag suggestions only show cards
+  you own (`collection` in `POST /api/themes/match` and `/api/themes/related`),
+  so they agree with the built decks.
+- Changing the collection (or the new option) no longer keeps showing decks
+  that were built before the change.
+- The "Build decks" button is shown as soon as a collection is chosen (for
+  example after "Build a deck from this collection"), with a hint when a
+  format or a tag is still missing, instead of being hidden.
+- Collections whose cards do not fit the tags no longer fail: the deck colors
+  then follow the cards you own instead of defaulting to red.
+- Clear messages when a collection has no usable cards for the format or
+  colors, no possible commander, or lacks the chosen commander
+  (`no_cards_in_collection`, `no_commander_in_collection`,
+  `commander_not_owned`), and a hint when no card of the deck fits the tags.
+- A deleted collection (or one from an old link) is no longer kept selected.
+- Budget mode with a collection counts only the cards you still have to buy.
+- Swapping a card in a collection deck marks copies you do not own.
+
+### Changed
+- Real collection exports are ignored by Git; tests use a small synthetic
+  ManaBox-style CSV.
+
 ## [0.25.1] - 2026-12-05
 
 ### Security

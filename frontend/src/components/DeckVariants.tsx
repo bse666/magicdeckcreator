@@ -19,6 +19,7 @@ function VariantView({
   format,
   tags,
   collection,
+  suggestUnowned,
   budget,
 }: Props & { variant: Variant }) {
   const { t, i18n } = useTranslation()
@@ -91,10 +92,19 @@ function VariantView({
         <li>{t('builder.themeCards', { count: stats.theme_cards })}</li>
         {stats.price_eur != null && (
           <li className={variant.over_budget ? 'over-budget' : undefined}>
-            {t(variant.over_budget ? 'budget.over' : 'budget.within', {
+            {t(
+              collection
+                ? variant.over_budget
+                  ? 'budget.overOwned'
+                  : 'budget.withinOwned'
+                : variant.over_budget
+                  ? 'budget.over'
+                  : 'budget.within',
+              {
               price: euro(stats.price_eur, i18n.language),
               limit: budget ? euro(budget, i18n.language) : '',
-            })}
+              },
+            )}
           </li>
         )}
         <li>
@@ -106,6 +116,15 @@ function VariantView({
       </ul>
       <Curve curve={stats.curve} />
       <GamePlan overview={variant.overview} showCurve={false} />
+      {variant.unowned_cards > 0 && (
+        <p className="unowned-summary">
+          {t('collections.unownedSummary', { count: variant.unowned_cards })}
+          {variant.unowned_price_eur != null &&
+            variant.unowned_price_eur > 0 &&
+            ` ${t('collections.unownedPrice', { price: euro(variant.unowned_price_eur, i18n.language) })}`}
+        </p>
+      )}
+      {stats.theme_cards === 0 && <p className="hint">{t('builder.noThemeCards')}</p>}
       {variant.missing_cards > 0 && (
         <p className="hint">{t('builder.missingCards', { count: variant.missing_cards })}</p>
       )}
@@ -116,7 +135,16 @@ function VariantView({
       <CardGroups
         cards={cards
           .filter((c) => c.board !== 'commander')
-          .map((c) => ({ ...c, highlight: c.theme.length > 0 }))}
+          .map((c) => ({
+            ...c,
+            highlight: c.theme.length > 0,
+            note:
+              c.missing && c.missing > 0
+                ? c.missing >= c.quantity
+                  ? t('collections.notOwned')
+                  : t('collections.notOwnedCopies', { count: c.missing })
+                : undefined,
+          }))}
         actions={(card) =>
           card.type_line.startsWith('Basic') ? null : (
             <SwapCard
@@ -127,12 +155,23 @@ function VariantView({
               tags={tags}
               colors={variant.colors}
               collection={collection}
+              suggestUnowned={suggestUnowned}
               cheaper={budget != null}
               onPick={(alternative) =>
                 setCards(
                   cards.map((c) =>
                     c.name === card.name
-                      ? { ...c, ...alternative, quantity: c.quantity, board: c.board }
+                      ? {
+                          ...c,
+                          ...alternative,
+                          quantity: c.quantity,
+                          board: c.board,
+                          // Copies the collection lacks after the swap.
+                          missing:
+                            alternative.owned == null
+                              ? 0
+                              : Math.max(c.quantity - alternative.owned, 0),
+                        }
                       : c,
                   ),
                 )
@@ -157,6 +196,8 @@ interface Props {
   tags: Tag[]
   // Build and swap only with cards of this collection.
   collection?: string | null
+  // With a collection: cards it lacks may be suggested too (marked as missing).
+  suggestUnowned?: boolean
   // Budget mode: price limit in EUR for the deck.
   budget?: number | null
 }

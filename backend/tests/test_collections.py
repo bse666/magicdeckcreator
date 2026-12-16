@@ -1,4 +1,6 @@
 from collections.abc import AsyncIterator
+from pathlib import Path
+from typing import Any, cast
 
 import pytest
 from fastapi.testclient import TestClient
@@ -133,3 +135,118 @@ async def test_collection_summaries(client: TestClient) -> None:
     )
     assert [(c["name"], c["card_count"]) for c in response.json()] == [("A", 2)]
     assert "cards" not in response.json()[0]
+
+
+MANABOX_SAMPLE = Path(__file__).parent / "fixtures" / "manabox-collection.sample.csv"
+MANABOX_OWNED = {
+    "Goblin 0": 3,
+    "Goblin 1": 1,
+    "Goblin 2": 1,
+    "Goblin 3": 2,
+    "Goblin Lord": 1,
+    "Shock 0": 4,
+    "Shock 1": 2,
+    "Bear 0": 3,
+    "Bear 1": 3,
+    "Divination 0": 2,
+    "Mountain": 20,
+}
+
+
+def _import_manabox(client: TestClient) -> dict[str, Any]:
+    response = client.post(
+        "/api/collections", json={"name": "ManaBox", "text": MANABOX_SAMPLE.read_text()}
+    )
+    assert response.status_code == 201, response.text
+    return cast(dict[str, Any], response.json())
+
+
+def _build(client: TestClient, **extra: Any) -> dict[str, Any]:
+    response = client.post(
+        "/api/builder/decks",
+        json={
+            "tags": [{"kind": "type", "value": "Goblin"}],
+            "format": "modern",
+            "archetypes": ["aggro"],
+            **extra,
+        },
+    )
+    assert response.status_code == 200, response.text
+    return cast(dict[str, Any], response.json())
+
+
+def test_parse_manabox_export() -> None:
+    counts = parse_collection(MANABOX_SAMPLE.read_text())
+    # Printings and foils of a card add up; tokens are kept for the name lookup.
+    assert counts == MANABOX_OWNED | {"Goblin Token": 5}
+
+
+async def test_build_from_manabox_collection_keeps_synergies(client: TestClient) -> None:
+    collection = _import_manabox(client)
+    assert collection["unknown"] == ["Goblin Token"]
+    assert {c["name"]: c["quantity"] for c in collection["cards"]} == MANABOX_OWNED
+
+    variant = _build(client, collection=collection["id"])["variants"][0]
+    cards = {c["name"]: c for c in variant["cards"]}
+    assert variant["colors"] == ["R"]
+    assert sum(c["quantity"] for c in cards.values()) == 60
+    for card in cards.values():
+        if card["name"] != "Mountain":  # basic lands are always available
+            assert card["quantity"] <= MANABOX_OWNED.get(card["name"], 0), card
+        assert card["missing"] == 0
+    # The same theme roles as with all cards: members and the payoff lord.
+    assert cards["Goblin Lord"]["theme"][0]["roles"] == ["member", "payoff"]
+    assert all(cards[f"Goblin {i}"]["theme"] for i in range(4))
+    assert variant["stats"]["theme_cards"] == 8
+    assert variant["unowned_cards"] == 0
+    assert variant["overview"]["synergies"]
+
+    matches = client.post(
+        "/api/themes/match",
+        json={
+            "tags": [{"kind": "type", "value": "Goblin"}],
+            "format": "modern",
+            "collection": collection["id"],
+        },
+    ).json()
+    assert {c["name"] for c in matches["cards"]} == {
+        "Goblin 0",
+        "Goblin 1",
+        "Goblin 2",
+        "Goblin 3",
+        "Goblin Lord",
+    }
+
+
+async def test_build_from_collection_with_unowned_suggestions(client: TestClient) -> None:
+    collection = _import_manabox(client)
+    variant = _build(client, collection=collection["id"], suggest_unowned=True)["variants"][0]
+    cards = {c["name"]: c for c in variant["cards"]}
+    assert sum(c["quantity"] for c in cards.values()) == 60
+    assert variant["missing_cards"] == 0
+    # Owned theme cards are all used, other cards fill the gaps and are marked.
+    for name in ("Goblin 0", "Goblin 1", "Goblin 2", "Goblin 3", "Goblin Lord"):
+        assert name in cards
+    for card in cards.values():
+        owned = MANABOX_OWNED.get(card["name"], 0)
+        expected = 0 if card["name"] == "Mountain" else max(card["quantity"] - owned, 0)
+        assert card["missing"] == expected, card
+    assert variant["unowned_cards"] == sum(c["missing"] for c in cards.values()) > 0
+    assert variant["unowned_price_eur"] == 0  # no prices in the test data
+
+    alternatives = client.post(
+        "/api/builder/alternatives",
+        json={
+            "format": "modern",
+            "card": "Goblin 0",
+            "collection": collection["id"],
+            "suggest_unowned": True,
+            "tags": [{"kind": "type", "value": "Goblin"}],
+        },
+    ).json()["alternatives"]
+    owned_of = {a["name"]: a["owned"] for a in alternatives}
+    assert owned_of["Goblin 3"] == 2
+    assert any(owned == 0 for owned in owned_of.values())
+    # Owned alternatives come before unowned ones.
+    owned_flags = [owned > 0 for owned in owned_of.values()]
+    assert owned_flags == sorted(owned_flags, reverse=True)
