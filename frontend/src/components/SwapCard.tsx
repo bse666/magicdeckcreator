@@ -1,7 +1,11 @@
-import { useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 import { type Tag, type TagMatch, sendJson } from '../api'
+import { type CardImages, useCardImages } from '../cardImages'
+import { useFloating } from '../floating'
 import { euro } from '../money'
+import CardPreview from './CardPreview'
 import { ManaCost } from './ManaSymbols'
 
 export interface Alternative {
@@ -35,6 +39,35 @@ interface Props {
 
 const REROLL_FROM = 5
 
+/** One suggestion: its (localized) name picks it; hovering or focusing shows the card. */
+function SwapOption({
+  option,
+  images,
+  onPick,
+}: {
+  option: Alternative
+  images: CardImages | null | undefined
+  onPick: () => void
+}) {
+  const { t, i18n } = useTranslation()
+  const preview = useFloating(() =>
+    images ? <CardPreview name={option.name} images={images} /> : null,
+  )
+  const local = images?.local_name && images.local_name !== option.name ? images.local_name : null
+  return (
+    <li>
+      <button type="button" title={local ? option.name : undefined} {...preview} onClick={onPick}>
+        {local ?? option.name}
+      </button>
+      <span className="hint">
+        <ManaCost cost={option.mana_cost} /> {option.type_line}
+        {option.price_eur != null && ` · ${euro(option.price_eur, i18n.language)}`}
+        {option.owned === 0 && ` · ${t('collections.notOwned')}`}
+      </span>
+    </li>
+  )
+}
+
 /** Buttons to swap a card for a similar one (chosen from a list) or a random good fit. */
 export default function SwapCard({
   card,
@@ -47,11 +80,67 @@ export default function SwapCard({
   cheaper = false,
   onPick,
 }: Props) {
-  const { t, i18n } = useTranslation()
+  const { t } = useTranslation()
   const [options, setOptions] = useState<Alternative[] | null>(null)
   const [open, setOpen] = useState(false)
   const [failed, setFailed] = useState(false)
   const [busy, setBusy] = useState(false)
+  const toggleRef = useRef<HTMLButtonElement>(null)
+  const panelRef = useRef<HTMLUListElement>(null)
+  const [position, setPosition] = useState<{ left: number; top: number } | null>(null)
+  const images = useCardImages(open && options ? options.map((o) => o.name) : [])
+
+  // The list floats above the page (outside the card columns, which would clip it),
+  // next to the button and inside the viewport.
+  useLayoutEffect(() => {
+    if (!open || !toggleRef.current || !panelRef.current) return
+    const update = () => {
+      if (!toggleRef.current || !panelRef.current) return
+      const button = toggleRef.current.getBoundingClientRect()
+      const panel = panelRef.current.getBoundingClientRect()
+      const margin = 8
+      // Below the button, right-aligned with it; above it when there is no room below.
+      let top = button.bottom + 4
+      if (top + panel.height > window.innerHeight - margin) {
+        top = Math.max(margin, button.top - 4 - panel.height)
+      }
+      const left = Math.min(
+        Math.max(margin, button.right - panel.width),
+        window.innerWidth - margin - panel.width,
+      )
+      setPosition({ left: Math.max(margin, left), top })
+    }
+    update()
+    window.addEventListener('resize', update)
+    window.addEventListener('scroll', update, true)
+    return () => {
+      window.removeEventListener('resize', update)
+      window.removeEventListener('scroll', update, true)
+    }
+  }, [open, options, images])
+
+  // Close on Escape or a click elsewhere.
+  useEffect(() => {
+    if (!open) return
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setOpen(false)
+        toggleRef.current?.focus()
+      }
+    }
+    const onPointer = (event: PointerEvent) => {
+      const target = event.target as Node
+      if (!panelRef.current?.contains(target) && !toggleRef.current?.contains(target)) {
+        setOpen(false)
+      }
+    }
+    document.addEventListener('keydown', onKey)
+    document.addEventListener('pointerdown', onPointer)
+    return () => {
+      document.removeEventListener('keydown', onKey)
+      document.removeEventListener('pointerdown', onPointer)
+    }
+  }, [open])
 
   async function load(): Promise<Alternative[]> {
     if (options) return options
@@ -96,6 +185,7 @@ export default function SwapCard({
   return (
     <span className="swap">
       <button
+        ref={toggleRef}
         type="button"
         className="icon"
         disabled={busy}
@@ -117,29 +207,34 @@ export default function SwapCard({
         🎲
       </button>
       {failed && <span role="alert">{t('decks.errors.generic')}</span>}
-      {open && options && (
-        <ul className="swap-options">
-          {options.length === 0 && <li>{t('swap.none')}</li>}
-          {options.map((option) => (
-            <li key={option.name}>
-              <button
-                type="button"
-                onClick={() => {
+      {open &&
+        options &&
+        createPortal(
+          <ul
+            ref={panelRef}
+            className="swap-options"
+            aria-label={t('swap.choose', { card })}
+            style={
+              position
+                ? { left: position.left, top: position.top }
+                : { left: 0, top: 0, visibility: 'hidden' }
+            }
+          >
+            {options.length === 0 && <li>{t('swap.none')}</li>}
+            {options.map((option) => (
+              <SwapOption
+                key={option.name}
+                option={option}
+                images={images.get(option.name)}
+                onPick={() => {
                   setOpen(false)
                   onPick(option)
                 }}
-              >
-                {option.name}
-              </button>{' '}
-              <span className="hint">
-                <ManaCost cost={option.mana_cost} /> {option.type_line}
-                {option.price_eur != null && ` · ${euro(option.price_eur, i18n.language)}`}
-                {option.owned === 0 && ` · ${t('collections.notOwned')}`}
-              </span>
-            </li>
-          ))}
-        </ul>
-      )}
+              />
+            ))}
+          </ul>,
+          document.body,
+        )}
     </span>
   )
 }
