@@ -32,6 +32,16 @@ and the project uses [Semantic Versioning](https://semver.org/).
 - The deck page layout adapts to small screens: card rows wrap into name
   and controls, buttons are at least 44 px on touch screens.
 
+## [0.26.1] - 2026-12-16
+
+### Fixed
+- Swap suggestions (⇄) open in a floating list above the page instead of
+  inside the card columns, so they are no longer cut off or wrapped in the
+  creature and land columns. The list stays inside the window, scrolls when
+  long and closes with Escape or a click elsewhere.
+- Swap suggestions show the card on hover or keyboard focus, like the deck
+  list, and use localized card names.
+
 ## [0.26.0] - 2026-12-16
 
 ### Added
