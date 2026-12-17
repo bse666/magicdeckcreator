@@ -89,7 +89,13 @@ jobs:
             echo
             docker compose exec -T app sh -c 'id && touch /data/images/.write-check'
           }
-          docker compose pull --quiet
+          # Docker Hub rate-limits shared runners; pull its images through mirror.gcr.io.
+          for image in $(docker compose config --images | grep -v '^ghcr.io/'); do
+            case "$image" in */*) ref="$image" ;; *) ref="library/$image" ;; esac
+            docker pull --quiet "mirror.gcr.io/$ref"
+            docker tag "mirror.gcr.io/$ref" "$image"
+          done
+          docker compose pull --quiet app
           check            # fresh volumes
           docker compose down
           check            # the same volumes again, as after an update
