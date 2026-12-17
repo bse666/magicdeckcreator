@@ -503,8 +503,19 @@
       "common": "Häufig",
       "uncommon": "Nicht so häufig",
       "rare": "Selten",
-      "mythic": "Mythisch selten"
+      "mythic": "Mythisch selten",
+      "special": "Spezial",
+      "bonus": "Bonus"
     },
+    "rarityShort": {
+      "common": "C",
+      "uncommon": "U",
+      "rare": "R",
+      "mythic": "M",
+      "special": "S",
+      "bonus": "B"
+    },
+    "rarityLegend": "Farben der Seltenheit",
     "savingDeck": "Speichert …",
     "savedDeck": "Du hast aus diesem Draft ein Deck gespeichert.",
     "openDeck": "Deck öffnen",
