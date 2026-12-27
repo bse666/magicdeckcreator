@@ -305,7 +305,8 @@
       "collection_not_found": "This collection does not exist (any more).",
       "no_cards_in_collection": "Your collection has no cards that are legal in this format and fit these colors.",
       "no_commander_in_collection": "Your collection has no card that can be a commander in this format.",
-      "commander_not_owned": "This commander is not in your collection. Turn on “Also suggest cards I don't own” to build with it anyway."
+      "commander_not_owned": "This commander is not in your collection. Turn on “Also suggest cards I don't own” to build with it anyway.",
+      "tags_required": "Add at least one tag."
     },
     "commander": "Commander",
     "otherCommanders": "Other commanders for these tags",
@@ -346,7 +347,10 @@
     "synergies": "Synergies",
     "members": "Part of it: {{cards}}.",
     "enablers": "Enabled by: {{cards}}.",
-    "payoffs": "Rewarded by: {{cards}}."
+    "payoffs": "Rewarded by: {{cards}}.",
+    "commander": "{{name}} costs {{mana}} mana.",
+    "commanderThemes": "Build on: {{themes}}.",
+    "commanderSupport": "Works best with {{cards}}."
   },
   "exports": {
     "heading": "Export",
@@ -753,6 +757,65 @@
       "draw": "card draw",
       "ramp": "ramp",
       "threat": "finishers"
+    }
+  },
+  "commander": {
+    "heading": "Build around a commander",
+    "teaser": "Pick a commander and get tips on which cards go well with it, then build a 100-card deck around it.",
+    "open": "Choose a commander",
+    "fromThemes": "Already have a commander in mind?",
+    "search": "Search for a commander",
+    "placeholder": "Name, in English or your language",
+    "popular": "Often played commanders",
+    "none": "No commander found. Try another part of the name.",
+    "noneOwned": "No commander found in this collection.",
+    "searching": "Searching…",
+    "choose": "Choose {{name}}",
+    "change": "Choose another commander",
+    "identity": "Color identity: {{colors}}",
+    "colorless": "colorless",
+    "themes": "What the deck should be about",
+    "themesHint": "Taken from the commander's rules text. Remove what you don't want or add your own themes; tips and deck follow your choice.",
+    "noThemes": "No theme chosen. The deck gets good cards in the commander's colors.",
+    "suggestTheme": "Add again:",
+    "picked_one": "{{count}} card is set for your deck",
+    "picked_other": "{{count}} cards are set for your deck",
+    "pickedHint": "Every suggested deck will contain them.",
+    "unpick": "Take {{card}} out again",
+    "build": "Build decks with this commander",
+    "unknown": "The commander {{name}} was not found.",
+    "tips": {
+      "heading": "Tips for {{name}}",
+      "intro": "Cards that go well with your commander and are not in the deck yet. + adds a card.",
+      "loading": "Looking for fitting cards…",
+      "empty": "No fitting cards found.",
+      "add": "Add {{card}}",
+      "haveNeed": "{{have}} of about {{need}} in the deck",
+      "groups": {
+        "synergy": "Synergy: {{tag}}",
+        "ramp": "Ramp (more mana)",
+        "draw": "Card draw",
+        "removal": "Removal",
+        "sweeper": "Board wipes",
+        "protection": "Protection for your commander",
+        "lands": "Lands"
+      },
+      "reasons": {
+        "feeds": "{{tag}}: what your commander wants",
+        "rewards": "{{tag}}: profits from your commander",
+        "shares": "fits {{tag}}",
+        "protects": "protects your commander",
+        "fixing": "makes several of your colors",
+        "staple": "often played land"
+      }
+    },
+    "claude": {
+      "ask": "Let Claude pick and explain cards",
+      "again": "Ask Claude again",
+      "hint": "Claude reads your commander, the deck so far and these tips.",
+      "heading": "Claude's picks",
+      "empty": "Claude had no usable picks this time. The tips below still apply.",
+      "note": "Written by Claude. Card names, legality and colors were checked; check the reasons against the cards."
     }
   }
 }

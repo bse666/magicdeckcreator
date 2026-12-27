@@ -226,7 +226,7 @@ async def test_find_commanders(client: TestClient) -> None:
     assert names(q="boss mkaer")[0] == "Boss Maker"
     assert names(q="goblinmach")[0] == "Boss Maker"  # the German name
     assert names(q="izzet") == ["Izzet Boss"]
-    assert names(q="Goblin Lord") == []  # not legendary
+    assert "Goblin Lord" not in names(q="Goblin Lord")  # not legendary
     assert names(q="100%") == []
     assert names(colors="UR") == ["Izzet Boss"]
     collection = client.post("/api/collections", json={"name": "C", "text": "1 Izzet Boss"}).json()

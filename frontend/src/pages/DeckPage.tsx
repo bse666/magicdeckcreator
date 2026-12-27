@@ -8,7 +8,6 @@ import {
   type Deck,
   type DeckCard,
   type DeckInput,
-  type EditAddition,
   type EditSuggestions,
   type FormatList,
   type Issue,
@@ -18,6 +17,7 @@ import {
 import { type CardImages, useCardImages } from '../cardImages'
 import BudgetCheck from '../components/BudgetCheck'
 import CardName from '../components/CardName'
+import CommanderTips, { type AddableCard } from '../components/CommanderTips'
 import ExportLinks from '../components/ExportLinks'
 import GamePlan from '../components/GamePlan'
 import Playtest from '../components/Playtest'
@@ -296,7 +296,7 @@ function DeckEditor({ deckId }: { deckId: string | undefined }) {
     setDraft((current) => moveCard(current, card.name, card.board, to))
   }
 
-  function add(addition: EditAddition) {
+  function add(addition: AddableCard) {
     setDraft((current) =>
       addCard(current, {
         name: addition.name,
@@ -523,6 +523,17 @@ function DeckEditor({ deckId }: { deckId: string | undefined }) {
               onResult={setTargets}
               onAdd={add}
               onCut={cut}
+            />
+          )}
+          {editing && deck.format === 'commander' && commanders.length > 0 && (
+            <CommanderTips
+              commanders={commanders.map((c) => c.name)}
+              cards={cards}
+              tags={deck.tags.length > 0 ? deck.tags : null}
+              archetype={deck.archetype}
+              collection={collectionId}
+              suggestUnowned={suggestUnowned}
+              onAdd={add}
             />
           )}
           <Prices cards={shown} images={images} />

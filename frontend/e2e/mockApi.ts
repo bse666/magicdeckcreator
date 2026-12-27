@@ -11,6 +11,7 @@ const overview = {
   interaction: { removal: 6, counter: 4, draw: 5, sweeper: 2, ramp: 3 },
   early: names.slice(0, 4), mid: names.slice(4, 8), late: names.slice(8), key_cards: names.slice(1, 6),
   synergies: [syn, { ...syn, kind: 'keyword', value: 'Flying' }], keep_lands_min: 2, keep_lands_max: 4,
+  commanders: [{ name: names[2], mana_value: 4, color_identity: ['B', 'R'], themes: [{ kind: 'theme', value: 'sacrifice' }, { kind: 'type', value: 'Wizard' }], support: names.slice(5, 10) }],
   mana: { deck_size: 60, lands: 24, recommended_lands: 24, sources: { W: 5, U: 12, R: 10 }, required_sources: { W: 9, U: 14, R: 13 }, early_plays: 6,
     issues: [{ code: 'too_few_sources', color: 'W', have: 5, need: 9, swap_from: 'Mountain' }, { code: 'high_curve', color: null, have: 5, need: 3, swap_from: null }] },
 }
@@ -30,6 +31,14 @@ export const editSuggestions = { archetype: 'midrange', colors: ['U', 'R'], targ
   needs: [{ code: 'cards_missing', have: 59, need: 99, role: null }, { code: 'lands_short', have: 20, need: 37, role: null }, { code: 'role_short', have: 1, need: 8, role: 'removal' }],
   add: names.map((name, i) => ({ name, mana_cost: costs[i], mana_value: i, type_line: types[i], scryfall_oracle_id: null, functions: ['removal'], score: 1, reasons: [{ code: 'theme', value: 'spellslinger' }, { code: 'synergy', value: 'Flying' }, { code: 'unowned', value: null }], price_eur: 3.5, produces: [], owned: 0 })),
   cut: names.slice(0, 4).map((name) => ({ name, quantity: 1, reasons: [{ code: 'off_theme', value: null }, { code: 'high_cost', value: null }] })) }
+const commanders = names.slice(0, 9).map((name, i) => ({ name, mana_cost: costs[i], type_line: types[i], color_identity: ['W', 'U', 'B', 'R', 'G'].slice(0, i % 6), scryfall_oracle_id: null, owned: null }))
+const tip = (name: string, i: number) => ({ name, mana_cost: costs[i], mana_value: i, type_line: types[i], scryfall_oracle_id: null, functions: ['removal'], price_eur: 3.5, produces: [], owned: i % 2,
+  reasons: [{ code: 'feeds', kind: 'theme', value: 'sacrifice', role: null }, { code: 'role', kind: null, value: null, role: 'removal' }] })
+export const commanderTips = { commanders: [commanders[2]], colors: ['B', 'R'],
+  tags: [{ kind: 'theme', value: 'sacrifice', roles: ['payoff'] }, { kind: 'type', value: 'Wizard', roles: ['payoff'] }],
+  groups: [{ id: 'synergy', tag: { kind: 'theme', value: 'sacrifice' }, have: null, need: null, cards: names.slice(5, 8).map(tip) },
+    { id: 'removal', tag: null, have: 2, need: 10, cards: names.slice(8, 10).map(tip) }] }
+export const commanderAdvice = { strategy: 'Discard your hand, then cast the commander for {B}.', picks: [{ ...tip(names[10], 10), explanation: 'Fills the hand again after discarding.' }] }
 export const collection = { id: 'c1', name: 'ManaBox Sammlung vom Dezember mit einem sehr langen Namen', created_at: now, updated_at: now, card_count: 4000, unique_count: 2500,
   cards: names.map((name, i) => ({ name, quantity: i + 1 })), unknown: ['Somecardnamethatisunknownandverylongwithoutspaces', 'Other'] }
 export const game = { id: 'g1', code: 'ABCD12', name: 'Freitagsrunde bei Sven im Keller', created_at: now, me: { id: 'p1', display_name: 'Sven', is_host: true },
@@ -51,6 +60,9 @@ export function mockApi(path: string, method: string): unknown {
   if (p === '/api/builder/decks') return build
   if (p === '/api/builder/edit-suggestions') return editSuggestions
   if (p === '/api/builder/alternatives') return editSuggestions.add.slice(0, 5)
+  if (p === '/api/commanders') return commanders
+  if (p === '/api/commanders/tips') return commanderTips
+  if (p === '/api/assistant/commander-tips') return commanderAdvice
   if (p === '/api/themes/match') return match
   if (p === '/api/themes/related') return [{ kind: 'theme', value: 'counterspells', label: 'Counterspells', matched: '', card_count: 300, shared: 40 }, { kind: 'keyword', value: 'Prowess', label: 'Prowess', matched: '', card_count: 120, shared: 30 }]
   if (p === '/api/themes/suggest') return []

@@ -293,7 +293,8 @@
       "collection_not_found": "Diese Sammlung gibt es nicht (mehr).",
       "no_cards_in_collection": "Deine Sammlung hat keine Karten, die in diesem Format legal sind und zu diesen Farben passen.",
       "no_commander_in_collection": "Deine Sammlung hat keine Karte, die in diesem Format Commander sein kann.",
-      "commander_not_owned": "Dieser Commander ist nicht in deiner Sammlung. Schalte „Auch Karten vorschlagen, die ich nicht besitze“ ein, um trotzdem mit ihm zu bauen."
+      "commander_not_owned": "Dieser Commander ist nicht in deiner Sammlung. Schalte „Auch Karten vorschlagen, die ich nicht besitze“ ein, um trotzdem mit ihm zu bauen.",
+      "tags_required": "Füge mindestens einen Tag hinzu."
     },
     "commander": "Kommandant",
     "otherCommanders": "Weitere Kommandanten für diese Tags",
@@ -334,7 +335,10 @@
     "synergies": "Synergien",
     "members": "Dazu gehören: {{cards}}.",
     "enablers": "Ermöglicht durch: {{cards}}.",
-    "payoffs": "Davon profitieren: {{cards}}."
+    "payoffs": "Davon profitieren: {{cards}}.",
+    "commander": "{{name}} kostet {{mana}} Mana.",
+    "commanderThemes": "Darauf baut das Deck: {{themes}}.",
+    "commanderSupport": "Am besten zusammen mit {{cards}}."
   },
   "exports": {
     "heading": "Export",
@@ -741,6 +745,65 @@
       "draw": "Kartenziehen",
       "ramp": "Ramp",
       "threat": "Finisher"
+    }
+  },
+  "commander": {
+    "heading": "Um einen Commander herum bauen",
+    "teaser": "Such dir einen Commander aus, bekomm Tipps, welche Karten gut zu ihm passen, und baue daraus ein Deck mit 100 Karten.",
+    "open": "Commander auswählen",
+    "fromThemes": "Du hast schon einen Commander im Kopf?",
+    "search": "Commander suchen",
+    "placeholder": "Name, auf Deutsch oder Englisch",
+    "popular": "Oft gespielte Commander",
+    "none": "Kein Commander gefunden. Versuche einen anderen Teil des Namens.",
+    "noneOwned": "In dieser Sammlung wurde kein Commander gefunden.",
+    "searching": "Sucht…",
+    "choose": "{{name}} auswählen",
+    "change": "Anderen Commander auswählen",
+    "identity": "Farbidentität: {{colors}}",
+    "colorless": "farblos",
+    "themes": "Worum es im Deck gehen soll",
+    "themesHint": "Aus dem Regeltext des Commanders gelesen. Entferne, was du nicht willst, oder ergänze eigene Themen; Tipps und Deck richten sich danach.",
+    "noThemes": "Kein Thema gewählt. Das Deck bekommt gute Karten in den Farben des Commanders.",
+    "suggestTheme": "Wieder hinzufügen:",
+    "picked_one": "{{count}} Karte ist für dein Deck gesetzt",
+    "picked_other": "{{count}} Karten sind für dein Deck gesetzt",
+    "pickedHint": "Jedes vorgeschlagene Deck enthält sie.",
+    "unpick": "{{card}} wieder herausnehmen",
+    "build": "Decks mit diesem Commander bauen",
+    "unknown": "Der Commander {{name}} wurde nicht gefunden.",
+    "tips": {
+      "heading": "Tipps für {{name}}",
+      "intro": "Karten, die gut zu deinem Commander passen und noch nicht im Deck sind. + fügt eine Karte hinzu.",
+      "loading": "Suche passende Karten…",
+      "empty": "Keine passenden Karten gefunden.",
+      "add": "{{card}} hinzufügen",
+      "haveNeed": "{{have}} von etwa {{need}} im Deck",
+      "groups": {
+        "synergy": "Synergie: {{tag}}",
+        "ramp": "Ramp (mehr Mana)",
+        "draw": "Kartenziehen",
+        "removal": "Removal",
+        "sweeper": "Board Wipes",
+        "protection": "Schutz für deinen Commander",
+        "lands": "Länder"
+      },
+      "reasons": {
+        "feeds": "{{tag}}: genau das will dein Commander",
+        "rewards": "{{tag}}: profitiert von deinem Commander",
+        "shares": "passt zu {{tag}}",
+        "protects": "schützt deinen Commander",
+        "fixing": "macht mehrere deiner Farben",
+        "staple": "oft gespieltes Land"
+      }
+    },
+    "claude": {
+      "ask": "Claude Karten auswählen und erklären lassen",
+      "again": "Claude noch einmal fragen",
+      "hint": "Claude liest deinen Commander, das bisherige Deck und diese Tipps.",
+      "heading": "Claudes Auswahl",
+      "empty": "Claude hatte diesmal keine brauchbaren Vorschläge. Die Tipps unten gelten weiterhin.",
+      "note": "Von Claude geschrieben. Kartennamen, Legalität und Farben sind geprüft; prüfe die Begründungen anhand der Karten."
     }
   }
 }
