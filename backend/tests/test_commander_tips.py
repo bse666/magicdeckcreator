@@ -8,6 +8,7 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from app.builder.build import build_commander_decks, buildable
 from app.builder.commander import (
     CommanderTips,
+    _useful_land,
     chosen_tags,
     commander_notes,
     commander_tags,
@@ -23,7 +24,7 @@ from app.llm.assistant import CommanderAdvice, CommanderPick, PlanText, get_assi
 from app.main import create_app
 from app.mcp_server.server import create_mcp_server
 from app.themes.index import reset_card_index
-from app.themes.matching import Tag
+from app.themes.matching import IndexedCard, Tag
 from tests.test_assistant import FakeMessages, fake_assistant, reply
 from tests.test_builder import THEMES, indexed, spec
 from tests.test_commander import COMMANDER, commander_specs
@@ -125,6 +126,18 @@ def test_commander_tag_strength() -> None:
         Tag("theme", "equipment"),
         Tag("type", "Vehicle"),
     }
+
+
+def test_lands_must_help_the_commanders_colors() -> None:
+    def land(text: str) -> IndexedCard:
+        return indexed(spec("Some Land", text, "", 0, types=["Land"], type_line="Land"))
+
+    delta = land("{T}, Pay 1 life: Search your library for an Island or Swamp card.")
+    orchard = land("{T}: Add one mana of any color that a land an opponent controls could produce.")
+    wilds = land("{T}, Sacrifice this land: Search your library for a basic land card.")
+    assert _useful_land(delta, {"U", "R"}) and not _useful_land(delta, {"R", "G"})
+    assert not _useful_land(delta, {"R"}) and not _useful_land(orchard, {"R"})
+    assert _useful_land(orchard, {"R", "G"}) and _useful_land(wilds, {"R"})
 
 
 def test_blinking_your_own_creature_is_no_removal() -> None:

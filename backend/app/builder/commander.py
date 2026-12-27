@@ -29,6 +29,7 @@ from app.builder.build import (
     popularity,
     usable,
 )
+from app.builder.mana import BASIC_TYPES
 from app.builder.roles import Function, functions
 from app.themes.catalog import Role, Theme
 from app.themes.matching import MULTI_TAG_BONUS, IndexedCard, Tag, TagKind, match_tag, plural
@@ -80,6 +81,9 @@ PROTECTION = re.compile(
     re.IGNORECASE,
 )
 
+BASIC_NAMES = "|".join(BASIC_TYPES)
+# Fetch lands name two basic land types, e.g. "for an Island or Swamp card".
+FETCHED = re.compile(rf"[Ss]earch your library for an? (?:{BASIC_NAMES}) or (?:{BASIC_NAMES}) card")
 ANY_OF_YOUR_COLORS = "commander's color identity"
 
 GroupId = Literal["synergy", "ramp", "draw", "removal", "sweeper", "protection", "lands"]
@@ -276,6 +280,17 @@ def _is_fixing(card: IndexedCard, identity: set[str]) -> bool:
     )
 
 
+def _useful_land(card: IndexedCard, identity: set[str]) -> bool:
+    """Leave out lands whose only point is colors the commander does not have."""
+    fetched = FETCHED.search(card.text)
+    if fetched is not None:
+        colors = {color for name, color in BASIC_TYPES.items() if name in fetched.group()}
+        return len(identity) > 1 and bool(colors & identity)
+    return len(identity) > 1 or (
+        ANY_OF_YOUR_COLORS not in card.text and "{T}: Add one mana of any color" not in card.text
+    )
+
+
 def protects(card: IndexedCard) -> bool:
     return PROTECTION.search(card.text) is not None
 
@@ -414,7 +429,7 @@ def commander_tips(
                     TipReason("fixing" if _is_fixing(card, identity) else "staple"),
                 )
                 for card in candidates
-                if is_land(card) and (len(identity) > 1 or ANY_OF_YOUR_COLORS not in card.text)
+                if is_land(card) and _useful_land(card, identity)
             ),
             have=sum(n for card, _, n in in_main if is_land(card)),
             need=profile.lands,
