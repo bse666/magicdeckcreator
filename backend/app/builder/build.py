@@ -16,7 +16,7 @@ every card is a single copy.
 
 import math
 import re
-from collections.abc import Callable, Iterable, Mapping, Sequence
+from collections.abc import Callable, Collection, Iterable, Mapping, Sequence
 from dataclasses import dataclass, field, replace
 from typing import Literal
 
@@ -363,6 +363,12 @@ class _Filler:
         if quantity > 0:
             self.picks[card.name] = Pick(card, quantity, roles, theme)
 
+    def force(self, names: Collection[str]) -> None:
+        """Put the cards the player asked for into the deck, before anything else."""
+        for card, roles, theme in self.candidates:
+            if card.name in names and self.used < self.slots:
+                self.picks[card.name] = Pick(card, 1, roles, theme)
+
     def fill(self) -> list[Pick]:
         theme_slots = math.floor(THEME_SHARE * self.slots)
         # Payoffs need something to reward: keep at most half of the theme
@@ -406,8 +412,14 @@ def _lands(
     total: int,
     owned: Owned = None,
     preferred: Owned = None,
+    include: Collection[str] = (),
 ) -> None:
     colors = deck.colors
+    for land in lands:
+        if land.name in include and not is_basic(land) and total > 0:
+            deck.picks.append(Pick(land, 1, frozenset(), None))
+            total -= 1
+    lands = [land for land in lands if land.name not in include]
     if not colors:
         # Colorless commanders: Wastes make the colorless mana.
         deck.basics = {"Wastes": total} if total > 0 else {}
@@ -470,10 +482,12 @@ def build_deck(
     commander: IndexedCard | None = None,
     owned: Owned = None,
     preferred: Owned = None,
+    include: Collection[str] = (),
 ) -> BuiltDeck:
     """Build one deck from the theme ranking and the color-filtered card pool.
 
-    ``owned`` limits the deck to a collection; ``preferred`` only favors its cards."""
+    ``owned`` limits the deck to a collection; ``preferred`` only favors its cards.
+    ``include`` names cards the deck must have."""
     theme_by_name = {s.card.name: s for s in ranked}
     spells = [
         c
@@ -496,12 +510,15 @@ def build_deck(
         owned,
         preferred,
     )
+    filler.force(include)
     deck = BuiltDeck(archetype=archetype, colors=list(colors), picks=filler.fill())
     deck.missing = max(filler.slots - filler.used, 0)
     if commander:
         deck.commander = Pick(commander, 1, functions(commander), theme_by_name.get(commander.name))
     # Count every pick: modal cards with a land face fill a spell slot but are no "spell".
-    _lands(deck, lands, rules, size - sum(p.quantity for p in deck.picks), owned, preferred)
+    _lands(
+        deck, lands, rules, size - sum(p.quantity for p in deck.picks), owned, preferred, include
+    )
     return deck
 
 
@@ -538,20 +555,28 @@ BUDGET_STEP = 0.7
 
 
 def _within_budget(
-    budget: Budget | None, build: Callable[[Callable[[IndexedCard], bool]], BuiltDeck]
+    budget: Budget | None,
+    build: Callable[[Callable[[IndexedCard], bool]], BuiltDeck],
+    include: Collection[str] = (),
 ) -> BuiltDeck:
-    """Build, then rebuild without the priciest cards until the deck fits the budget."""
+    """Build, then rebuild without the priciest cards until the deck fits the budget.
+
+    Cards the player asked for (``include``) stay whatever they cost."""
     deck = build(lambda _: True)
     if budget is None:
         return deck
     for _ in range(BUDGET_TRIES):
         if budget.total(deck) <= budget.limit:
             break
-        priciest = max((budget.price(p.card) for p in deck.picks), default=0.0)
+        priciest = max(
+            (budget.price(p.card) for p in deck.picks if p.card.name not in include), default=0.0
+        )
         if priciest <= 0:
             break
         cap = priciest * BUDGET_STEP
-        deck = build(lambda card, cap=cap: budget.price(card) <= cap)  # type: ignore[misc]
+        deck = build(
+            lambda card, cap=cap: card.name in include or budget.price(card) <= cap  # type: ignore[misc]
+        )
     return deck
 
 
@@ -608,9 +633,12 @@ def build_commander_decks(
     owned: Owned = None,
     budget: Budget | None = None,
     preferred: Owned = None,
+    include: Collection[str] = (),
 ) -> tuple[list[str], list[BuiltDeck], list[IndexedCard]]:
     """Commander decks: the requested or best-fitting commander leads every variant.
 
+    ``include`` names cards every variant must have; ones that are not legal, outside the
+    color identity or not in ``owned`` are left out.
     Returns the colors, the decks and the commanders that fit the tags best.
     """
     legal = [c for c in cards if usable(c, format_id, owned)]
@@ -643,9 +671,10 @@ def build_commander_decks(
             commander,
             owned,
             preferred,
+            include,
         )
 
-    decks = [_within_budget(budget, builder(a)) for a in archetypes]
+    decks = [_within_budget(budget, builder(a), include) for a in archetypes]
     return chosen, decks, options
 
 

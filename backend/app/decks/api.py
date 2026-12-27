@@ -14,6 +14,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.builder.analysis import Overview, analyze
 from app.builder.build import Archetype
+from app.builder.commander import commander_notes
 from app.builder.mana import land_colors
 from app.cards.models import Card
 from app.collections.models import Collection
@@ -193,12 +194,17 @@ async def _deck_out(session: AsyncSession, deck: Deck) -> DeckOut:
     archetype: Archetype | None = (
         deck.archetype if deck.archetype in ("aggro", "midrange", "control") else None  # type: ignore[assignment]
     )
+    themes = {t.id: t for t in load_themes().themes}
+    leaders = [
+        index.by_name[e.name] for e in entries if e.board == "commander" and e.name in index.by_name
+    ]
     overview = (
         analyze(
             known,
             [Tag(t.kind, t.value) for t in tags],
-            {t.id: t for t in load_themes().themes},
+            themes,
             archetype,
+            commander_notes(leaders, known, themes, index.subtype_counts, index.keyword_counts),
         )
         if known
         else None

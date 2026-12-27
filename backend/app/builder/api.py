@@ -7,7 +7,7 @@ from collections.abc import Mapping
 from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, HTTPException
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.builder.analysis import Overview, analyze
@@ -23,6 +23,7 @@ from app.builder.build import (
     build_commander_decks,
     build_decks,
 )
+from app.builder.commander import commander_notes, commander_tags
 from app.builder.edit import NeedCode, ReasonCode, suggest_edits
 from app.builder.mana import land_colors
 from app.builder.roles import Function
@@ -44,12 +45,15 @@ Session = Annotated[AsyncSession, Depends(get_session)]
 
 
 class BuildRequest(BaseModel):
-    tags: list[TagIn] = Field(min_length=1, max_length=5)
+    # May be empty when a commander is given: then its rules text decides the tags.
+    tags: list[TagIn] = Field(default=[], max_length=5)
     format: str
     colors: list[Color] | None = Field(default=None, min_length=1, max_length=3)
     archetypes: list[Archetype] = Field(default=list(ARCHETYPES), min_length=1, max_length=3)
     # Commander format only: the commander to build around (best fit if empty).
     commander: str | None = Field(default=None, min_length=1, max_length=200)
+    # Commander format only: cards every variant must have (unusable ones are ignored).
+    include: list[Annotated[str, Field(max_length=200)]] = Field(default=[], max_length=60)
     # Build only from the cards of this collection (basic lands are always available).
     collection: uuid.UUID | None = None
     # With a collection: also use cards it lacks where they improve the deck
@@ -57,6 +61,12 @@ class BuildRequest(BaseModel):
     suggest_unowned: bool = False
     # Price limit in EUR for each deck (Scryfall prices; basic lands count as free).
     budget_eur: float | None = Field(default=None, gt=0, le=100_000)
+
+    @model_validator(mode="after")
+    def tags_or_commander(self) -> BuildRequest:
+        if not self.tags and self.commander is None:
+            raise ValueError("Send at least one tag or a commander")
+        return self
 
 
 class BuiltCard(BaseModel):
@@ -114,6 +124,8 @@ class CommanderOption(BaseModel):
 class BuildResult(BaseModel):
     format: str
     colors: list[str]
+    # The tags the decks were built for (taken from the commander if none were sent).
+    tags: list[TagIn] = []
     variants: list[Variant]
     # Commander format: commanders that fit the tags, the chosen one first.
     commander_options: list[CommanderOption] = []
@@ -225,6 +237,13 @@ async def build(session: Session, request: BuildRequest) -> BuildResult:
     if preferred is not None:
         owned = None
     index = await get_card_index(session)
+    if not tags:
+        if not rules.commander:
+            raise HTTPException(status_code=422, detail={"code": "tags_required"})
+        leader = index.by_name.get(request.commander or "")
+        if leader is not None:
+            derived = commander_tags(leader, themes, index.subtype_counts, index.keyword_counts)
+            tags = [t.tag for t in derived]
     prices = await eur_prices(session, index.key)
     # With a collection, the cards you own are free: the budget counts what you still need.
     budget = Budget(request.budget_eur or math.inf, prices, owned or preferred or {})
@@ -244,6 +263,7 @@ async def build(session: Session, request: BuildRequest) -> BuildResult:
                 owned=owned,
                 budget=budget if request.budget_eur else None,
                 preferred=preferred,
+                include=frozenset(request.include),
             )
         except UnknownCommanderError as error:
             if owned is not None and str(error) and owned.get(str(error), 0) <= 0:
@@ -303,6 +323,7 @@ async def build(session: Session, request: BuildRequest) -> BuildResult:
     return BuildResult(
         format=rules.id,
         colors=colors,
+        tags=[TagIn(kind=t.kind, value=t.value) for t in tags],
         variants=[
             Variant(
                 archetype=deck.archetype,
@@ -325,6 +346,13 @@ async def build(session: Session, request: BuildRequest) -> BuildResult:
                     tags,
                     themes,
                     deck.archetype,
+                    commander_notes(
+                        [deck.commander.card] if deck.commander else [],
+                        [(p.card, p.quantity) for p in deck.picks],
+                        themes,
+                        index.subtype_counts,
+                        index.keyword_counts,
+                    ),
                 ),
             )
             for deck, cards in built
@@ -531,6 +559,7 @@ async def edit_suggestions(session: Session, request: EditRequest) -> EditResult
         owned=None if request.suggest_unowned else collection,
         preferred=collection if request.suggest_unowned else None,
         limit=request.limit,
+        subtypes=index.subtype_counts,
     )
     prices = await eur_prices(session, index.key)
     return EditResult(
