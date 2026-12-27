@@ -12,7 +12,7 @@ editor asks what the deck needs now:
 """
 
 import math
-from collections.abc import Mapping, Sequence
+from collections.abc import Collection, Mapping, Sequence
 from dataclasses import dataclass, field
 from typing import Literal
 
@@ -30,6 +30,7 @@ from app.builder.build import (
     popularity,
     usable,
 )
+from app.builder.commander import commander_tags
 from app.builder.mana import mana_check
 from app.builder.roles import Function, functions
 from app.formats.rules import FormatRules
@@ -147,12 +148,14 @@ def suggest_edits(
     owned: Owned = None,
     preferred: Owned = None,
     limit: int = 10,
+    subtypes: Collection[str] = (),
 ) -> EditSuggestions:
     """Gaps of the deck, cards to add and cards to cut.
 
     ``main`` are the main deck (card, quantity) pairs. ``owned`` limits the
     suggestions to a collection; ``preferred`` ranks a collection's cards
-    higher but allows others too."""
+    higher but allows others too. ``subtypes`` (all known card types) let the commanders'
+    texts add synergies of their own."""
     target_size = rules.min_main_deck - len(commanders)
     count = sum(n for _, n in main)
     lands = sum(n for card, n in main if is_land(card))
@@ -198,6 +201,11 @@ def suggest_edits(
             needs.append(Need("role_short", have, want, role))
 
     in_deck = {card.name for card, _ in main} | {c.name for c in commanders}
+    sources = [(c.name, change_tags(c, themes)) for c in changed[:MAX_CHANGED]]
+    sources += [
+        (c.name, [t.tag for t in commander_tags(c, themes, subtypes, limit=MAX_CHANGE_TAGS)])
+        for c in commanders
+    ]
     add = _additions(
         in_deck,
         colors,
@@ -206,7 +214,7 @@ def suggest_edits(
         pool,
         rules,
         profile,
-        changed[:MAX_CHANGED],
+        sources,
         short_roles,
         lands < target_lands - 1,
         owned,
@@ -235,7 +243,7 @@ def _additions(
     pool: Sequence[IndexedCard],
     rules: FormatRules,
     profile: Profile,
-    changed: Sequence[IndexedCard],
+    sources: Sequence[tuple[str, list[Tag]]],
     short_roles: Mapping[Function, int],
     want_lands: bool,
     owned: Owned,
@@ -256,8 +264,8 @@ def _additions(
     theme = {s.card.name: s.score for s in rank_cards(candidates, tags, themes)} if tags else {}
     top_theme = max(theme.values(), default=1.0) or 1.0
     synergy: dict[str, tuple[float, str]] = {}
-    for source in changed:
-        extra = [t for t in change_tags(source, themes) if t not in tags]
+    for source_name, source_tags in sources:
+        extra = [t for t in source_tags if t not in tags]
         if not extra:
             continue
         ranked = rank_cards(candidates, extra, themes)
@@ -265,7 +273,7 @@ def _additions(
         for scored in ranked:
             value = scored.score / top
             if value > synergy.get(scored.card.name, (0.0, ""))[0]:
-                synergy[scored.card.name] = (value, source.name)
+                synergy[scored.card.name] = (value, source_name)
 
     results: list[AddSuggestion] = []
     for card in candidates:
@@ -276,9 +284,9 @@ def _additions(
             score += THEME_WEIGHT * theme[card.name] / top_theme
             reasons.append(Reason("theme"))
         if card.name in synergy:
-            value, source_name = synergy[card.name]
+            value, works_with = synergy[card.name]
             score += SYNERGY_WEIGHT * value
-            reasons.append(Reason("synergy", source_name))
+            reasons.append(Reason("synergy", works_with))
         for role in NEED_ROLES:
             if role in roles and short_roles.get(role, 0) > 0:
                 score += ROLE_WEIGHT * min(short_roles[role], 3) / 3 + 1.0

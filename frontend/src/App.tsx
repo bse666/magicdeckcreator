@@ -5,6 +5,7 @@ import { type Health, getJson } from './api'
 import BackLink from './components/BackLink'
 import FloatingLayer from './components/FloatingLayer'
 import CollectionPage from './pages/CollectionPage'
+import CommanderPage from './pages/CommanderPage'
 import DeckPage from './pages/DeckPage'
 import DraftPage from './pages/DraftPage'
 import GamePage from './pages/GamePage'
@@ -34,6 +35,7 @@ export default function App() {
           <BackLink />
           <Routes>
             <Route path="/" element={<HomePage />} />
+            <Route path="/commander" element={<CommanderPage />} />
             <Route path="/decks/new" element={<DeckPage />} />
             <Route path="/decks/:deckId" element={<DeckPage />} />
             <Route path="/games/:code" element={<GamePage />} />

@@ -19,9 +19,13 @@ from starlette.responses import JSONResponse
 from starlette.types import ASGIApp, Receive, Scope, Send
 
 from app.builder.analysis import Overview, analyze
-from app.builder.api import BuildRequest, DeckStats
+from app.builder.api import BuildRequest, DeckStats, EditCard
 from app.builder.api import build as build_decks_api
 from app.builder.build import Archetype
+from app.builder.commander import commander_notes
+from app.builder.commander_api import CommanderFound, TipsRequest, TipsResult
+from app.builder.commander_api import find_commanders as find_commanders_api
+from app.builder.commander_api import tips as commander_tips_api
 from app.cards.api import CardSummary
 from app.cards.api import search_cards as search_cards_api
 from app.decks.decklist import (
@@ -50,6 +54,10 @@ Tags are curated themes (list_themes), creature or card subtypes ("Goblin") or
 keywords ("Flying"). Typical flow: list_themes or search_cards, then build_deck
 for a format from list_formats, then explain_synergies or export_deck on the
 decklist it returns. Decklists are plain text, one "4 Card Name" per line.
+For a deck around a commander: find_commanders, then commander_tips for the themes its
+rules text suggests and cards that fit, then build_deck with format "commander", that
+commander and the cards you chose in `include`. Call commander_tips again with the
+decklist to see which roles are still short.
 external_links gives links to EDHREC, MTGGoldfish, Scryfall and Commander
 Spellbook for cards, a commander or a format; this server does not read those
 sites."""
@@ -142,26 +150,32 @@ def create_mcp_server(sessions: Callable[[], async_sessionmaker[AsyncSession]]) 
 
     @server.tool(annotations=READ_ONLY)
     async def build_deck(
-        tags: Annotated[list[TagIn], Field(min_length=1, max_length=5)],
         format: str,
+        tags: Annotated[list[TagIn], Field(max_length=5)] = [],  # noqa: B006
         archetype: Archetype = "midrange",
         colors: Annotated[list[Color] | None, Field(min_length=1, max_length=3)] = None,
         commander: Annotated[str | None, Field(max_length=200)] = None,
+        include: Annotated[list[Annotated[str, Field(max_length=200)]], Field(max_length=60)] = [],  # noqa: B006
         collection: uuid.UUID | None = None,
         suggest_unowned: bool = False,
     ) -> BuiltDeck:
         """Build a legal deck for the tags and format, with its game plan. For the
         commander format a 100-card singleton deck is built around `commander`
-        (or the legendary creature that fits the tags best). With `collection` (the id
+        (or the legendary creature that fits the tags best). Tags may be left out when a
+        commander is given: its rules text then decides them. `include` names cards the
+        commander deck must have. With `collection` (the id
         of an imported collection) only owned cards and basic lands are used; with
         `suggest_unowned` other cards may be added where they improve the deck (owned
         cards still come first) and are listed in `not_owned`."""
+        if not tags and commander is None:
+            raise ToolError("Send at least one tag or a commander")
         request = BuildRequest(
             tags=tags,
             format=format,
             colors=colors,
             archetypes=[archetype],
             commander=commander,
+            include=include,
             collection=collection,
             suggest_unowned=suggest_unowned,
         )
@@ -184,6 +198,59 @@ def create_mcp_server(sessions: Callable[[], async_sessionmaker[AsyncSession]]) 
         )
 
     @server.tool(annotations=READ_ONLY)
+    async def find_commanders(
+        query: Annotated[str, Field(max_length=100)] = "",
+        colors: Annotated[str, Field(pattern="^[WUBRG]{0,5}$")] = "",
+        collection: uuid.UUID | None = None,
+        limit: Annotated[int, Field(ge=1, le=50)] = 12,
+    ) -> list[CommanderFound]:
+        """Cards that can lead a Commander deck, by name (typos and other languages work);
+        without a query the most played ones. `colors` (e.g. "BG") is the exact color
+        identity, `collection` limits the search to owned cards."""
+        async with sessions()() as session:
+            try:
+                return await find_commanders_api(session, query, colors, collection, limit)
+            except HTTPException as error:
+                raise _tool_error(error) from error
+
+    @server.tool(annotations=READ_ONLY)
+    async def commander_tips(
+        commander: Annotated[str, Field(min_length=1, max_length=200)],
+        decklist: Annotated[str, Field(max_length=20_000)] = "",
+        tags: Annotated[list[TagIn] | None, Field(max_length=5)] = None,
+        limit: Annotated[int, Field(ge=1, le=20)] = 8,
+        collection: uuid.UUID | None = None,
+        suggest_unowned: bool = False,
+    ) -> TipsResult:
+        """Cards that fit a commander and are not in the decklist yet, grouped by why: one
+        group per theme (reason "feeds": gives the commander what it rewards, "rewards":
+        profits from what the commander makes), then ramp, draw, removal, sweeper,
+        protection and lands with how many the deck has and needs. `tags` replaces the
+        themes taken from the commander's rules text."""
+        entries = _parse(decklist) if decklist.strip() else []
+        async with sessions()() as session:
+            resolved = await resolve_entries(session, [*entries, Entry(commander, 1, "commander")])
+            leaders = [e.name for e in resolved.entries if e.board == "commander"]
+            if not leaders:
+                raise ToolError(f"Unknown commander: {commander}")
+            request = TipsRequest(
+                commanders=leaders[:2],
+                cards=[
+                    EditCard(name=e.name, quantity=e.quantity)
+                    for e in resolved.entries
+                    if e.board == "main"
+                ],
+                tags=tags,
+                limit=limit,
+                collection=collection,
+                suggest_unowned=suggest_unowned,
+            )
+            try:
+                return await commander_tips_api(session, request)
+            except HTTPException as error:
+                raise _tool_error(error) from error
+
+    @server.tool(annotations=READ_ONLY)
     async def explain_synergies(
         decklist: Annotated[str, Field(max_length=20_000)],
         tags: Annotated[list[TagIn], Field(max_length=5)] = [],  # noqa: B006
@@ -201,8 +268,15 @@ def create_mcp_server(sessions: Callable[[], async_sessionmaker[AsyncSession]]) 
             if e.board != "side" and e.name in index.by_name
         ]
         known = [Tag(t.kind, t.value) for t in tags if t.kind != "theme" or t.value in themes]
+        leaders = [
+            index.by_name[e.name]
+            for e in resolved.entries
+            if e.board == "commander" and e.name in index.by_name
+        ]
+        notes = commander_notes(leaders, cards, themes, index.subtype_counts, index.keyword_counts)
         return Explanation(
-            unknown_cards=resolved.unknown, overview=analyze(cards, known, themes, archetype)
+            unknown_cards=resolved.unknown,
+            overview=analyze(cards, known, themes, archetype, notes),
         )
 
     @server.tool(annotations=READ_ONLY)

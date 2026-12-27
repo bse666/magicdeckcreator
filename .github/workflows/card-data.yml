@@ -141,3 +141,11 @@ jobs:
           uv run python -m app.cli build-deck type:Goblin --format commander
           uv run python -m app.cli build-deck theme:lifegain --format commander --colors WB
           uv run python -m app.cli build-deck theme:spells --format commander --colors UR
+      - name: Commander tips on real data
+        run: |
+          for name in "Krenko, Mob Boss" "Lathril, Blade of the Elves" "Atraxa, Praetors' Voice" \
+            "The Ur-Dragon" "Talrand, Sky Summoner" "Meren of Clan Nel Toth" "Isamaru, Hound of Konda" \
+            "Omnath, Locus of Creation" "Korvold, Fae-Cursed King" "Sram, Senior Edificer"; do
+            uv run python -m app.cli commander-tips "$name"
+          done
+          uv run python -m app.cli build-deck --format commander --commander "Lathril, Blade of the Elves"

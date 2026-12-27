@@ -104,6 +104,18 @@ export default function GamePlan({
         {t(`builder.descriptions.${overview.archetype}`)}
       </p>
       <dl>
+        {overview.commanders?.map((note) => (
+          <div key={note.name} style={{ display: 'contents' }}>
+            <dt>{t('builder.commander')}</dt>
+            <dd>
+              {t('plan.commander', { name: note.name, mana: note.mana_value })}{' '}
+              {note.themes.length > 0 &&
+                t('plan.commanderThemes', { themes: list(note.themes.map(tagLabel), i18n.language) })}{' '}
+              {note.support.length > 0 &&
+                t('plan.commanderSupport', { cards: list(note.support, i18n.language) })}
+            </dd>
+          </div>
+        ))}
         {phases.map(([phase, names]) =>
           names.length > 0 ? (
             <div key={phase} style={{ display: 'contents' }}>

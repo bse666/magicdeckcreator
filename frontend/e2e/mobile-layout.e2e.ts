@@ -17,6 +17,17 @@ const PAGES: { name: string; path: string; prepare?: (page: Page) => Promise<voi
       await page.locator('.format-option button').nth(5).focus()
     },
   },
+  { name: 'commander search', path: '/commander', prepare: (page) => page.locator('.commander-grid li').first().waitFor() },
+  {
+    name: 'commander tips and decks',
+    path: '/commander?name=Asmoranomardicadaistinaculdacar&collection=c1&unowned=1',
+    prepare: async (page) => {
+      await page.locator('.claude-picks button').first().click()
+      await page.locator('.claude-picks .suggestion-action').click()
+      await page.locator('.commander-build').click()
+      await expect(page.locator('.variants')).toBeVisible()
+    },
+  },
   { name: 'deck editor', path: '/decks/d1', prepare: (page) => page.locator('.edit-row').first().waitFor() },
   { name: 'new deck', path: '/decks/new' },
   { name: 'game', path: '/games/ABCD12' },

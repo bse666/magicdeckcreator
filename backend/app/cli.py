@@ -8,6 +8,7 @@
 - ``python -m app.cli draft-sim SET [--seats N]``
 - ``python -m app.cli match-themes [--format F] [--colors WUBRG] KIND:VALUE ...``
 - ``python -m app.cli build-deck --format F [--colors WUBRG] KIND:VALUE ...``
+- ``python -m app.cli commander-tips NAME [--top N]``
 """
 
 import argparse
@@ -16,6 +17,7 @@ import logging
 from pathlib import Path
 
 from app.builder.build import build_commander_decks, build_decks
+from app.builder.commander import commander_tags
 from app.cards.importer import load_file, run_import
 from app.cards.scryfall import load_scryfall_file, run_scryfall_import
 from app.config import get_settings
@@ -179,7 +181,29 @@ async def _match_themes(
         await get_engine().dispose()
 
 
-async def _build_deck(tags: list[Tag], format_id: str, colors: str | None) -> None:
+async def _commander_tips(name: str, top: int) -> None:
+    import time
+
+    from app.builder.commander_api import TipsRequest, gather_tips
+
+    try:
+        async with get_sessionmaker()() as session:
+            await get_card_index(session)
+            started = time.perf_counter()
+            data = await gather_tips(session, TipsRequest(commanders=[name], limit=top))
+        print(f"{name} ({''.join(data.tips.colors)}), {time.perf_counter() - started:.2f} s")
+        for tag in data.derived:
+            print(f"  {tag.tag.kind}:{tag.tag.value} {'/'.join(tag.roles)} {tag.strength}")
+        for group in data.tips.groups:
+            label = f"{group.id}:{group.tag.value}" if group.tag else group.id
+            print(f"  [{label}] " + ", ".join(t.card.name for t in group.tips))
+    finally:
+        await get_engine().dispose()
+
+
+async def _build_deck(
+    tags: list[Tag], format_id: str, colors: str | None, commander: str | None = None
+) -> None:
     themes = {t.id: t for t in load_themes().themes}
     rules = get_rules(format_id)
     if rules is None:
@@ -189,8 +213,11 @@ async def _build_deck(tags: list[Tag], format_id: str, colors: str | None) -> No
             index = await get_card_index(session)
         wanted = list(colors.upper()) if colors else None
         if rules.commander:
+            if commander and not tags:
+                derived = commander_tags(index.by_name[commander], themes, index.subtype_counts)
+                tags = [t.tag for t in derived]
             chosen, decks, leaders = build_commander_decks(
-                tags, themes, index.cards, format_id, rules, wanted
+                tags, themes, index.cards, format_id, rules, wanted, commander_name=commander
             )
             print("Commanders:", ", ".join(c.name for c in leaders))
         else:
@@ -242,10 +269,16 @@ def main(argv: list[str] | None = None) -> None:
     match_themes.add_argument("--colors", help="Allowed colors, e.g. RG")
     match_themes.add_argument("--top", type=int, default=15)
     build_deck = commands.add_parser("build-deck", help="Build aggro, midrange, control decks")
-    build_deck.add_argument("tags", nargs="+", type=_parse_tag, help="theme:ID, type:X, keyword:X")
+    build_deck.add_argument("tags", nargs="*", type=_parse_tag, help="theme:ID, type:X, keyword:X")
     build_deck.add_argument("--format", dest="format_id", required=True)
     build_deck.add_argument("--colors", help="Colors, e.g. RG (default: chosen from the tags)")
+    build_deck.add_argument("--commander", help="Commander format: build around this card")
+    tips = commands.add_parser("commander-tips", help="Show cards that fit a commander")
+    tips.add_argument("name")
+    tips.add_argument("--top", type=int, default=8)
     args = parser.parse_args(argv)
+    if args.command == "build-deck" and not args.tags and not args.commander:
+        parser.error("build-deck needs tags or --commander")
     if args.command == "import-cards":
         asyncio.run(_import_cards(args.force, args.file))
     elif args.command == "import-scryfall":
@@ -261,7 +294,9 @@ def main(argv: list[str] | None = None) -> None:
     elif args.command == "match-themes":
         asyncio.run(_match_themes(args.tags, args.format_id, args.colors, args.top))
     elif args.command == "build-deck":
-        asyncio.run(_build_deck(args.tags, args.format_id, args.colors))
+        asyncio.run(_build_deck(args.tags, args.format_id, args.colors, args.commander))
+    elif args.command == "commander-tips":
+        asyncio.run(_commander_tips(args.name, args.top))
 
 
 if __name__ == "__main__":

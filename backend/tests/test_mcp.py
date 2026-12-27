@@ -41,6 +41,8 @@ async def test_lists_tools(server: Any) -> None:
         "list_formats",
         "list_themes",
         "find_cards",
+        "find_commanders",
+        "commander_tips",
         "build_deck",
         "explain_synergies",
         "export_deck",

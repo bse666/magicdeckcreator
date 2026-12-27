@@ -6,7 +6,10 @@ several suggested deck variants, and get a deck overview with a game plan,
 key synergies and the usual export formats (.txt, .dec, Cockatrice .cod,
 MTGO .dek, MTGA, CSV).
 
-Build Commander decks around a fitting commander, import your collection and
+Pick a commander and build around it: the app reads what the commander cares
+about, suggests cards that fit (by synergy and by role, each with a reason)
+and builds decks that contain the cards you chose. Or enter themes and get a
+fitting commander. Import your collection and
 build only from cards you own (or let it suggest the cards you still need), set a budget in euros and get cheaper
 alternatives, check the mana base (land count, color sources, curve) with
 suggestions, test decks with sample hands, goldfish games and an opening hand
@@ -87,12 +90,16 @@ docker compose up -d
 
 ## Claude assistant (optional)
 
-Set `ANTHROPIC_API_KEY` in `.env` to enable two extra buttons:
+Set `ANTHROPIC_API_KEY` in `.env` to enable three extra buttons:
 
 - **Describe your idea**: Claude turns a free-text deck idea ("sneaky
   pirates that steal treasure") into tags for the theme finder.
 - **Explain the game plan**: Claude writes how to play a built or saved deck,
   based on the rule-based analysis.
+- **Let Claude pick and explain cards** (commander page and commander decks): Claude reads
+  the commander, your themes, your deck and the rule-based candidates, then
+  picks cards and explains why they fit. The app checks every name, legality
+  and color identity before showing a pick.
 
 Without a key nothing is sent anywhere and the rule-based features work as
 before. Requests are billed to your Anthropic account; `ANTHROPIC_MODEL`
@@ -100,7 +107,8 @@ picks the model (default `claude-opus-5-5`) and
 `ASSISTANT_REQUESTS_PER_HOUR` limits requests per client address. If Claude
 declines a request, the API retries it on Anthropic's recommended fallback
 model; if that fails too, the app keeps showing the rule-based results.
-Only the idea text or the deck analysis is sent, never game codes or names.
+Only the idea text, the deck analysis, or the commander with its themes, deck
+and candidate cards is sent, never game codes or names.
 
 ## MCP server for AI clients (optional)
 
@@ -113,7 +121,9 @@ Serve it over HTTPS only (for example behind a reverse proxy), since the
 token travels with each request.
 
 Tools: `search_cards`, `list_formats`, `list_themes`, `find_cards` (cards
-for tags with their roles), `build_deck`, `explain_synergies` (game plan for
+for tags with their roles), `find_commanders`, `commander_tips` (what a
+commander cares about and which cards fit), `build_deck` (also around a
+commander and cards you name), `explain_synergies` (game plan for
 any decklist), `export_deck` (Arena, MTGO, Cockatrice and other formats) and
 `external_links` (links to EDHREC, MTGGoldfish, Scryfall and Commander
 Spellbook for cards, a commander or a format; the server does not read those

@@ -6,6 +6,31 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.29.0] - 2026-12-27
+
+### Added
+- Build around a commander: search one by name (any language, typos allowed)
+  and see what it cares about, read from its rules text. Change the themes as
+  you like.
+- Card tips for the commander, grouped by synergy and by role (ramp, card
+  draw, removal, board wipes, protection, lands), each with a reason and how
+  many the deck has and needs. Tips respect color identity, legality and your
+  collection. They also show while you edit a saved Commander deck.
+- Cards you pick from the tips are in every deck built around the commander.
+- Claude can pick and explain cards for the commander (needs
+  `ANTHROPIC_API_KEY`). Names, legality and colors are checked before a pick
+  is shown. The game plan text now knows the commander's rules text.
+- MCP tools `find_commanders` and `commander_tips`; `build_deck` accepts a
+  commander without tags and cards to include.
+
+### Changed
+- `build_deck` over MCP: `tags` is optional and comes after `format`. Clients
+  that pass arguments by name are not affected.
+
+### Fixed
+- Cards that exile your own creature to return it no longer count as removal.
+- The server status shows the released version again.
+
 ## [0.28.0] - 2026-12-16
 
 ### Added

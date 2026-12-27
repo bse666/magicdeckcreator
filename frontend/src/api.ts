@@ -234,6 +234,8 @@ export interface CommanderOption {
 export interface BuildResult {
   format: string
   colors: string[]
+  // The tags the decks were built for (from the commander if none were sent).
+  tags?: Tag[]
   variants: Variant[]
   commander_options: CommanderOption[]
 }
@@ -286,6 +288,16 @@ export interface Overview {
   keep_lands_min: number
   keep_lands_max: number
   mana?: ManaCheck | null
+  commanders?: CommanderNote[]
+}
+
+/** What a commander means for the deck's game plan. */
+export interface CommanderNote {
+  name: string
+  mana_value: number
+  color_identity: string[]
+  themes: Tag[]
+  support: string[]
 }
 
 export interface Player {
@@ -474,4 +486,55 @@ export interface EditSuggestions {
   needs: EditNeed[]
   add: EditAddition[]
   cut: EditCut[]
+}
+
+export interface CommanderFound extends CommanderOption {
+  // Copies in the collection (null without a collection).
+  owned: number | null
+}
+
+export interface CommanderTag extends Tag {
+  // What the commander does for the tag.
+  roles: Role[]
+}
+
+export interface TipReason {
+  code: 'feeds' | 'rewards' | 'shares' | 'role' | 'protects' | 'fixing' | 'staple'
+  kind: TagKind | null
+  value: string | null
+  role: EditRole | null
+}
+
+export interface CommanderTip {
+  name: string
+  mana_cost: string | null
+  mana_value: number
+  type_line: string
+  scryfall_oracle_id: string | null
+  functions: EditRole[]
+  reasons: TipReason[]
+  price_eur: number | null
+  produces: string[]
+  owned: number | null
+}
+
+export interface CommanderTipGroup {
+  id: 'synergy' | 'ramp' | 'draw' | 'removal' | 'sweeper' | 'protection' | 'lands'
+  tag: Tag | null
+  // Copies the deck has and usually wants.
+  have: number | null
+  need: number | null
+  cards: CommanderTip[]
+}
+
+export interface CommanderTipsResult {
+  commanders: CommanderOption[]
+  colors: string[]
+  tags: CommanderTag[]
+  groups: CommanderTipGroup[]
+}
+
+export interface CommanderAdvice {
+  strategy: string
+  picks: (CommanderTip & { explanation: string })[]
 }

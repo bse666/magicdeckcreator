@@ -6,6 +6,7 @@ from dataclasses import dataclass
 from pydantic import BaseModel
 
 from app.builder.build import Archetype, is_land
+from app.builder.commander import CommanderNote
 from app.builder.mana import ManaCheck, mana_check
 from app.builder.roles import functions
 from app.themes.catalog import Role, Theme
@@ -40,6 +41,8 @@ class Overview(BaseModel):
     keep_lands_min: int
     keep_lands_max: int
     mana: ManaCheck | None = None
+    # Commander decks: what the commanders want and the cards that help them.
+    commanders: list[CommanderNote] = []
 
 
 @dataclass
@@ -73,8 +76,10 @@ def analyze(
     tags: Sequence[Tag],
     themes: dict[str, Theme],
     archetype: Archetype | None = None,
+    commanders: Sequence[CommanderNote] = (),
 ) -> Overview:
-    """Summarize a main deck. ``cards`` are (card, quantity) pairs."""
+    """Summarize a main deck. ``cards`` are (card, quantity) pairs, commanders included;
+    ``commanders`` are the notes from ``commander_notes``."""
     entries: list[_Entry] = []
     lands = 0
     for card, quantity in cards:
@@ -142,7 +147,7 @@ def analyze(
             e.card.name,
         ),
     )
-    expected = 7 * lands / 60 if lands else 0
+    expected = 7 * lands / (lands + spells) if lands else 0
     return Overview(
         archetype=chosen,
         archetype_inferred=inferred,
@@ -160,4 +165,5 @@ def analyze(
         keep_lands_min=min(max(2, round(expected) - 1), 5),
         keep_lands_max=min(5, round(expected) + 2),
         mana=mana_check(cards, interaction["ramp"]),
+        commanders=list(commanders),
     )

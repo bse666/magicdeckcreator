@@ -11,6 +11,7 @@ _FLAGS = re.IGNORECASE | re.MULTILINE
 REMOVAL = re.compile(
     r"\b(?:destroy|exile) (?:up to one )?target (?:(?:attacking|tapped|nonland|nonblack|nonartifact"
     r"|noncreature) )?(?:creature|permanent|planeswalker|artifact|enchantment)\b"
+    r"(?! you (?:control|own))"
     r"|\bdeals? (?:\d+|x) damage to (?:any target|target creature|target attacking"
     r"|target creature or planeswalker|up to one target creature)\b"
     r"|\btarget creature (?:an opponent controls )?gets -\d+/-\d+"

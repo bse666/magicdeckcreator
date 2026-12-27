@@ -89,6 +89,15 @@ export default function HomePage() {
       <p>{t('app.tagline')}</p>
       <FormatPicker value={format} onChange={setFormat} />
       <ThemeFinder format={format} />
+      <section aria-labelledby="commander-link-heading">
+        <h2 id="commander-link-heading">{t('commander.heading')}</h2>
+        <p className="hint">{t('commander.teaser')}</p>
+        <p>
+          <Link className="button" to="/commander">
+            {t('commander.open')}
+          </Link>
+        </p>
+      </section>
       <OpenGame />
       <section aria-labelledby="jumpstart-link-heading">
         <h2 id="jumpstart-link-heading">{t('jumpstart.heading')}</h2>
