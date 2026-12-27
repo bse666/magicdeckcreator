@@ -249,9 +249,9 @@ def only_payoff(theme: CardScore) -> bool:
 
 
 def buildable(card: IndexedCard) -> bool:
-    """Skip duplicate-face reprints ("X // X") and cards that need colorless mana ({C})."""
+    """Skip duplicate-face reprints ("X // X", "X // Y // X // Y") and cards that need {C}."""
     faces = card.name.split(" // ")
-    if len(faces) > 1 and len(set(faces)) == 1:
+    if len(set(faces)) < len(faces):
         return False
     return "{C}" not in (card.mana_cost or "")
 

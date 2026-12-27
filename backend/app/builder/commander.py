@@ -7,6 +7,7 @@ wants Goblins, one that makes tokens wants cards that reward tokens) and the car
 every commander deck needs: ramp, card draw, removal, board wipes, protection, lands.
 """
 
+import math
 import re
 from collections.abc import Collection, Iterable, Sequence
 from dataclasses import dataclass, field
@@ -55,8 +56,22 @@ CAPITALIZED = re.compile(r"(?<![\w-])[A-Z][a-z]+")
 CARES_ABOUT_KEYWORD = (
     r"\b(?:creatures?|permanents?|spells?|cards?)(?: you (?:control|cast))? with {}\b"
 )
+# Phrases that reward having cards of a type, e.g. "number of Goblins", "Elves you control".
+REWARDS_TYPE = (
+    r"\b(?:number of|for each|each|other|another|whenever an?|untapped) (?:{0})\b"
+    r"(?! creature token)"
+    r"|\b(?:{0}) (?:creatures |permanents )?you control\b"
+    r"|\b(?:{0})(?: creature)? (?:spells?|cards?)\b"
+)
+# A type that only appears on the tokens a commander makes says little about the deck.
+TOKEN_TYPE_SCALE = 0.6
+# EDHREC ranks grow fast in meaning: rank 1 to 100 are format staples.
+RANK_SCALE = 20_000
 # A complementary role (enabler for a payoff commander and vice versa) counts more.
 COMPLEMENT = 1.5
+
+# Cares about Auras or Equipment (the "equipment" theme) in other words than the theme's rules.
+ATTACHMENTS = re.compile(r"\b(?:Auras?|Equipment)\b")
 
 PROTECTION = re.compile(
     r"\b(?:equipped creature|enchanted creature|target (?:creature|permanent) you control"
@@ -64,6 +79,8 @@ PROTECTION = re.compile(
     r"|protection from|phases? out)\b",
     re.IGNORECASE,
 )
+
+ANY_OF_YOUR_COLORS = "commander's color identity"
 
 GroupId = Literal["synergy", "ramp", "draw", "removal", "sweeper", "protection", "lands"]
 TipCode = Literal["feeds", "rewards", "shares", "role", "protects", "fixing", "staple"]
@@ -161,6 +178,19 @@ def _mentioned_keywords(card: IndexedCard, keywords: Iterable[str]) -> list[str]
     ]
 
 
+def _rewards_type(card: IndexedCard, subtype: str) -> bool:
+    forms = "|".join(re.escape(form) for form in (plural(subtype), subtype))
+    return re.search(REWARDS_TYPE.format(forms), card.text) is not None
+
+
+def staple(card: IndexedCard) -> float:
+    """0..1 for how much the card is played, on a log scale that tells staples apart."""
+    if card.edhrec_rank is None:
+        return 0.0
+    rank = min(max(card.edhrec_rank, 1), RANK_SCALE)
+    return 1 - math.log(rank) / math.log(RANK_SCALE)
+
+
 def commander_tags(
     commander: IndexedCard,
     themes: dict[str, Theme],
@@ -179,9 +209,20 @@ def commander_tags(
         found.append(CommanderTag(tag, match.roles, round(strength + 0.1 * match.score, 2)))
 
     for subtype in _mentioned_types(commander, subtypes):
-        consider(Tag("type", subtype))
+        tag = Tag("type", subtype)
+        match = match_tag(commander, tag, themes)
+        if match is not None and _rewards_type(commander, subtype):
+            strength = ROLE_STRENGTH["payoff"] + 0.1 * match.score
+            found.append(
+                CommanderTag(tag, tuple(dict.fromkeys((*match.roles, "payoff"))), strength)
+            )
+        else:
+            consider(tag, TOKEN_TYPE_SCALE)
     for theme_id in themes:
         consider(Tag("theme", theme_id), 0.5 if theme_id in WEAK_THEMES else 1.0)
+    equipment = Tag("theme", "equipment")
+    if ATTACHMENTS.search(commander.text) and all(t.tag != equipment for t in found):
+        found.append(CommanderTag(equipment, ("payoff",), ROLE_STRENGTH["payoff"]))
     for keyword in _mentioned_keywords(commander, keywords):
         if keyword != "Flying":  # the "flyers" theme covers it
             consider(Tag("keyword", keyword))
@@ -230,9 +271,9 @@ def _total(fits: dict[Tag, tuple[float, TipReason]]) -> float:
 
 
 def _is_fixing(card: IndexedCard, identity: set[str]) -> bool:
-    if "commander's color identity" in card.text:
-        return True
-    return len(identity) > 1 and len(set(card.color_identity)) > 1
+    return len(identity) > 1 and (
+        ANY_OF_YOUR_COLORS in card.text or len(set(card.color_identity)) > 1
+    )
 
 
 def protects(card: IndexedCard) -> bool:
@@ -318,7 +359,7 @@ def commander_tips(
                     (
                         5.0 * score / top
                         + 3.0 * totals[card.name] / top_total
-                        + 1.5 * popularity(card)
+                        + 4.0 * staple(card)
                         - 0.4 * max(card.mana_value - 5, 0)
                         + bonus(card),
                         card,
@@ -335,7 +376,7 @@ def commander_tips(
 
     def role_score(card: IndexedCard) -> float:
         fit = totals.get(card.name, 0.0) / top_total
-        return 3.0 * popularity(card) + 3.0 * fit - 0.3 * card.mana_value + bonus(card)
+        return 8.0 * staple(card) + 3.0 * fit - 0.3 * card.mana_value + bonus(card)
 
     for group_id, role in ROLE_GROUPS:
         need = profile.quotas.get(role, 0)
@@ -368,14 +409,12 @@ def commander_tips(
             "lands",
             (
                 (
-                    3.0 * popularity(card)
-                    + (4.0 if _is_fixing(card, identity) else 0.0)
-                    + bonus(card),
+                    8.0 * staple(card) + (4.0 if _is_fixing(card, identity) else 0.0) + bonus(card),
                     card,
                     TipReason("fixing" if _is_fixing(card, identity) else "staple"),
                 )
                 for card in candidates
-                if is_land(card)
+                if is_land(card) and (len(identity) > 1 or ANY_OF_YOUR_COLORS not in card.text)
             ),
             have=sum(n for card, _, n in in_main if is_land(card)),
             need=profile.lands,

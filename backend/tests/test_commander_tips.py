@@ -5,7 +5,7 @@ import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from app.builder.build import build_commander_decks
+from app.builder.build import build_commander_decks, buildable
 from app.builder.commander import (
     CommanderTips,
     chosen_tags,
@@ -15,6 +15,7 @@ from app.builder.commander import (
     protects,
 )
 from app.builder.edit import suggest_edits
+from app.builder.roles import functions
 from app.cards.models import Card
 from app.db import get_session
 from app.llm.api import reset_rate_limit
@@ -88,7 +89,7 @@ def group_names(result: CommanderTips, group_id: str, value: str | None = None) 
 def test_commander_tags_come_from_the_rules_text() -> None:
     maker = tags_of("Boss Maker")
     assert "enabler" in maker[Tag("theme", "tokens")]
-    assert Tag("type", "Goblin") in maker
+    assert "payoff" in maker[Tag("type", "Goblin")]  # "number of Goblins you control"
     assert tags_of("Izzet Boss") == {Tag("theme", "spells"): ("payoff",)}
     # Nothing in the text: the commander's own creature type.
     assert tags_of("Plain Goblin Legend") == {Tag("type", "Goblin"): ("member",)}
@@ -101,6 +102,38 @@ def test_type_words_are_only_matched_as_card_types() -> None:
     elves = indexed(legend("Y", "Other Elves you control get +1/+1.", "G", 2, subtypes=["Elf"]))
     found = commander_tags(elves, THEMES, {"Elf"})
     assert found[0].tag == Tag("type", "Elf")
+
+
+def test_commander_tag_strength() -> None:
+    lathril = indexed(
+        legend(
+            "L",
+            "Whenever L deals combat damage to a player, create that many 1/1 green Elf Warrior"
+            " creature tokens.\nTap ten untapped Elves you control: Each opponent loses 10 life.",
+            "G",
+            4,
+            subtypes=["Elf", "Noble"],
+        )
+    )
+    tags = commander_tags(lathril, THEMES, {"Elf", "Warrior"})
+    assert tags[0].tag == Tag("type", "Elf") and "payoff" in tags[0].roles
+    assert tags[-1].tag == Tag("type", "Warrior")  # only on the tokens
+    sram = indexed(
+        legend("S", "Whenever you cast an Aura, Equipment, or Vehicle spell, draw a card.", "W", 2)
+    )
+    assert {t.tag for t in commander_tags(sram, THEMES, {"Aura", "Equipment", "Vehicle"})} == {
+        Tag("theme", "equipment"),
+        Tag("type", "Vehicle"),
+    }
+
+
+def test_blinking_your_own_creature_is_no_removal() -> None:
+    blink = "Exile target creature you control, then return it to the battlefield."
+    assert "removal" not in functions(indexed(spec("Blink", blink, "W", 1, types=["Instant"])))
+    exile = indexed(spec("Banisher", "Exile target creature.", "W", 1, types=["Instant"]))
+    assert "removal" in functions(exile)
+    double = indexed(spec("A // B // A // B", "", "R", 2))
+    assert not buildable(double) and buildable(indexed(spec("A // B", "", "R", 2)))
 
 
 def test_tips_complement_the_commander_and_say_why() -> None:
