@@ -96,7 +96,7 @@ Set `ANTHROPIC_API_KEY` in `.env` to enable three extra buttons:
   pirates that steal treasure") into tags for the theme finder.
 - **Explain the game plan**: Claude writes how to play a built or saved deck,
   based on the rule-based analysis.
-- **Ask Claude for picks** (commander page and commander decks): Claude reads
+- **Let Claude pick and explain cards** (commander page and commander decks): Claude reads
   the commander, your themes, your deck and the rule-based candidates, then
   picks cards and explains why they fit. The app checks every name, legality
   and color identity before showing a pick.
