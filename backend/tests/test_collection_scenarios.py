@@ -189,6 +189,28 @@ async def test_commander_from_collection(client: TestClient) -> None:
     assert options["commander_options"][0]["name"] == "Krenko Test"
 
 
+async def test_vehicle_commander_from_collection(
+    client: TestClient, sessionmaker: async_sessionmaker[AsyncSession]
+) -> None:
+    vehicle = spec("Flagship Test", "Crew 3", "R", 7, type_line="Legendary Artifact — Vehicle")
+    vehicle = {k: v for k, v in vehicle.items() if k != "scryfall_oracle_id"}
+    vehicle["legalities"] = {"commander": "Legal"}
+    async with sessionmaker() as session:
+        session.add(Card(layout="normal", power="7", toughness="7", **vehicle))
+        await session.commit()
+    reset_card_index()
+    owned = "1 Flagship Test\n" + "\n".join(f"1 Goblin {i}" for i in range(12))
+    collection = _collection(client, owned)
+    found = client.get("/api/commanders", params={"q": "flagship", "collection": collection})
+    assert [c["name"] for c in found.json()] == ["Flagship Test"]
+    response = _build(client, collection, format="commander", commander="Flagship Test")
+    assert response.status_code == 200, response.text
+    variant = response.json()["variants"][0]
+    assert variant["cards"][0]["board"] == "commander"
+    assert sum(c["quantity"] for c in variant["cards"]) == 100
+    assert variant["validation"]["legal"]
+
+
 async def test_foils_printings_and_foreign_names_add_up(client: TestClient) -> None:
     text = "Name,Quantity,Foil,Language\nGoblin 0,1,foil,en\nGoblin 0,1,normal,de\n"
     collection = client.post("/api/collections", json={"name": "CSV", "text": text}).json()

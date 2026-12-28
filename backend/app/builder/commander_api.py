@@ -30,6 +30,7 @@ from app.cards.models import Card
 from app.cards.prices import eur_prices
 from app.collections.api import owned_cards
 from app.db import get_session
+from app.formats.commander import CAN_BE_COMMANDER, CREATURE_OFF_BATTLEFIELD
 from app.themes.api import TagIn
 from app.themes.catalog import Role, load_themes
 from app.themes.index import CardIndex, get_card_index
@@ -62,8 +63,10 @@ async def _names_like(session: AsyncSession, query: str) -> list[str]:
         .where(
             and_(
                 or_(
-                    Card.type_line.like("%Legendary%Creature%"),
-                    Card.oracle_text.contains("can be your commander"),
+                    # Only a first cut; can_lead checks the exact rule.
+                    Card.type_line.regexp_match("Legendary.*(Creature|Vehicle|Spacecraft)"),
+                    Card.oracle_text.contains(CAN_BE_COMMANDER),
+                    Card.oracle_text.contains(CREATURE_OFF_BATTLEFIELD),
                 ),
                 or_(Card.name.ilike(pattern), similarity >= MIN_SIMILARITY, foreign),
             )

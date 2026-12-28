@@ -16,6 +16,7 @@ from app.db import get_session
 from app.decks.decklist import Entry, format_decklist, parse_decklist
 from app.decks.exports import ExportCard, render_archidekt, render_arena, render_mtgo
 from app.decks.validation import validate
+from app.formats.commander import can_be_commander
 from app.formats.rules import get_rules
 from app.main import create_app
 from app.themes.index import reset_card_index
@@ -70,6 +71,27 @@ def card(name: str, identity: list[str], type_line: str = "Creature", **fields: 
         subtypes=fields.pop("subtypes", []),
         legalities=fields.pop("legalities", {"commander": "Legal"}),
     )
+
+
+def test_which_cards_can_be_commander() -> None:
+    grist = "As long as Grist isn't on the battlefield, it's a 1/1 Insect creature."
+    allowed = [
+        ("Legendary Creature — Goblin", "", "2"),
+        ("Legendary Artifact — Vehicle", "Crew 3", "7"),
+        ("Legendary Artifact — Spacecraft", "Station", "5"),
+        ("Legendary Planeswalker — Grist", grist, None),
+        ("Legendary Planeswalker — Daretti", "Daretti can be your commander.", None),
+    ]
+    refused = [
+        ("Creature — Goblin", "", "2"),
+        ("Artifact — Vehicle", "Crew 3", "3"),
+        ("Legendary Artifact — Spacecraft", "Station", None),
+        ("Legendary Artifact", "", None),
+        ("Legendary Planeswalker — Jace", "", None),
+        ("Artifact // Legendary Creature — God", "", None),
+    ]
+    assert all(can_be_commander(*card) for card in allowed)
+    assert not any(can_be_commander(*card) for card in refused)
 
 
 def test_decklist_with_commander_section_round_trips() -> None:

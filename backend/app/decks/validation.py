@@ -6,6 +6,7 @@ from pydantic import BaseModel
 
 from app.cards.models import Card
 from app.decks.decklist import Entry
+from app.formats.commander import can_be_commander
 from app.formats.rules import FormatRules
 
 BASIC_LANDS = {
@@ -23,7 +24,6 @@ BASIC_LANDS = {
 }
 # Cards whose rules text allows any number of copies.
 ANY_NUMBER = "A deck can have any number of cards named"
-CAN_BE_COMMANDER = "can be your commander"
 # Abilities that let two cards share the command zone ("Partner with X" is checked by name).
 PAIR_KEYWORDS = ("Partner", "Friends forever", "Doctor's companion", "Choose a Background")
 
@@ -40,12 +40,6 @@ class Validation(BaseModel):
     main_count: int
     side_count: int
     issues: list[Issue]
-
-
-def can_be_commander(card: Card) -> bool:
-    front = card.type_line.split(" // ")[0]
-    legendary_creature = "Legendary" in front and "Creature" in front
-    return legendary_creature or CAN_BE_COMMANDER in card.oracle_text
 
 
 def _pair_kind(card: Card) -> set[str]:
@@ -85,7 +79,7 @@ def _commander_issues(
     elif count > 2:
         issues.append(Issue(code="too_many_commanders", count=count, limit=2))
     for card in commanders:
-        if not can_be_commander(card):
+        if not can_be_commander(card.type_line, card.oracle_text, card.power):
             issues.append(Issue(code="invalid_commander", card=card.name))
     if count == 2 and len(commanders) == 2 and not valid_pair(*commanders):
         issues.append(Issue(code="invalid_commander_pair"))

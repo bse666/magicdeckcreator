@@ -21,6 +21,7 @@ from dataclasses import dataclass, field, replace
 from typing import Literal
 
 from app.builder.roles import Function, functions
+from app.formats.commander import can_be_commander
 from app.formats.rules import FormatRules
 from app.themes.catalog import Theme
 from app.themes.matching import CardScore, IndexedCard, Tag, rank_cards
@@ -197,11 +198,10 @@ def usable(card: IndexedCard, format_id: str, owned: Owned = None) -> bool:
 
 
 def can_lead(card: IndexedCard, format_id: str) -> bool:
-    """Whether the card can be a commander (legal legendary creature or says so)."""
+    """Whether the card can be a commander (legal, see ``can_be_commander``)."""
     if card.legalities.get(format_id) != "Legal":
         return False
-    front = card.type_line.split(" // ")[0]
-    return ("Legendary" in front and "Creature" in front) or "can be your commander" in card.text
+    return can_be_commander(card.type_line, card.text, card.power)
 
 
 def choose_commanders(

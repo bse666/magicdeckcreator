@@ -6,6 +6,13 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.29.1] - 2026-12-28
+
+### Fixed
+- Legendary Vehicles, legendary Spacecraft with power and toughness, and
+  Grist, the Hunger Tide can lead Commander decks: they are found in the
+  commander search, offered for your collection and pass the deck check.
+
 ## [0.29.0] - 2026-12-27
 
 ### Added

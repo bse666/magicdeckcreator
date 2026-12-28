@@ -58,6 +58,7 @@ class IndexedCard:
     edhrec_rank: int | None
     scryfall_oracle_id: str | None
     text: str = field(default="")
+    power: str | None = None
 
     @classmethod
     def build(
