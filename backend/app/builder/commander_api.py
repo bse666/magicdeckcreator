@@ -2,9 +2,9 @@
 
 import uuid
 from collections import Counter
-from collections.abc import Mapping, Sequence
+from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
-from typing import Annotated
+from typing import Annotated, cast
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, Field
@@ -12,9 +12,8 @@ from sqlalchemy import String, and_, case, column, exists, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.builder.api import CommanderOption, EditCard
-from app.builder.build import COLORS, Archetype, buildable, can_lead
+from app.builder.build import COLORS, Archetype
 from app.builder.commander import (
-    FORMAT_ID,
     CommanderTag,
     CommanderTips,
     GroupId,
@@ -24,6 +23,13 @@ from app.builder.commander import (
     commander_tags,
     commander_tips,
 )
+from app.builder.commander_search import (
+    CardType,
+    ColorMatch,
+    CommanderFilter,
+    Range,
+    search_commanders,
+)
 from app.builder.mana import land_colors
 from app.builder.roles import Function
 from app.cards.models import Card
@@ -31,7 +37,7 @@ from app.cards.prices import eur_prices
 from app.collections.api import owned_cards
 from app.db import get_session
 from app.formats.commander import CAN_BE_COMMANDER, CREATURE_OFF_BATTLEFIELD
-from app.themes.api import TagIn
+from app.themes.api import TagIn, TagMatchOut
 from app.themes.catalog import Role, load_themes
 from app.themes.index import CardIndex, get_card_index
 from app.themes.matching import IndexedCard, Tag, TagKind
@@ -45,8 +51,52 @@ MIN_SIMILARITY = 0.5
 
 
 class CommanderFound(CommanderOption):
+    mana_value: float
+    power: str | None = None
+    toughness: str | None = None
+    # How the commander fits the tags that were searched for.
+    matches: list[TagMatchOut] = Field(default=[])
     # Copies in the collection (None without a collection).
     owned: int | None = None
+
+
+class CommanderSearch(BaseModel):
+    """What to search for; every property given has to fit."""
+
+    q: str = Field(default="", max_length=100)
+    # Color identity, e.g. "BG"; "C" is colorless.
+    colors: str = Field(default="", pattern="^([WUBRG]{0,5}|C)$")
+    color_match: ColorMatch = "exact"
+    # Themes, card types and keywords as KIND:VALUE, e.g. "theme:tokens" or "type:Goblin".
+    tag: list[Annotated[str, Field(pattern="^(theme|type|keyword):.{1,60}$")]] = Field(
+        default=[], max_length=5
+    )
+    card_type: CardType | None = None
+    text: str = Field(default="", max_length=200)
+    mana_value_min: float | None = Field(default=None, ge=0, le=99)
+    mana_value_max: float | None = Field(default=None, ge=0, le=99)
+    power_min: float | None = Field(default=None, ge=-9, le=99)
+    power_max: float | None = Field(default=None, ge=-9, le=99)
+    toughness_min: float | None = Field(default=None, ge=-9, le=99)
+    toughness_max: float | None = Field(default=None, ge=-9, le=99)
+    collection: uuid.UUID | None = None
+    limit: int = Field(default=12, ge=1, le=60)
+
+    def tags(self) -> tuple[Tag, ...]:
+        pairs = (tag.split(":", 1) for tag in self.tag)
+        return tuple(dict.fromkeys(Tag(cast(TagKind, kind), value) for kind, value in pairs))
+
+    def filter(self) -> CommanderFilter:
+        return CommanderFilter(
+            colors=frozenset(self.colors) - {"C"} if self.colors else None,
+            color_match=self.color_match,
+            tags=self.tags(),
+            card_type=self.card_type,
+            text=self.text,
+            mana_value=Range(self.mana_value_min, self.mana_value_max),
+            power=Range(self.power_min, self.power_max),
+            toughness=Range(self.toughness_min, self.toughness_max),
+        )
 
 
 async def _names_like(session: AsyncSession, query: str) -> list[str]:
@@ -86,42 +136,39 @@ async def _names_like(session: AsyncSession, query: str) -> list[str]:
 
 @router.get("")
 async def find_commanders(
-    session: Session,
-    q: Annotated[str, Query(max_length=100)] = "",
-    colors: Annotated[str, Query(pattern="^[WUBRG]{0,5}$")] = "",
-    collection: uuid.UUID | None = None,
-    limit: Annotated[int, Query(ge=1, le=50)] = 12,
+    session: Session, search: Annotated[CommanderSearch, Query()]
 ) -> list[CommanderFound]:
-    """Cards that can lead a Commander deck, by name (any language, typos allowed) or, without
-    a name, the most played ones. ``colors`` keeps commanders with exactly that color
-    identity, ``collection`` only owned ones."""
+    """Cards that can lead a Commander deck, by name (any language, typos allowed) and by
+    properties. Without a name, the best fit for the tags or the most played come first.
+    ``collection`` keeps only owned cards."""
+    themes = {t.id: t for t in load_themes().themes}
+    wanted = search.filter()
+    unknown = [t.value for t in wanted.tags if t.kind == "theme" and t.value not in themes]
+    if unknown:
+        raise HTTPException(status_code=422, detail={"code": "unknown_themes", "themes": unknown})
     index = await get_card_index(session)
-    owned = await owned_cards(session, collection) if collection else None
-    query = q.strip()
+    owned = await owned_cards(session, search.collection) if search.collection else None
+    query = search.q.strip()
+    cards: Iterable[IndexedCard] = index.cards
     if query:
-        found = [index.by_name[n] for n in await _names_like(session, query) if n in index.by_name]
-    else:
-        found = sorted(
-            index.cards,
-            key=lambda c: (c.edhrec_rank if c.edhrec_rank is not None else 10**9, c.name),
+        cards = [index.by_name[n] for n in await _names_like(session, query) if n in index.by_name]
+    if owned is not None:
+        cards = [card for card in cards if owned.get(card.name, 0) > 0]
+    found = search_commanders(cards, wanted, themes, keep_order=bool(query))
+    return [
+        CommanderFound(
+            **commander_option(f.card).model_dump(),
+            mana_value=f.card.mana_value,
+            power=f.card.power,
+            toughness=f.card.toughness,
+            matches=[
+                TagMatchOut(kind=m.tag.kind, value=m.tag.value, roles=list(m.roles), score=m.score)
+                for m in f.matches
+            ],
+            owned=None if owned is None else owned.get(f.card.name, 0),
         )
-    result: list[CommanderFound] = []
-    for card in found:
-        if not can_lead(card, FORMAT_ID) or not buildable(card):
-            continue
-        if colors and set(card.color_identity) != set(colors):
-            continue
-        if owned is not None and owned.get(card.name, 0) <= 0:
-            continue
-        result.append(
-            CommanderFound(
-                **commander_option(card).model_dump(),
-                owned=None if owned is None else owned.get(card.name, 0),
-            )
-        )
-        if len(result) >= limit:
-            break
-    return result
+        for f in found[: search.limit]
+    ]
 
 
 class TipsRequest(BaseModel):

@@ -9,6 +9,7 @@ import {
   sendJson,
 } from '../api'
 import { useCardImages } from '../cardImages'
+import { EMPTY_SEARCH } from '../commanderSearch'
 import CardName from '../components/CardName'
 import CommanderPicker from '../components/CommanderPicker'
 import CommanderTips from '../components/CommanderTips'
@@ -232,6 +233,7 @@ function CommanderDeck({
 export default function CommanderPage() {
   const { t } = useTranslation()
   const [params, setParams] = useSearchParams()
+  const [search, setSearch] = useState(EMPTY_SEARCH)
   const name = params.get('name')
   const linked = params.get('collection')
   const collections = useMyCollections(linked)
@@ -296,6 +298,8 @@ export default function CommanderPage() {
           <p className="hint">{t('commander.teaser')}</p>
           <CommanderPicker
             collection={suggestUnowned ? null : collection}
+            search={search}
+            onSearch={setSearch}
             onPick={(picked) => change('name', picked, false)}
           />
         </>

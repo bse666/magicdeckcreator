@@ -59,6 +59,7 @@ class IndexedCard:
     scryfall_oracle_id: str | None
     text: str = field(default="")
     power: str | None = None
+    toughness: str | None = None
 
     @classmethod
     def build(

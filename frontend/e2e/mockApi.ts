@@ -31,7 +31,7 @@ export const editSuggestions = { archetype: 'midrange', colors: ['U', 'R'], targ
   needs: [{ code: 'cards_missing', have: 59, need: 99, role: null }, { code: 'lands_short', have: 20, need: 37, role: null }, { code: 'role_short', have: 1, need: 8, role: 'removal' }],
   add: names.map((name, i) => ({ name, mana_cost: costs[i], mana_value: i, type_line: types[i], scryfall_oracle_id: null, functions: ['removal'], score: 1, reasons: [{ code: 'theme', value: 'spellslinger' }, { code: 'synergy', value: 'Flying' }, { code: 'unowned', value: null }], price_eur: 3.5, produces: [], owned: 0 })),
   cut: names.slice(0, 4).map((name) => ({ name, quantity: 1, reasons: [{ code: 'off_theme', value: null }, { code: 'high_cost', value: null }] })) }
-const commanders = names.slice(0, 9).map((name, i) => ({ name, mana_cost: costs[i], type_line: types[i], color_identity: ['W', 'U', 'B', 'R', 'G'].slice(0, i % 6), scryfall_oracle_id: null, owned: null }))
+const commanders = names.slice(0, 9).map((name, i) => ({ name, mana_cost: costs[i], type_line: types[i], color_identity: ['W', 'U', 'B', 'R', 'G'].slice(0, i % 6), scryfall_oracle_id: null, owned: null, mana_value: i, power: '2', toughness: '2', matches: [{ kind: 'theme', value: 'sacrifice', roles: ['member', 'payoff'], score: 5 }] }))
 const tip = (name: string, i: number) => ({ name, mana_cost: costs[i], mana_value: i, type_line: types[i], scryfall_oracle_id: null, functions: ['removal'], price_eur: 3.5, produces: [], owned: i % 2,
   reasons: [{ code: 'feeds', kind: 'theme', value: 'sacrifice', role: null }, { code: 'role', kind: null, value: null, role: 'removal' }] })
 export const commanderTips = { commanders: [commanders[2]], colors: ['B', 'R'],

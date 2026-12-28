@@ -182,7 +182,7 @@ def _mentioned_keywords(card: IndexedCard, keywords: Iterable[str]) -> list[str]
     ]
 
 
-def _rewards_type(card: IndexedCard, subtype: str) -> bool:
+def rewards_type(card: IndexedCard, subtype: str) -> bool:
     forms = "|".join(re.escape(form) for form in (plural(subtype), subtype))
     return re.search(REWARDS_TYPE.format(forms), card.text) is not None
 
@@ -215,7 +215,7 @@ def commander_tags(
     for subtype in _mentioned_types(commander, subtypes):
         tag = Tag("type", subtype)
         match = match_tag(commander, tag, themes)
-        if match is not None and _rewards_type(commander, subtype):
+        if match is not None and rewards_type(commander, subtype):
             strength = ROLE_STRENGTH["payoff"] + 0.1 * match.score
             found.append(
                 CommanderTag(tag, tuple(dict.fromkeys((*match.roles, "payoff"))), strength)

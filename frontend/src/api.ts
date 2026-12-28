@@ -489,6 +489,11 @@ export interface EditSuggestions {
 }
 
 export interface CommanderFound extends CommanderOption {
+  mana_value: number
+  power: string | null
+  toughness: string | null
+  // How the commander fits the tags that were searched for.
+  matches: (Tag & { roles: Role[] })[]
   // Copies in the collection (null without a collection).
   owned: number | null
 }

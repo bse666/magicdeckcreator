@@ -6,6 +6,19 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.30.0] - 2026-12-28
+
+### Added
+- Search commanders by properties, not only by name: themes, creature types
+  and keywords, color identity (exactly, at most or at least the chosen
+  colors, or colorless), words in the rules text, card type, mana value,
+  power and toughness. Properties can be combined with each other, a name and
+  a collection.
+- Commanders that reward a chosen theme or type are listed first, and each
+  result says how it fits. "Show more commanders" lists up to 60.
+- The search is still there after looking at a commander.
+- The MCP tool `find_commanders` accepts the same properties.
+
 ## [0.29.1] - 2026-12-28
 
 ### Fixed

@@ -23,9 +23,10 @@ from app.builder.api import BuildRequest, DeckStats, EditCard
 from app.builder.api import build as build_decks_api
 from app.builder.build import Archetype
 from app.builder.commander import commander_notes
-from app.builder.commander_api import CommanderFound, TipsRequest, TipsResult
+from app.builder.commander_api import CommanderFound, CommanderSearch, TipsRequest, TipsResult
 from app.builder.commander_api import find_commanders as find_commanders_api
 from app.builder.commander_api import tips as commander_tips_api
+from app.builder.commander_search import CardType, ColorMatch
 from app.cards.api import CardSummary
 from app.cards.api import search_cards as search_cards_api
 from app.decks.decklist import (
@@ -200,16 +201,46 @@ def create_mcp_server(sessions: Callable[[], async_sessionmaker[AsyncSession]]) 
     @server.tool(annotations=READ_ONLY)
     async def find_commanders(
         query: Annotated[str, Field(max_length=100)] = "",
-        colors: Annotated[str, Field(pattern="^[WUBRG]{0,5}$")] = "",
+        colors: Annotated[str, Field(pattern="^([WUBRG]{0,5}|C)$")] = "",
         collection: uuid.UUID | None = None,
         limit: Annotated[int, Field(ge=1, le=50)] = 12,
+        color_match: ColorMatch = "exact",
+        tags: Annotated[list[TagIn] | None, Field(max_length=5)] = None,
+        card_type: CardType | None = None,
+        text: Annotated[str, Field(max_length=200)] = "",
+        mana_value_min: Annotated[float | None, Field(ge=0, le=99)] = None,
+        mana_value_max: Annotated[float | None, Field(ge=0, le=99)] = None,
+        power_min: Annotated[float | None, Field(ge=-9, le=99)] = None,
+        power_max: Annotated[float | None, Field(ge=-9, le=99)] = None,
+        toughness_min: Annotated[float | None, Field(ge=-9, le=99)] = None,
+        toughness_max: Annotated[float | None, Field(ge=-9, le=99)] = None,
     ) -> list[CommanderFound]:
-        """Cards that can lead a Commander deck, by name (typos and other languages work);
-        without a query the most played ones. `colors` (e.g. "BG") is the exact color
-        identity, `collection` limits the search to owned cards."""
+        """Cards that can lead a Commander deck, by name (`query`; typos and other languages
+        work) and by properties, which all have to fit. Without a query the best fit for
+        `tags` or the most played come first. `colors` is a color identity (e.g. "BG", "C"
+        for colorless): `color_match` "exact", "within" (no other colors) or "including"
+        (at least these). `tags` are themes, creature types and keywords (theme ids: list_themes);
+        `matches` tells how a commander fits them. `text` looks for words or "quoted
+        phrases" in the English rules text. `collection` keeps only owned cards."""
+        search = CommanderSearch(
+            q=query,
+            colors=colors,
+            color_match=color_match,
+            tag=[f"{t.kind}:{t.value}" for t in tags or []],
+            card_type=card_type,
+            text=text,
+            mana_value_min=mana_value_min,
+            mana_value_max=mana_value_max,
+            power_min=power_min,
+            power_max=power_max,
+            toughness_min=toughness_min,
+            toughness_max=toughness_max,
+            collection=collection,
+            limit=limit,
+        )
         async with sessions()() as session:
             try:
-                return await find_commanders_api(session, query, colors, collection, limit)
+                return await find_commanders_api(session, search)
             except HTTPException as error:
                 raise _tool_error(error) from error
 
