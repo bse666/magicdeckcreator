@@ -62,6 +62,7 @@ def _indexed(card: Card) -> IndexedCard:
         legalities=dict(card.legalities),
         edhrec_rank=card.edhrec_rank,
         scryfall_oracle_id=card.scryfall_oracle_id,
+        power=card.power,
     )
 
 
