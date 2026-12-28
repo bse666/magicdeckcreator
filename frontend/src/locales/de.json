@@ -757,6 +757,40 @@
     "popular": "Oft gespielte Commander",
     "none": "Kein Commander gefunden. Versuche einen anderen Teil des Namens.",
     "noneOwned": "In dieser Sammlung wurde kein Commander gefunden.",
+    "noneFiltered": "Kein Commander hat alle diese Eigenschaften. Entferne eine oder versuche andere Farben.",
+    "showMore": "Mehr Commander anzeigen",
+    "filters": {
+      "tagsHint": "Oder suche danach, was er kann: Themen, Kreaturentypen und Schlüsselwörter. Ein Commander muss zu allen passen.",
+      "colors": "Farbidentität",
+      "colorMatch": "Wie die Farben passen müssen",
+      "colorMatches": {
+        "exact": "genau diese Farben",
+        "within": "nur diese Farben oder weniger",
+        "including": "mindestens diese Farben"
+      },
+      "more": "Weitere Eigenschaften",
+      "text": "Wörter im Regeltext",
+      "textPlaceholder": "z. B. \"draw a card\"",
+      "textHint": "Durchsucht den englischen Regeltext. Alle Wörter müssen vorkommen; Anführungszeichen halten Wörter zusammen.",
+      "cardType": "Kartentyp",
+      "anyType": "Beliebiger Typ",
+      "cardTypes": {
+        "Creature": "Kreatur",
+        "Artifact": "Artefakt",
+        "Enchantment": "Verzauberung",
+        "Planeswalker": "Planeswalker"
+      },
+      "ranges": {
+        "mana_value": "Manawert",
+        "power": "Stärke",
+        "toughness": "Widerstandskraft"
+      },
+      "min": "{{property}}: mindestens",
+      "max": "{{property}}: höchstens",
+      "minShort": "von",
+      "maxShort": "bis",
+      "reset": "Suche zurücksetzen"
+    },
     "searching": "Sucht…",
     "choose": "{{name}} auswählen",
     "change": "Anderen Commander auswählen",

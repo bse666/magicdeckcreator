@@ -15,6 +15,7 @@ from app.builder.commander import (
     commander_tips,
     protects,
 )
+from app.builder.commander_search import CommanderFilter, Range, search_commanders
 from app.builder.edit import suggest_edits
 from app.builder.roles import functions
 from app.cards.models import Card
@@ -279,6 +280,73 @@ async def test_find_commanders(client: TestClient) -> None:
     assert names(collection=collection["id"]) == ["Izzet Boss"]
 
 
+def test_search_commanders_by_properties() -> None:
+    cards = [
+        indexed(s)
+        for s in (
+            legend("Goblin King", "Other Goblins you control get +1/+1.", "R", 3,
+                   power="2", toughness="2", edhrec_rank=900),
+            legend("Goblin Maker", "{T}: Create a 1/1 red Goblin creature token for each Goblin"
+                   " you control.", "R", 4, power="3", toughness="3", edhrec_rank=100),
+            legend("Goblin Runt", "Haste", "R", 1, power="1", toughness="1", edhrec_rank=1),
+            legend("Sky Mage", "Flying\nWhenever you draw a card, each opponent loses 1 life.",
+                   "U", 5, color_identity=["U", "B"], keywords=["Flying"], power="*",
+                   toughness="4", subtypes=["Wizard"], edhrec_rank=5),
+            legend("Stone Golem", "Stone Golem can't be blocked.", "", 7, power="7", toughness="7",
+                   type_line="Legendary Artifact Creature — Golem", subtypes=["Golem"]),
+            spec("Common Goblin", "Haste", "R", 1, subtypes=["Goblin"], legalities=LEGAL),
+        )
+    ]  # fmt: skip
+
+    def names(**fields: Any) -> list[str]:
+        return [f.card.name for f in search_commanders(cards, CommanderFilter(**fields), THEMES)]
+
+    goblin = Tag("type", "Goblin")
+    assert names()[0] == "Goblin Runt"  # most played first
+    # Rewarding the type beats only being one, however much it is played.
+    assert names(tags=(goblin,)) == ["Goblin Maker", "Goblin King", "Goblin Runt"]
+    maker = search_commanders(cards, CommanderFilter(tags=(goblin,)), THEMES)[0]
+    assert maker.matches[0].roles == ("member", "enabler", "payoff")
+    assert names(tags=(goblin, Tag("theme", "tokens"))) == ["Goblin Maker"]  # every tag
+    assert names(tags=(Tag("keyword", "Flying"),)) == ["Sky Mage"]
+
+    assert names(colors=frozenset("UB")) == ["Sky Mage"]
+    assert names(colors=frozenset("U")) == []
+    assert names(colors=frozenset("U"), color_match="including") == ["Sky Mage"]
+    assert "Sky Mage" not in names(colors=frozenset("UR"), color_match="within")
+    assert names(colors=frozenset()) == ["Stone Golem"]
+
+    assert names(text="draws") == []
+    assert names(text="opponent draw") == ["Sky Mage"]  # any order
+    assert names(text='"opponent draw"') == []
+    assert names(text='"draw a card" LOSES') == ["Sky Mage"]
+    assert names(text="cardname") == []
+    assert names(text="+1/+1") == ["Goblin King"]
+
+    assert names(card_type="Artifact") == ["Stone Golem"]
+    assert names(mana_value=Range(3, 4)) == ["Goblin Maker", "Goblin King"]
+    assert names(power=Range(high=2)) == ["Goblin Runt", "Goblin King"]  # "*" is no number
+    assert names(toughness=Range(low=4)) == ["Sky Mage", "Stone Golem"]
+
+
+async def test_find_commanders_by_properties(client: TestClient) -> None:
+    def names(**params: Any) -> list[str]:
+        response = client.get("/api/commanders", params=params)
+        assert response.status_code == 200, response.text
+        return [c["name"] for c in response.json()]
+
+    assert names(tag=["type:Goblin", "theme:tokens"]) == ["Boss Maker"]
+    assert names(tag="type:Goblin", q="legend") == ["Plain Goblin Legend"]
+    assert names(text="number of goblins", mana_value_min=4, mana_value_max=4) == ["Boss Maker"]
+    assert names(colors="U", color_match="including") == ["Izzet Boss"]
+    assert names(colors="C") == []
+    found = client.get("/api/commanders", params={"tag": "type:Goblin"}).json()[0]
+    assert found["mana_value"] == 4
+    assert found["matches"][0]["kind"] == "type" and "payoff" in found["matches"][0]["roles"]
+    for bad in ({"tag": "theme:nope"}, {"tag": "Goblin"}, {"colors": "X"}, {"card_type": "Land"}):
+        assert client.get("/api/commanders", params=bad).status_code == 422
+
+
 async def test_tips_api_and_building_without_tags(client: TestClient) -> None:
     response = client.post("/api/commanders/tips", json={"commanders": ["Boss Maker"]})
     assert response.status_code == 200, response.text
@@ -392,6 +460,10 @@ async def test_mcp_commander_tools(database: async_sessionmaker[AsyncSession]) -
 
     found = await call("find_commanders", query="boss maker")
     assert found["result"][0]["name"] == "Boss Maker"
+    found = await call(
+        "find_commanders", tags=[{"kind": "type", "value": "Goblin"}], text="number of", colors="R"
+    )
+    assert [c["name"] for c in found["result"]] == ["Boss Maker"]
     tips = await call("commander_tips", commander="boss maker", decklist="1 Mind Rock")
     names = {c["name"] for g in tips["groups"] for c in g["cards"]}
     assert "Token Drum" in names and "Mind Rock" not in names

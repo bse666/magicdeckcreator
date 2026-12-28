@@ -769,6 +769,40 @@
     "popular": "Often played commanders",
     "none": "No commander found. Try another part of the name.",
     "noneOwned": "No commander found in this collection.",
+    "noneFiltered": "No commander has all of these properties. Remove one or try other colors.",
+    "showMore": "Show more commanders",
+    "filters": {
+      "tagsHint": "Or search by what it does: themes, creature types and keywords. A commander has to fit all of them.",
+      "colors": "Color identity",
+      "colorMatch": "How the colors have to match",
+      "colorMatches": {
+        "exact": "exactly these colors",
+        "within": "only these colors or fewer",
+        "including": "at least these colors"
+      },
+      "more": "More properties",
+      "text": "Words in the rules text",
+      "textPlaceholder": "e.g. \"draw a card\"",
+      "textHint": "Search the English rules text. All words have to appear; quotes keep words together.",
+      "cardType": "Card type",
+      "anyType": "Any type",
+      "cardTypes": {
+        "Creature": "Creature",
+        "Artifact": "Artifact",
+        "Enchantment": "Enchantment",
+        "Planeswalker": "Planeswalker"
+      },
+      "ranges": {
+        "mana_value": "Mana value",
+        "power": "Power",
+        "toughness": "Toughness"
+      },
+      "min": "{{property}}: at least",
+      "max": "{{property}}: at most",
+      "minShort": "from",
+      "maxShort": "to",
+      "reset": "Clear the search"
+    },
     "searching": "Searching…",
     "choose": "Choose {{name}}",
     "change": "Choose another commander",

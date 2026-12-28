@@ -6,7 +6,8 @@ several suggested deck variants, and get a deck overview with a game plan,
 key synergies and the usual export formats (.txt, .dec, Cockatrice .cod,
 MTGO .dek, MTGA, CSV).
 
-Pick a commander and build around it: the app reads what the commander cares
+Pick a commander (search by name, theme, creature type, ability, colors,
+rules text or mana value) and build around it: the app reads what the commander cares
 about, suggests cards that fit (by synergy and by role, each with a reason)
 and builds decks that contain the cards you chose. Or enter themes and get a
 fitting commander. Import your collection and

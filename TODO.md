@@ -86,5 +86,5 @@
 - [x] Legendary Vehicles and Spacecraft as commanders
 - [ ] Commander search: leave out the back halves of meld cards (e.g. Brisela)
 - [ ] Commander pairs (Partner, Background) on the commander page
-- [ ] Commander search by properties (e.g. themes, abilities, creature type), not only by name
-- [ ] Commander search by color identity (the API has a `colors` filter, the page does not offer it yet)
+- [x] Commander search by properties (e.g. themes, abilities, creature type), not only by name
+- [x] Commander search by color identity

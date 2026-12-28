@@ -60,3 +60,37 @@ test('the deck editor adds commander tips to the deck', async ({ page }) => {
   await expect(page.locator('.edit-row', { hasText: 'Goblin Bombardment' })).toBeVisible()
   await expect(page.locator('.commander-tips').getByText('Goblin Bombardment')).toHaveCount(0)
 })
+
+test('search commanders by properties and keep the search', async ({ page }) => {
+  const asked: URLSearchParams[] = []
+  await page.route('**/api/**', async (route) => {
+    const url = new URL(route.request().url())
+    if (url.pathname === '/api/commanders') asked.push(url.searchParams)
+    const goblin = { kind: 'type', value: 'Goblin', label: 'Goblin', matched: 'Goblin', card_count: 400 }
+    const body =
+      url.pathname === '/api/themes/suggest'
+        ? [goblin]
+        : mockApi(url.pathname, route.request().method())
+    if (body === undefined) await route.fulfill({ status: 404, json: {} })
+    else await route.fulfill({ json: body })
+  })
+  await page.goto('/commander')
+  await page.getByRole('combobox', { name: 'Add a theme or tag' }).fill('goblin')
+  await page.getByRole('option', { name: /Goblin/ }).click()
+  await page.getByRole('checkbox', { name: 'Red' }).check()
+  await page.getByRole('combobox', { name: 'How the colors have to match' }).selectOption('including')
+  await page.getByText('More properties').click()
+  await page.getByLabel('Words in the rules text').fill('token')
+  await page.getByLabel('Mana value: at most').fill('4')
+  await expect
+    .poll(() => asked.at(-1)?.toString())
+    .toBe('colors=R&color_match=including&tag=type%3AGoblin&text=token&mana_value_max=4&limit=12')
+  await expect(page.getByText('Sacrifice: rewards it').first()).toBeVisible()
+
+  await page.getByRole('button', { name: 'Choose Asmoranomardicadaistinaculdacar' }).click()
+  await page.getByRole('button', { name: 'Choose another commander' }).click()
+  await expect(page.getByRole('checkbox', { name: 'Red' })).toBeChecked()
+  await expect(page.getByLabel('Words in the rules text')).toBeVisible()
+  await page.getByRole('button', { name: 'Clear the search' }).click()
+  await expect.poll(() => asked.at(-1)?.toString()).toBe('limit=12')
+})
