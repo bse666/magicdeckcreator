@@ -83,3 +83,5 @@
 - [x] Readable form fields in dark mode (WCAG AA contrast in both themes)
 - [x] Build around a chosen commander: card tips by synergy and role, Claude picks, MCP tools
 - [ ] Commander pairs (Partner, Background) on the commander page
+- [ ] Commander search by properties (e.g. themes, abilities, creature type), not only by name
+- [ ] Commander search by color identity (the API has a `colors` filter, the page does not offer it yet)
